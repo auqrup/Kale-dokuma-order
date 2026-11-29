@@ -103,11 +103,41 @@ body.wide main{max-width:1120px}
 .ocard{width:100%;display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:8px;cursor:pointer}
 .ocard b{font-size:1rem;font-weight:800}
 .ocard small{color:var(--mu);font-size:.76rem;font-weight:600}
-.hbar{display:flex;flex-wrap:wrap;gap:6px}
-.hc{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;cursor:pointer;color:var(--tx);font-family:inherit}
-.hc b{font-size:.95rem;font-weight:800}
-.hc span{color:var(--mu);font-size:.72rem;font-weight:700}
-.hc.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac)}
+.hbar{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 1px 4px;max-width:100%}.hbar::-webkit-scrollbar{display:none}
+@media(min-width:900px){.hbar{flex-wrap:wrap;overflow:visible}}
+.hc{position:relative;flex:none;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:7px;align-items:center;min-width:84px;text-align:left;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--bd);border-radius:12px;padding:7px 10px 7px 9px;cursor:pointer;color:var(--tx);font-family:inherit;transition:transform .12s,border-color .15s,background .15s;overflow:hidden}
+.hc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--tc)}
+.hc .ti{grid-row:1/3;font-size:1.05rem}.hc b{font-size:1.05rem;font-weight:800;line-height:1.1;color:var(--tc)}.hc .tl{color:var(--mu);font-size:.68rem;font-weight:700;white-space:nowrap}
+.hc b small{margin-left:5px;font-size:.66rem;font-weight:800;color:var(--tc);opacity:.9}
+.hc:hover{border-color:var(--tc)}.hc:active{transform:scale(.96)}
+.hc.on{border-color:var(--tc);background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 22%,var(--card2)),var(--card))}
+.hc.z{opacity:.45}.hc.z b{color:var(--mu)}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:2px}.seg button{background:transparent;border:0;color:var(--mu);font-weight:800;font-size:.76rem;padding:6px 10px;border-radius:8px;cursor:pointer;font-family:inherit}.seg button.on{background:var(--ac);color:var(--ac-d)}
+.icr{display:flex;flex-wrap:wrap;gap:4px}.ic{display:inline-flex;align-items:center;gap:3px;font-size:.72rem;font-weight:800;padding:1px 6px;border-radius:7px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);line-height:1.5}
+.ic.pay{color:#fbbf24}.ic.bnd{color:var(--ac)}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;align-items:start;scroll-snap-type:x proximity}
+.bcol{background:rgba(255,255,255,.025);border:1px solid var(--bd);border-radius:14px;padding:8px;min-height:120px;scroll-snap-align:start;transition:border-color .15s,background .15s}
+.bcol.over{border-color:var(--ac);background:rgba(240,198,116,.07)}
+.bch{display:flex;align-items:center;gap:8px;margin:2px 4px 8px;font-size:.78rem;color:var(--tx);letter-spacing:0;text-transform:none;border-bottom:2px solid var(--uc);padding-bottom:6px}.bch b{margin-left:auto;background:var(--card2);border-radius:99px;padding:1px 8px;font-size:.72rem;color:var(--mu)}
+.bcl{display:flex;flex-direction:column;gap:8px}.bce{color:var(--mu);font-size:.75rem;text-align:center;padding:10px}
+.oc.mini{min-height:0;padding:12px 11px 10px;gap:6px;border-radius:12px}.oc.mini .cn{font-size:.95rem}.oc.mini::before{height:4px}.oc.mini .nxb{margin-top:2px}
+.oc.dragging{opacity:.45}
+details.fold{border:1px solid var(--bd);border-radius:12px;margin:10px 0;background:rgba(255,255,255,.02)}
+details.fold>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:11px 12px;cursor:pointer;user-select:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"▾";margin-left:6px;color:var(--mu);transition:transform .2s}
+details.fold[open]>summary::after{transform:rotate(180deg)}
+details.fold .fh{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);font-weight:800}
+details.fold .fsum{margin-left:auto;font-size:.78rem;color:var(--tx);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+details.fold .fb{padding:0 12px 12px}
+@keyframes kFade{from{opacity:0}to{opacity:1}}
+@keyframes kUp{from{transform:translateY(28px);opacity:.5}to{transform:none;opacity:1}}
+.ovl.open{animation:kFade .18s ease}
+.ovl.open>.shs{animation:kUp .26s cubic-bezier(.2,.8,.2,1)}
+details.fold[open] .fb{animation:kFade .2s ease}
+.oc{transition:transform .15s ease,box-shadow .15s ease,border-color .15s}.oc:active{transform:scale(.985)}
+.tb,.primary,.second,.nb{transition:transform .1s ease,filter .15s}.tb:active,.primary:active,.second:active,.nb:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){.ovl.open,.ovl.open>.shs,details.fold .fb{animation:none}.oc,.hc,.tb,.primary,.second,.nb{transition:none}}
 .tools{display:none;flex-wrap:wrap;align-items:center;gap:8px}
 body.hm .tools{display:flex}
 .tb{background:var(--card2);border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:8px 12px;font-size:.8rem;font-weight:800;cursor:pointer;font-family:inherit}
@@ -544,7 +574,8 @@ function allCust() {
   return [...m.values()].sort((a, b) => a.localeCompare(b, "tr"));
 }
 
-let S = { view:"home", order:null, cin:"", pk:null, sel:{}, all:{}, bkp:null, hq:"", hf:"all", hs:"due", sheet:null, dirty:false, draft:null, sdirty:false, hst:"all", cmq:"", cmf:"all", cms:"name", cmAdd:false, cpFor:null, cpq:"", pf:null, pfd:null, pfdirty:false };
+let S = { view:"home", order:null, cin:"", pk:null, sel:{}, all:{}, bkp:null, hq:"", hf:"all", hs:"due", sheet:null, dirty:false, draft:null, sdirty:false, hst:"all", cmq:"", cmf:"all", cms:"name", cmAdd:false, cpFor:null, cpq:"", pf:null, pfd:null, pfdirty:false, hv:"grid" };
+try { if (localStorage.getItem("kale_home_view") === "board") S.hv = "board"; } catch {}
 const prodOf = k => P.find(p => p.k === k);
 const rem = l => Math.max(0, (l.qty || 0) - (l.done || 0));
 /* ÜÇ KAT: 📌 ÖNERİ (ln.asg[m]: merkez "bu satır bu makinede yapılsın" diye önerir) → 🔗 BAĞLI (ln.bound[m] = zaman: merkez bu makinede yapılacağını ONAYLADI; atölye bunu emir sayar) → FİİLİ durum = makinedeki "Mevcut müşteri" (atölyedekiler ELLE girer; bu sayfa makine verisine yazmaz).
@@ -895,17 +926,47 @@ function ordInfo(o) {
   return { qty, done, isDone, nl, stt, d, late: !isDone && d !== null && d < 0, txt, uc, names, colors: new Set(main.flatMap(l => [l.color, l.color2]).filter(Boolean)).size,
     steps, pend, stLate: pend.some(stepLate), pst: o.pst || "", pct: qty ? Math.min(100, Math.round(done / qty * 100)) : 0 };
 }
-function ocard(o) {
+const ICON_T = o => {   /* kartta tek satır simgeler (ayrıntı title'da) */
+  const x = [], f = frmOf(o), sm = smpOf(o), sh = shpOf(o), c = ctnOf(o);
+  if (f) x.push(`<span class="ic frm" title="Sipariş formu hazırlanacak${f.d ? " · " + fmtDue(f.d) : ""}">📄</span>`);
+  if (payWait(o)) x.push(`<span class="ic pay" title="Ödeme bekleniyor">💵${payRest(o) != null ? " " + money(payRest(o)) : ""}</span>`);
+  if (c) x.push(`<span class="ic ctn" title="Konteyner yolda${c.no ? " · " + esc(c.no) : ""}${c.eta ? " · " + fmtDue(c.eta) : ""}">🚢</span>`);
+  if (sh) x.push(`<span class="ic shp" title="Sevkiyat planı${sh.d ? " · " + fmtDue(sh.d) : ""}${sh.no ? " · " + esc(sh.no) : ""}">📦</span>`);
+  if (sm) x.push(`<span class="ic smp" title="Numune bekleniyor${sm.t ? " · " + esc(sm.t) : ""}">🧵</span>`);
+  const pn = [...new Set(o.lines.flatMap(boundOf))]; if (pn.length) x.push(`<span class="ic bnd" title="Bağlı makine">🔗 ${pn.map(esc).join(", ")}</span>`);
+  return x.length ? `<span class="icr">${x.join("")}</span>` : "";
+};
+function ocard(o, mini) {
   const I = ordInfo(o), f = I.pend[0];
   const prod = I.nl ? "" : (I.names.length ? esc(I.names[0]) + (I.names.length > 1 ? ` +${I.names.length - 1}` : "") + ` · ${I.colors} renk` : "Ürün yok");
-  const pn = [...new Set(o.lines.flatMap(boundOf))];
-  const tg = [frmOf(o) ? `<span class="tg frm">📄 Form${frmOf(o).d ? " · " + fmtDue(frmOf(o).d) : ""}</span>` : "", payWait(o) ? `<span class="tg pay">💵 ${payRest(o) != null ? money(payRest(o)) : "ödeme"}</span>` : "", ctnOf(o) ? `<span class="tg ctn">🚢 ${esc((ctnOf(o).no || "yolda") + (ctnOf(o).eta ? " · " + fmtDue(ctnOf(o).eta) : ""))}</span>` : "", smpOf(o) ? `<span class="tg smp">🧵 ${esc(smpOf(o).t || "numune")}${smpOf(o).d ? " · " + fmtDue(smpOf(o).d) : ""}</span>` : "", shpOf(o) ? `<span class="tg shp">📦 ${esc((shpOf(o).d ? fmtDue(shpOf(o).d) : "tarih yok") + (shpOf(o).no ? " · " + shpOf(o).no : ""))}</span>` : ""].join("");
-  const ps = [prod, tg, pn.length ? `🔗 ${pn.map(esc).join(", ")}` : "", I.pst ? `“${esc(I.pst)}”` : ""].filter(Boolean).join("<br>") || (I.nl ? "Ürün belirlenmedi" : "");
-  const nx = f ? `<div class="nxb${I.stLate ? " late" : ""}">${I.stLate ? "⏰" : "➡"} ${esc(f.t)}${f.d ? ` · ${fmtDue(f.d)}` : ""}${I.pend.length > 1 ? ` <b>+${I.pend.length - 1}</b>` : ""}</div>` : '<div class="nxb add">+ Sonraki adım ekle</div>';
-  const prog = I.nl ? "" : `<span class="pbar"><i style="width:${I.pct}%"></i></span><span class="pnum"><span>${I.done} / ${I.qty}</span></span>`;
-  return `<button type="button" class="oc${I.isDone ? " done" : ""}" style="--uc:${I.uc}" data-act="sheet" data-id="${esc(o.id)}">
-    <span class="cn">${esc(o.cust)}${o.no ? ` <small class="no">#${esc(o.no)}</small>` : ""}</span><span class="bd">${esc(I.txt)}</span><span class="ps">${ps}</span>${prog}${nx}</button>`;
+  const ps = [prod, I.pst ? `“${esc(I.pst)}”` : ""].filter(Boolean).join("<br>") || (I.nl ? "Ürün belirlenmedi" : "");
+  const nx = f ? `<div class="nxb${I.stLate ? " late" : ""}">${I.stLate ? "⏰" : "➡"} ${esc(f.t)}${f.d ? ` · ${fmtDue(f.d)}` : ""}${I.pend.length > 1 ? ` <b>+${I.pend.length - 1}</b>` : ""}</div>` : (mini ? "" : '<div class="nxb add">+ Sonraki adım ekle</div>');
+  const prog = I.nl ? "" : `<span class="pbar"><i style="width:${I.pct}%"></i></span><span class="pnum"><span>${I.done} / ${I.qty}</span>${mini ? `<span>%${I.pct}</span>` : ""}</span>`;
+  return `<button type="button" class="oc${mini ? " mini" : ""}${I.isDone ? " done" : ""}" style="--uc:${I.uc}" data-act="sheet" data-id="${esc(o.id)}"${mini ? ` draggable="true" data-drag="${esc(o.id)}"` : ""}>
+    <span class="cn">${esc(o.cust)}${o.no ? ` <small class="no">#${esc(o.no)}</small>` : ""}</span><span class="bd">${esc(I.txt)}</span>${ICON_T(o)}${ps ? `<span class="ps">${ps}</span>` : ""}${prog}${nx}</button>`;
 }
+/* PANO (kanban): durum sütunları; masaüstünde kart sürüklenerek durum değiştirilir (telefonda kartın penceresinden) */
+const BOARD = [["talk", "💬 İletişimde", ["talk"]], ["quote", "🧾 Teklif / Düşünüyor", ["quote", "think"]], ["active", "📦 Üretimde", ["active"]], ["hold", "⏸ Beklemede", ["hold"]], ["done", "✓ Tamamlandı", ["done"]]];
+function boardHtml(list, info) {
+  return `<div class="board">${BOARD.map(([k, t, ks]) => {
+    const L = sortOrders(list.filter(o => ks.includes(info.get(o.id).stt)), S.hs), more = k === "done" && L.length > 30 ? L.length - 30 : 0;
+    return `<section class="bcol" data-col="${k}"><h3 class="bch" style="--uc:${STT[k].c || "var(--ac)"}">${t}<b>${L.length}</b></h3><div class="bcl">${(more ? L.slice(0, 30) : L).map(o => ocard(o, true)).join("") || '<div class="bce">—</div>'}${more ? `<div class="bce">+${more} daha</div>` : ""}</div></section>`;
+  }).join("")}</div>`;
+}
+function setStatus(id, k) {   /* panoda bırakma: SADECE durum etiketini yazar */
+  const o = orders.find(x => x.id === id); if (!o) return;
+  const before = clone(o);
+  if (k === "active") { if (!o.lines.length) return toast("Ürünsüz kart üretime alınamaz — önce ürün ekleyin"); delete o.stt; }
+  else if (k === "quote" && ["quote", "think"].includes(stOf(o))) return;
+  else o.stt = k;
+  if (stOf(before) === stOf(o)) return;
+  cache(); if (ordRef) ordRef.child(id).update({ stt: o.stt || null }).catch(() => toast("Firebase'e yazılamadı (yerelde saklandı)"));
+  orderDiff(before, o).forEach(logAct); drawOrders(); toast(`${lbl(o)} → ${STT[stOf(o)].t}`);
+}
+document.addEventListener("dragstart", e => { const c = e.target.closest && e.target.closest("[data-drag]"); if (!c) return; e.dataTransfer.setData("text/plain", c.dataset.drag); e.dataTransfer.effectAllowed = "move"; c.classList.add("dragging"); });
+document.addEventListener("dragend", e => { document.querySelectorAll(".dragging,.bcol.over").forEach(x => x.classList.remove("dragging", "over")); });
+document.addEventListener("dragover", e => { const c = e.target.closest && e.target.closest(".bcol"); if (!c) return; e.preventDefault(); document.querySelectorAll(".bcol.over").forEach(x => x !== c && x.classList.remove("over")); c.classList.add("over"); });
+document.addEventListener("drop", e => { const c = e.target.closest && e.target.closest(".bcol"); if (!c) return; e.preventDefault(); c.classList.remove("over"); const id = e.dataTransfer.getData("text/plain"); if (id) setStatus(id, c.dataset.col); });
 function sortOrders(list, mode) {
   const I = new Map(list.map(o => [o.id, ordInfo(o)])), k = o => I.get(o.id).isDone || I.get(o.id).d === null ? 1e9 : I.get(o.id).d;   /* bitenler/tarihsizler/muhtemeller AYNI yerde: aciller önde, gerisi en yeni → eski */
   const f = mode === "new" ? (a, b) => b.created - a.created : mode === "name" ? (a, b) => a.cust.localeCompare(b.cust, "tr") : (a, b) => k(a) - k(b) || b.created - a.created;
@@ -917,16 +978,20 @@ function drawOrders() {
   const byStt = base.filter(o => S.hst === "all" || info.get(o.id).stt === S.hst);
   const F = { all: () => true, late: i => i.late, next: i => !i.isDone && i.pend.length > 0, pay: (i, o) => payWait(o), ctn: (i, o) => !!ctnOf(o), shp: (i, o) => !!shpOf(o), smp: (i, o) => !!smpOf(o), frm: (i, o) => !!frmOf(o) };
   const cnt = k => byStt.filter(o => F[k](info.get(o.id), o)).length;
-  $("ocnt").innerHTML = [["all", "Tümü"], ["late", "Geciken"], ["next", "Adımı var"], ["pay", "💵 Ödeme"], ["ctn", "🚢 Konteyner"], ["shp", "📦 Sevkiyat"], ["smp", "🧵 Numune"], ["frm", "📄 Form"]].map(([k, t]) =>
-    `<button type="button" class="hc${S.hf === k ? " on" : ""}" data-act="hf" data-v="${k}"><b>${cnt(k)}</b><span>${t}</span></button>`).join("");
+  const paySum = byStt.filter(o => payWait(o)).reduce((t, o) => t + (payRest(o) || 0), 0);
+  $("ocnt").innerHTML = [["all", "Tümü", "📋", "#9aa3b0"], ["late", "Geciken", "⏰", "#f87171"], ["next", "Adımı var", "➡", "#f0c674"], ["frm", "Form", "📄", "#f9a8d4"], ["pay", "Ödeme", "💵", "#fbbf24"], ["ctn", "Konteyner", "🚢", "#7dd3fc"], ["shp", "Sevkiyat", "📦", "#c4a3ff"], ["smp", "Numune", "🧵", "#5eead4"]].map(([k, t, ic, c]) => {
+    const n = cnt(k);
+    return `<button type="button" class="hc${S.hf === k ? " on" : ""}${n || k === "all" ? "" : " z"}" style="--tc:${c}" data-act="hf" data-v="${k}"><span class="ti">${ic}</span><b>${n}${k === "pay" && paySum ? `<small>${money(paySum)}</small>` : ""}</b><span class="tl">${t}</span></button>`;
+  }).join("");
   const sc = k => base.filter(o => info.get(o.id).stt === k).length;
   const hs = $("hst"); if (hs) hs.innerHTML = `<option value="all">Tüm durumlar (${base.length})</option>` + Object.keys(STT).map(k => `<option value="${k}"${S.hst === k ? " selected" : ""}>${STT[k].ico} ${STT[k].t} (${sc(k)})</option>`).join("");
   const shown = byStt.filter(o => F[S.hf](info.get(o.id), o));
   const tn = $("tdn"); if (tn) { const n = todaySteps().filter(x => x.g === "late" || x.g === "today").length; tn.textContent = n ? " " + n : ""; }
   const sh = $("oshown"); sh.textContent = `Gösterilen: ${shown.length} / ${orders.length}`; sh.style.display = shown.length === orders.length ? "none" : "block";
-  box.innerHTML = shown.length ? `<div class="ogrid">${sortOrders(shown, S.hs).map(ocard).join("")}</div>` : `<div class="empty">${orders.length ? "Sonuç bulunamadı." : "Henüz kayıtlı sipariş yok."}</div>`;
+  document.querySelectorAll('[data-act="hv"]').forEach(x => x.classList.toggle("on", x.dataset.v === S.hv));
+  box.innerHTML = shown.length ? (S.hv === "board" ? boardHtml(shown, info) : `<div class="ogrid">${sortOrders(shown, S.hs).map(o => ocard(o)).join("")}</div>`) : `<div class="empty">${orders.length ? "Sonuç bulunamadı." : "Henüz kayıtlı sipariş yok."}</div>`;
 }
-const toolsHtml = () => `<button type="button" class="tb pri" data-act="new">➕ Yeni</button><button type="button" class="tb" data-act="today" aria-label="Bugün">📅<b id="tdn"></b></button>
+const toolsHtml = () => `<button type="button" class="tb pri" data-act="new">➕ Yeni</button><button type="button" class="tb" data-act="today" aria-label="Bugün">📅<b id="tdn"></b></button><span class="seg"><button type="button" data-act="hv" data-v="grid" title="Kartlar">▦ Kartlar</button><button type="button" data-act="hv" data-v="board" title="Pano">▥ Pano</button></span>
   <div class="hbar" id="ocnt"></div>
   <select class="inp hst hs-sel2" id="hst"></select>
   <div class="tsr"><input class="inp" id="hq" type="search" placeholder="Müşteri / ülke ara…" value="${esc(S.hq)}"><select class="inp hs-sel" id="hs"><option value="due"${S.hs === "due" ? " selected" : ""}>Teslim tarihi</option><option value="new"${S.hs === "new" ? " selected" : ""}>En yeni</option><option value="name"${S.hs === "name" ? " selected" : ""}>Ad</option></select></div>`;
@@ -950,9 +1015,10 @@ function linesInfoHtml(o) {
   }).join("");
   return ls || '<div class="hl">Ürün yok</div>';
 }
-function openSheet(id) { const o = orders.find(x => x.id === id); if (!o) return; hideHov(); S.sheet = id; S.draft = mkDraft(o); S.sdirty = false; drawSheet(); }
+function openSheet(id) { const o = orders.find(x => x.id === id); if (!o) return; hideHov(); S.sheet = id; S.draft = mkDraft(o); S.sdirty = false; secFor = null; drawSheet(); }
 function drawSheet() {
-  const o = S.draft;
+  const o = S.draft, bx = $("shBox");
+  if (secFor === S.sheet && bx) bx.querySelectorAll("details.fold").forEach(d => { secNow[d.dataset.sec] = d.open; }); else { secNow = {}; secFor = S.sheet; }
   if (!o) { $("shOv").classList.remove("open"); return; }
   const I = ordInfo(o);
   const stepRows = I.steps.map(s => `<div class="td${s.ok ? " ok" : ""}"><input type="checkbox" data-act="st-tg" data-id="${esc(s.id)}"${s.ok ? " checked" : ""}><span>${esc(s.t)}</span><input type="date" class="inp st-dd${stepLate(s) ? " lt" : ""}" data-id="${esc(s.id)}" value="${esc(s.d || "")}" aria-label="Tarih"><button type="button" data-act="st-del" data-id="${esc(s.id)}" aria-label="Sil">✕</button></div>`).join("");
@@ -961,19 +1027,20 @@ function drawSheet() {
     <h2 class="shtitle">${esc(lbl(o))} <button type="button" class="pen" data-act="cust-ren" aria-label="Müşteri adını düzenle">✏️</button> <button type="button" class="edb" data-act="sheet-open">📝 Siparişi düzenle</button></h2>
     <div class="shc"><span class="bd" style="--uc:${I.uc}">${esc(I.txt)}</span><span>${esc(dateTxt(o))}</span></div>
     ${I.nl ? "" : `<div class="pbar"><i style="width:${I.pct}%"></i></div><div class="pnum" style="margin-top:4px"><span>${I.done} / ${I.qty}</span><span>%${I.pct}</span></div>`}
-    <h3>🔢 Sipariş no</h3><input class="inp no-t" maxlength="12" value="${esc(o.no || "")}">
     <h3>📌 Durum (kartın etiketi)</h3>
     <div class="qk" style="margin-top:0">${chips}</div>
     <input class="inp ps-t" style="margin-top:8px" maxlength="140" placeholder="Durum notu (isteğe bağlı) — örn: Fiyat bekliyor, 15 gün" value="${esc(I.pst)}">
-    ${payCtnHtml(o)}
     <h3>➡ Sonraki adımlar (${I.pend.length} bekliyor)</h3>
     ${stepRows}
     <div class="tdadd"><input class="inp st-new" maxlength="140" placeholder="Örn: Kırmızı iplik bekleniyor"><input type="date" class="inp st-d" style="flex:none;width:auto;max-width:150px"><button type="button" data-act="st-add">Ekle</button></div>
-    <h3>📝 Müşteri notu</h3><textarea class="inp nt-t" rows="3" maxlength="600">${esc(o.cnote || "")}</textarea>
-    <h3>💲 Fiyatlar (USD)</h3>
+    ${(() => { const tk = [o.frm && "📄", o.pay && "💵", o.ctn && "🚢", o.smp && "🧵", o.shp && "📦"].filter(Boolean);
+      return secHtml("trk", "📋 Takip işaretleri", tk.join(" ") || "—", tk.length > 0, payCtnHtml(o)); })()}
+    ${secHtml("no", "🔢 Sipariş no", o.no ? "#" + esc(o.no) : "—", !o.no, `<input class="inp no-t" maxlength="12" value="${esc(o.no || "")}">`)}
+    ${secHtml("note", "📝 Müşteri notu", o.cnote ? esc(String(o.cnote).slice(0, 34)) + (String(o.cnote).length > 34 ? "…" : "") : "—", !!o.cnote, `<textarea class="inp nt-t" rows="3" maxlength="600">${esc(o.cnote || "")}</textarea>`)}
+    ${secHtml("price", "💲 Fiyatlar (USD)", arr(o.cprices).length ? arr(o.cprices).length + " ürün" : "—", arr(o.cprices).length > 0, `
     ${arr(o.cprices).map(r => `<div class="prow"><input class="inp pr-n" data-id="${esc(r.id)}" maxlength="60" value="${esc(r.n)}"><span class="usd">$</span><input class="inp pr-p" data-id="${esc(r.id)}" inputmode="decimal" maxlength="10" value="${esc(r.p)}">${r.d ? `<small class="pd" title="Fiyatın girildiği tarih">${esc(fmtDue(r.d))}</small>` : ""}<button type="button" data-act="pr-del" data-id="${esc(r.id)}" aria-label="Sil">✕</button></div>`).join("")}
-    <button type="button" class="second" data-act="pr-add" style="margin-top:6px">+ Satır ekle</button>
-    ${I.nl ? "" : `<h3>Ürünler</h3>${linesInfoHtml(o)}`}
+    <button type="button" class="second" data-act="pr-add" style="margin-top:6px">+ Satır ekle</button>`)}
+    ${I.nl ? "" : secHtml("lines", "📦 Ürünler", o.lines.filter(l => !l.comp).length + " satır", true, linesInfoHtml(o))}
     ${I.nl ? '<button type="button" class="primary" data-act="pot-convert">➕ Ürün ekle</button><button type="button" class="second" data-act="pot-del" style="color:var(--stop)">🗑 Kaydı sil</button>' : '<button type="button" class="primary" data-act="sheet-open">📂 Ürün ekle / makine ata</button>'}`;
   $("shOv").classList.add("open");
 }
@@ -983,9 +1050,18 @@ function setLineNum(o, id, f, n) {
   if (f === "qty") { l.qty = Math.max(1, n); l.done = Math.min(l.done || 0, l.qty); o.lines.forEach(x => { if (x.comp && x.comp.of === l.id) { x.qty = l.qty; x.done = l.done; } }); }
   else { l.done = Math.min(l.qty, Math.max(0, n)); o.lines.forEach(x => { if (x.comp && x.comp.of === l.id) x.done = Math.min(x.qty, l.done); }); }
 }
+/* pencere bölümleri katlanabilir: kullanıcı açtı/kapattı ise o tercih (bütün kartlar için) hatırlanır; yoksa içi doluysa açık */
+const SEC_KEY = "kale_sheet_secs";
+let secPref = {}; try { secPref = JSON.parse(localStorage.getItem(SEC_KEY) || "{}") || {}; } catch {}
+let secNow = {}, secFor = null;   /* aynı pencere yeniden çizilirken bölümler o anki açık/kapalı halinde kalır */
+const secHtml = (k, title, sum, def, body) => `<details class="fold" data-sec="${k}"${(k in secNow ? secNow[k] : k in secPref ? secPref[k] : def) ? " open" : ""}><summary><span class="fh">${title}</span><span class="fsum">${sum}</span></summary><div class="fb">${body}</div></details>`;
+document.addEventListener("click", e => {
+  const sm = e.target.closest && e.target.closest("details.fold > summary"); if (!sm) return;
+  const d = sm.parentElement; setTimeout(() => { secPref[d.dataset.sec] = d.open; try { localStorage.setItem(SEC_KEY, JSON.stringify(secPref)); } catch {} }, 0);
+});
 function payCtnHtml(o) {
   const p = o.pay, c = o.ctn, rest = p && num(p.amt) > 0 ? ` · kalan <b>${money(Math.max(0, num(p.amt) - num(p.paid)))}</b>` : "";
-  return `<h3>📋 Takip işaretleri</h3>
+  return `
     <label class="chk"><input type="checkbox" data-act="frm-tg"${o.frm ? " checked" : ""}><span>📄 Sipariş formu hazırlanacak</span></label>
     ${o.frm ? `<div class="prow"><input class="inp frm-t" maxlength="80" placeholder="Not (ne eksik / kim hazırlayacak)" value="${esc(o.frm.t || "")}"><input type="date" class="inp frm-d" style="flex:none;width:auto;max-width:150px" value="${esc(o.frm.d || "")}"></div>` : ""}
     <label class="chk"><input type="checkbox" data-act="pay-tg"${p ? " checked" : ""}><span>💵 Ödeme bekleniyor${rest}</span></label>
@@ -1632,6 +1708,7 @@ document.addEventListener("click", e => {
   else if (a === "ord-discard") { if (confirm("Değişiklikler silinsin mi?")) { const x = orders.find(y => y.id === (o && o.id)); S.dirty = false; if (x) { S.order = clone(x); render(true); } else goHome(); } }
   else if (a === "menu") $("menuOv").classList.add("open")
   else if (a === "menu-close") $("menuOv").classList.remove("open")
+  else if (a === "hv") { S.hv = b.dataset.v; try { localStorage.setItem("kale_home_view", S.hv); } catch {} drawOrders(); }
   else if (a === "hf") { S.hf = S.hf === b.dataset.v ? "all" : b.dataset.v; drawOrders(); }
   else if (a === "today") go("today")
   else if (a === "td-done") doneStepFromToday(b.dataset.id, b.dataset.sid)
@@ -1640,7 +1717,7 @@ document.addEventListener("click", e => {
   else if (a === "td-copy") copyOut(todayShareText())
   else if (a === "undo") { const f = undoFn; hideUndo(); if (f) f(); }
   else if (a === "st-add") addStepFromInput()
-  else if (a === "pr-add") { withOrd(x => { x.cprices = [...arr(x.cprices), { id: uid(), n: "", p: "" }]; }); drawSheet(); const ins = $("shBox").querySelectorAll(".pr-n"); if (ins.length) ins[ins.length - 1].focus(); }
+  else if (a === "pr-add") { secNow.price = true; withOrd(x => { x.cprices = [...arr(x.cprices), { id: uid(), n: "", p: "" }]; }); drawSheet(); const ins = $("shBox").querySelectorAll(".pr-n"); if (ins.length) ins[ins.length - 1].focus(); }
   else if (a === "pr-del") { withOrd(x => { x.cprices = arr(x.cprices).filter(r => r.id !== b.dataset.id); }); drawSheet(); }
   else if (a === "st-tg") { withOrd(x => { const t = arr(x.steps).find(y => y.id === b.dataset.id); if (t) t.ok = !t.ok; }); drawSheet(); }
   else if (a === "st-del") { withOrd(x => { x.steps = arr(x.steps).filter(y => y.id !== b.dataset.id); }); drawSheet(); }
