@@ -190,6 +190,43 @@ body{background:radial-gradient(900px 420px at 12% -8%,rgba(52,211,153,.13),tran
 .badge{background:linear-gradient(160deg,var(--card2),var(--bg))}
 .warp{background:linear-gradient(160deg,var(--card2),var(--bg))}
 .obtn{width:auto;align-self:flex-start;padding:4px 11px;border-radius:99px;font-size:.7rem;background:transparent;color:var(--mu)}
+/* ---- 2026-12-01: yeni görünüm ---- */
+.stat{position:relative;overflow:hidden;text-align:left;padding:9px 11px 12px;border-radius:14px}
+.stat b{font-size:1.45rem}.stat span{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.stat .sbar{position:absolute;left:11px;right:11px;bottom:6px;height:4px;border-radius:9px;background:rgba(255,255,255,.07);overflow:hidden}.stat .sbar u{display:block;height:100%;border-radius:9px;transition:width .4s ease}
+.stat[data-st=running] u{background:var(--run)}.stat[data-st=stopped] u{background:var(--stop)}.stat[data-st=yarn] u{background:var(--yarn)}.stat[data-st=maint] u{background:var(--mnt)}
+.stat:active{transform:scale(.97)}
+.stripe{height:9px}
+.card{border-radius:16px}
+.cbox{background:rgba(0,0,0,.18);border:1px solid var(--bd);border-radius:11px;padding:8px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.wg{display:flex;flex-direction:column;gap:4px;min-width:0}.wg+.wg{border-top:1px dashed var(--bd);padding-top:6px}
+.wl{font-size:.56rem;font-weight:800;color:var(--mu);letter-spacing:.08em}
+.wm{display:flex;align-items:center;gap:7px;min-width:0}.wm b{font-size:.9rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd{display:inline-block;width:11px;height:11px;border-radius:50%;border:1px solid rgba(255,255,255,.45);flex-shrink:0}.cd.big{width:20px;height:20px;border-width:1.5px;box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+.cs{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:.66rem;font-weight:700;color:#d6dae0}.cs.none{color:var(--mu);font-weight:600}
+.ci{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}
+.wp{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;font-size:.66rem;font-weight:700;color:#d6dae0;border-top:1px solid var(--bd);padding-top:6px}.wp small{font-size:.54rem;font-weight:800;color:var(--mu);letter-spacing:.08em}
+.grp-btn.active{background:linear-gradient(135deg,#a78bfa,#7c5cc9);border-color:#a78bfa;color:#fff}
+.grid.gmode{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+@media(min-width:1024px){.grid.gmode{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+.ginfo{grid-column:1/-1;font-size:.8rem;color:var(--mu);font-weight:600;padding:2px 2px 4px}.ginfo b{color:var(--tx)}
+.gcard{background:linear-gradient(160deg,var(--card2),var(--card) 60%);border:1px solid var(--bd);border-radius:16px;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.35);display:flex;flex-direction:column}
+.gstripe{height:10px}
+.gbody{padding:11px;display:flex;flex-direction:column;gap:9px}
+.gtop{display:flex;align-items:center;gap:8px}.gn{font-size:1.6rem;font-weight:800;color:var(--ac);line-height:1}.gt{flex:1;font-size:.74rem;color:var(--mu);font-weight:700}
+.gcols{display:flex;flex-wrap:wrap;gap:6px}
+.gc{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--bd);border-radius:99px;padding:4px 10px 4px 5px;font-size:.78rem;font-weight:700}.gc.m{border-color:rgba(240,198,116,.6);font-weight:800}
+.gms{display:flex;flex-wrap:wrap;gap:6px}
+.gmb{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--bd);color:var(--ac);border-radius:9px;padding:6px 10px;font-weight:800;font-size:.84rem;cursor:pointer;font-family:inherit;max-width:100%}
+.gmb i{width:8px;height:8px;border-radius:50%;flex-shrink:0}.gmb small{color:var(--mu);font-weight:700;font-size:.68rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px}
+.gmb:hover{border-color:var(--ac)}
+.gsec{font-size:.68rem;font-weight:800;color:var(--ac);letter-spacing:.06em;text-transform:uppercase;border-top:1px solid var(--bd);padding-top:8px}
+.gr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:.8rem;background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:6px 9px}.gr b{font-weight:800}.gr span{color:var(--mu);font-size:.72rem;font-weight:600}.gr .gm{margin-left:auto;color:var(--ac);font-weight:800}
+.gmore,.gnone{font-size:.72rem;color:var(--mu);font-weight:600}
+@keyframes kFade{from{opacity:0}to{opacity:1}}@keyframes kUp{from{transform:translateY(26px);opacity:.5}to{transform:none;opacity:1}}
+.overlay.open{animation:kFade .18s ease}.overlay.open>.sheet{animation:kUp .26s cubic-bezier(.2,.8,.2,1)}
+.filter-btn,.branch-btn{transition:transform .1s,background .15s}.filter-btn:active,.branch-btn:active{transform:scale(.96)}
+@media (prefers-reduced-motion:reduce){.overlay.open,.overlay.open>.sheet{animation:none}.stat .sbar u{transition:none}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -203,10 +240,10 @@ body{background:radial-gradient(900px 420px at 12% -8%,rgba(52,211,153,.13),tran
     <div class="sync off" id="sync"><span class="pulse"></span><span id="syncText">Bağlanıyor</span></div>
   </div>
   <div class="stats">
-    <button type="button" class="stat" data-st="running" aria-pressed="false"><b id="sRun" style="color:var(--run)">0</b><span>Çalışıyor</span></button>
-    <button type="button" class="stat" data-st="stopped" aria-pressed="false"><b id="sStop" style="color:var(--stop)">0</b><span>Duruş</span></button>
-    <button type="button" class="stat" data-st="yarn" aria-pressed="false"><b id="sYarn" style="color:var(--yarn)">0</b><span>İplik Yok</span></button>
-    <button type="button" class="stat" data-st="maint" aria-pressed="false"><b id="sMnt" style="color:var(--mnt)">0</b><span>Bakımda</span></button>
+    <button type="button" class="stat" data-st="running" aria-pressed="false"><b id="sRun" style="color:var(--run)">0</b><span>Çalışıyor</span><i class="sbar"><u id="bRun"></u></i></button>
+    <button type="button" class="stat" data-st="stopped" aria-pressed="false"><b id="sStop" style="color:var(--stop)">0</b><span>Duruş</span><i class="sbar"><u id="bStop"></u></i></button>
+    <button type="button" class="stat" data-st="yarn" aria-pressed="false"><b id="sYarn" style="color:var(--yarn)">0</b><span>İplik Yok</span><i class="sbar"><u id="bYarn"></u></i></button>
+    <button type="button" class="stat" data-st="maint" aria-pressed="false"><b id="sMnt" style="color:var(--mnt)">0</b><span>Bakımda</span><i class="sbar"><u id="bMnt"></u></i></button>
   </div>
   <div class="shown" id="shown" style="display:none"></div>
 </header>
@@ -231,6 +268,8 @@ body{background:radial-gradient(900px 420px at 12% -8%,rgba(52,211,153,.13),tran
       <button class="filter-btn" data-extra="simli">✨ SİMLİ</button>
       <button class="filter-btn" data-extra="spingel">⬜ ŞPİNGEL</button>
     </div>
+    <span class="csep"></span>
+    <button class="filter-btn grp-btn" id="grpBtn" type="button">🧩 Benzer makineler</button>
   </div>
 </div>
 
@@ -510,6 +549,7 @@ allIds().forEach(id => { looms[id] = normalize(cached?.[id] ?? defaults[id], id)
 let customers = store.get(CUST_KEY, []);
 
 let selectedId = null, selectedStatus = "running";
+let groupMode = false;
 let branch = "all", widthFilter = "all", extraFilter = "all", statusFilter = "all", query = "";
 let loomsRef = null, custRef = null, ordRef = null, ordersData = {}, ordId = null;
 
@@ -531,18 +571,16 @@ function visible(l, skipStatus) {
 const order = Object.keys(BRANCHES);
 const sorted = () => Object.values(looms).sort((a, b) => a.branch === b.branch ? a.num - b.num : order.indexOf(a.branch) - order.indexOf(b.branch));
 
-const subHtml = c => `<div class="sub"><span class="dot" style="background:${hexOf(c)}"></span><span>${esc(c)}</span></div>`;
-function mainHtml(label, c) {
-  return `<div class="main"><span class="dot" style="background:${hexOf(c)}"></span>
-        <div class="meta"><small>${label}</small><span>${c === "0" ? "0 (Yok)" : esc(c)}</span></div></div>`;
+/* Renk gösterimi (2026-12-01): ana renk büyük, alt renkler tek satırda küçük noktalar; 140'ta iki kanat iki satır */
+const cdot = (c, big) => `<span class="cd${big ? " big" : ""}" style="background:${hexOf(c)}"></span>`;
+const subLine = a => { const x = a.filter(c => c && c !== "0"); return x.length ? `<span class="cs">${x.map(c => `<span class="ci">${cdot(c)}${esc(c)}</span>`).join("")}</span>` : '<span class="cs none">alt renk yok</span>'; };
+function wingHtml(label, m, subs) {
+  return `<div class="wg">${label ? `<small class="wl">${label}</small>` : ""}<div class="wm">${cdot(m, true)}<b>${m === "0" ? "Yok" : esc(m)}</b></div>${subLine(subs)}</div>`;
 }
 function colorsHtml(l) {
   const c = l.colors;
-  if (l.width === 140) {
-    const wing = (k, a, b, d) => `<div class="box">${mainHtml(k + ". KANAT ANA RENK", a)}<div class="subs two">${subHtml(b)}${subHtml(d)}</div></div>`;
-    return wing(1, c[0], c[1], c[2]) + wing(2, c[3], c[4], c[5]);
-  }
-  return `<div class="box">${mainHtml("ANA RENK (1)", c[0])}<div class="subs">${[c[1], c[2], c[3]].map(subHtml).join("")}</div></div>`;
+  const body = l.width === 140 ? wingHtml("1. KANAT", c[0], [c[1], c[2]]) + wingHtml("2. KANAT", c[3], [c[4], c[5]]) : wingHtml("", c[0], [c[1], c[2], c[3]]);
+  return `<div class="cbox">${body}<div class="wp"><small>ÇÖZGÜ</small>${l.warps.map(w => `<span class="ci">${`<span class="cd" style="background:${warpHex(w)}"></span>`}${esc(w)}</span>`).join("")}</div></div>`;
 }
 function cardHtml(l) {
   const c = l.colors;
@@ -555,7 +593,7 @@ function cardHtml(l) {
     <div class="top">
       <span class="id">${esc(l.id)}</span>
       <span class="st ${esc(l.status in STATUS_PILL ? l.status : "running")}">${STATUS_PILL[l.status] || STATUS_PILL.running}</span>
-      <span class="w w${esc(l.width)}">${esc(l.width)} cm</span>
+      <span class="w w${esc(l.width)}">${esc(l.width)}${l.extra === "simli" ? " · S" : l.extra === "spingel" ? " · Ş" : ""}</span>
     </div>
     ${colorsHtml(l)}
     <button type="button" class="obtn">📋 Siparişler${ordCount(l) ? ` (${ordCount(l)})` : ""}${boundCount(l) ? ` 🔗${boundCount(l)}` : ""}${boundDays(l) ? ` · ⏱ ≈ ${boundDays(l)}` : ""}</button>
@@ -650,10 +688,44 @@ function applyPinned(cust) {
 }
 function openOrd(id) { ordId = id; renderOrd(); $("ordModal").classList.add("open"); }
 
+/* ---------- BENZER MAKİNELER (2026-12-01): en + tip (simli/şpingel) + renk kümesi (ana+alt, SIRASIZ) + çözgü (SIRASIZ) aynı olanlar tek kartta ---------- */
+const simKey = l => [l.width, l.width === 200 ? "" : (l.extra || ""), l.colors.filter(c => c && c !== "0").slice().sort().join("+"), l.warps.slice().sort().join("+")].join("|");
+function groupsOf(list) {
+  const m = new Map(); list.forEach(l => { const k = simKey(l); if (!m.has(k)) m.set(k, []); m.get(k).push(l); });
+  return [...m.values()].sort((a, b) => b.length - a.length || a[0].width - b[0].width);
+}
+function groupCardHtml(G) {
+  const l0 = G[0], mains = new Set(G.flatMap(l => wingsOf(l))), cols = [...new Set(l0.colors.filter(c => c && c !== "0"))].sort((a, b) => mains.has(b) - mains.has(a));
+  const stripe = cols.length ? `linear-gradient(90deg,${cols.map((c, i) => `${hexOf(c)} ${i * 100 / cols.length}% ${(i + 1) * 100 / cols.length}%`).join(",")})` : "var(--card2)";
+  const ids = G.map(l => l.id), bound = [], prop = [], pos = new Map();
+  G.forEach(l => { const x = ordItems(l); x.asg.forEach(it => (it.bound ? bound : prop).push({ it, m: l.id })); x.pos.forEach(it => { if (!it.ln.comp) pos.set(it.oid + "|" + it.lk, it); }); });
+  const nm = it => `${esc(it.ln.pn || it.ln.k)} · ${esc(it.ln.color)}`;
+  const merge = arr => { const m = new Map(); arr.filter(x => !x.it.ln.comp).forEach(({ it, m: mid }) => { const k = it.oid + "|" + it.lk; if (!m.has(k)) m.set(k, { it, ms: [] }); m.get(k).ms.push(mid); }); return [...m.values()]; };
+  const row = (it, ms) => `<div class="gr"><b>${esc(it.o.cust)}</b><span>${nm(it)} · kalan ${it.r}</span>${ms ? `<span class="gm">${ms.map(esc).join(" · ")}</span>` : ""}</div>`;
+  const lim = (a, f) => a.slice(0, 6).map(f).join("") + (a.length > 6 ? `<div class="gmore">+${a.length - 6} daha</div>` : "");
+  const B = merge(bound), Pp = merge(prop), Q = [...pos.values()].filter(it => !B.some(x => x.it.oid === it.oid && x.it.lk === it.lk) && !Pp.some(x => x.it.oid === it.oid && x.it.lk === it.lk));
+  return `<div class="gcard"><div class="gstripe" style="background:${stripe}"></div><div class="gbody">
+    <div class="gtop"><span class="gn">${G.length}</span><span class="gt">${G.length > 1 ? "makinede aynı" : "tek makine"}</span><span class="w w${l0.width}">${l0.width}${l0.extra === "simli" ? " · SİMLİ" : l0.extra === "spingel" ? " · ŞPİNGEL" : ""}</span></div>
+    <div class="gcols">${cols.length ? cols.map(c => `<span class="gc${mains.has(c) ? " m" : ""}">${cdot(c, mains.has(c))}${esc(c)}</span>`).join("") : '<span class="cs none">renk yok</span>'}</div>
+    <div class="wp"><small>ÇÖZGÜ</small>${l0.warps.slice().sort().map(w => `<span class="ci"><span class="cd" style="background:${warpHex(w)}"></span>${esc(w)}</span>`).join("")}</div>
+    <div class="gms">${G.map(l => `<button type="button" class="gmb" data-loom="${esc(l.id)}" title="${esc(l.currentCustomer || "")}"><i style="background:${STATUS_COLOR[l.status] || "var(--run)"}"></i>${esc(l.id)}${l.currentCustomer && l.currentCustomer !== "-" ? `<small>${esc(l.currentCustomer)}</small>` : ""}</button>`).join("")}</div>
+    ${B.length ? `<div class="gsec">🔗 Bağlı (${B.length})</div>` + lim(B, x => row(x.it, x.ms)) : ""}
+    ${Pp.length ? `<div class="gsec">📌 Önerilen (${Pp.length})</div>` + lim(Pp, x => row(x.it, x.ms)) : ""}
+    ${Q.length ? `<div class="gsec">Şu anki renkle yapılabilir (${Q.length})</div>` + lim(Q, it => row(it, null)) : ""}
+    ${!B.length && !Pp.length && !Q.length ? '<div class="gnone">Bu renklere uygun bekleyen sipariş yok.</div>' : ""}
+  </div></div>`;
+}
 function renderLooms() {
   const grid = $("grid");
   const list = sorted().filter(l => visible(l));
   grid.innerHTML = "";
+  grid.classList.toggle("gmode", groupMode);
+  if (groupMode) {
+    if (!list.length) { grid.innerHTML = '<div class="empty">Sonuç bulunamadı.</div>'; return; }
+    const G = groupsOf(list), same = G.filter(g => g.length > 1).length;
+    grid.innerHTML = `<div class="ginfo">🧩 ${list.length} makine → <b>${G.length}</b> farklı ayar · <b>${same}</b> grupta birden fazla makine var</div>` + G.map(groupCardHtml).join("");
+    return;
+  }
   if (!list.length) { grid.innerHTML = '<div class="empty">Sonuç bulunamadı. Aramayı veya filtreleri değiştirin.</div>'; return; }
   const frag = document.createDocumentFragment();
   list.forEach(l => {
@@ -670,6 +742,7 @@ function updateStats() {
   const c = { running: 0, stopped: 0, yarn: 0, maint: 0 };
   Object.values(looms).forEach(l => { if (visible(l, true) && l.status in c) c[l.status]++; });
   $("sRun").textContent = c.running; $("sStop").textContent = c.stopped; $("sYarn").textContent = c.yarn; $("sMnt").textContent = c.maint;
+  const tot = c.running + c.stopped + c.yarn + c.maint || 1; [["bRun", c.running], ["bStop", c.stopped], ["bYarn", c.yarn], ["bMnt", c.maint]].forEach(([i, v]) => { $(i).style.width = Math.round(v * 100 / tot) + "%"; });
   document.querySelectorAll(".stat").forEach(b => { const on = b.dataset.st === statusFilter; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
   const n = Object.values(looms).filter(l => visible(l)).length, sh = $("shown");
   sh.textContent = `Gösterilen: ${n} / ${TOTAL}`; sh.style.display = n === TOTAL ? "none" : "block";
@@ -1017,6 +1090,9 @@ function initUi() {
   ["bkBtn", "actBtn", "colBtn", "pdfBtn", "outBtn"].forEach(id => $(id).addEventListener("click", () => $("menuModal").classList.remove("open")));
   $("saveBtn").onclick = saveLoom;
   $("ordBody").addEventListener("click", e => { const b = e.target.closest(".b-apply"); if (b) applyPinned(b.dataset.cust); const g = e.target.closest(".b-bind"); if (g) bindLine(g.dataset.oid, g.dataset.lk, g.dataset.mode); });
+  $("grpBtn").onclick = () => { groupMode = !groupMode; $("grpBtn").classList.toggle("active", groupMode); try { localStorage.setItem("kale_loom_groups", groupMode ? "1" : ""); } catch {} refresh(); };
+  try { if (localStorage.getItem("kale_loom_groups")) { groupMode = true; $("grpBtn").classList.add("active"); } } catch {}
+  $("grid").addEventListener("click", e => { const g = e.target.closest(".gmb"); if (g) openLoom(g.dataset.loom); });
   $("ordClose").onclick = () => $("ordModal").classList.remove("open");
   $("pdfBtn").onclick = printReport;
   document.addEventListener("keydown", e => { if (e.key === "Escape") { $("editModal").classList.remove("open"); $("colModal").classList.remove("open"); $("actModal").classList.remove("open"); $("infoModal").classList.remove("open"); $("bkModal").classList.remove("open"); $("notifModal").classList.remove("open"); $("menuModal").classList.remove("open"); $("ordModal").classList.remove("open"); } });
