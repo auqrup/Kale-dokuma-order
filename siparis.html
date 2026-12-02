@@ -309,6 +309,24 @@ body.dirty main{padding-bottom:90px}
 .plbtn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.plbtn .second{width:auto;flex:1;min-width:120px;margin:0}
 .pmeta{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none}
 .ptr{font-size:.64rem;font-weight:800;white-space:nowrap}.ptr.up{color:var(--ac)}.ptr.dn{color:#7dd3fc}.ptr.nw{color:var(--ac)}
+.pcu{color:var(--mu);font-size:.85rem;font-weight:700}
+#plist{margin-top:10px;display:flex;flex-direction:column;gap:2px}
+.pgr{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--bd)}
+.pgr.fav{background:rgba(240,198,116,.06);border:1px solid rgba(240,198,116,.25);border-radius:12px;padding:9px 10px;margin-bottom:6px}
+.pgn{font-size:.82rem;font-weight:800;color:var(--ac)}
+.pchs{display:flex;flex-wrap:wrap;gap:7px}
+.pch{display:inline-flex;align-items:baseline;gap:6px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:9px 12px;cursor:pointer;font-family:inherit;transition:transform .1s,border-color .15s}
+.pch b{font-size:.92rem;font-weight:800}.pch small{font-size:.66rem;color:var(--mu);font-weight:700}
+.pch:hover{border-color:var(--ac)}.pch:active{transform:scale(.96)}
+@media(max-width:640px){.pgr{grid-template-columns:1fr;gap:6px}}
+#tkn.due{background:var(--stop);color:#fff;border-radius:99px;padding:0 6px;margin-left:3px}
+.tk-add{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px;display:flex;flex-direction:column;gap:8px}
+.tk-in{display:flex;gap:8px;flex-wrap:wrap}.tk-in #tkt{flex:1 1 220px;min-width:0}.tk-in #tkd{flex:none;width:auto}.tk-in .primary{width:auto;margin:0;padding:10px 18px}
+.tk-k{align-self:flex-start}
+.tk-h{margin-top:14px}
+.tsk .tk-d{flex:none;width:auto;max-width:140px;background:var(--bg);border:1px solid var(--bd);color:var(--mu);border-radius:8px;padding:5px 6px;font-size:.74rem;font-family:inherit}
+.tk-x{flex:none;background:transparent;border:0;color:var(--mu);cursor:pointer;font-size:.95rem;padding:2px 4px}
+.tsk.done{opacity:.55}.tsk.done .tk-body span{text-decoration:line-through}
 .pd{color:var(--mu);font-size:.66rem;font-weight:700;white-space:nowrap;align-self:center}
 .bn{background:var(--stop);color:#fff;border-radius:99px;font-size:.62rem;font-weight:800;padding:1px 6px;margin-left:4px}
 .ac-row{display:flex;gap:10px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--bd);margin-bottom:6px;font-size:.86rem}.ac-row.new{border-color:var(--ac)}.ac-t{color:var(--mu);font-weight:700;font-size:.74rem;flex:none;padding-top:2px}
@@ -1039,12 +1057,13 @@ function drawOrders() {
   const sc = k => base.filter(o => info.get(o.id).stt === k).length;
   const hs = $("hst"); if (hs) hs.innerHTML = `<option value="all">Tüm durumlar (${base.length})</option>` + Object.keys(STT).map(k => `<option value="${k}"${S.hst === k ? " selected" : ""}>${STT[k].ico} ${STT[k].t} (${sc(k)})</option>`).join("");
   const shown = byStt.filter(o => F[S.hf](info.get(o.id), o));
+  updTaskBadge();
   const tn = $("tdn"); if (tn) { const n = todaySteps().filter(x => x.g === "late" || x.g === "today").length; tn.textContent = n ? " " + n : ""; }
   const sh = $("oshown"); sh.textContent = `Gösterilen: ${shown.length} / ${orders.length}`; sh.style.display = shown.length === orders.length ? "none" : "block";
   document.querySelectorAll('[data-act="hv"]').forEach(x => x.classList.toggle("on", x.dataset.v === S.hv));
   box.innerHTML = shown.length ? (S.hv === "board" ? boardHtml(shown, info) : `<div class="ogrid">${sortOrders(shown, S.hs).map(o => ocard(o)).join("")}</div>`) : `<div class="empty">${orders.length ? "Sonuç bulunamadı." : "Henüz kayıtlı sipariş yok."}</div>`;
 }
-const toolsHtml = () => `<button type="button" class="tb pri" data-act="new">➕ Yeni</button><button type="button" class="tb" data-act="today" aria-label="Bugün">📅<b id="tdn"></b></button><span class="seg"><button type="button" data-act="hv" data-v="grid" title="Kartlar">▦ Kartlar</button><button type="button" data-act="hv" data-v="board" title="Pano">▥ Pano</button></span>
+const toolsHtml = () => `<button type="button" class="tb pri" data-act="new">➕ Yeni</button><button type="button" class="tb" data-act="today" aria-label="Bugün">📅<b id="tdn"></b></button><button type="button" class="tb" data-act="tasks" aria-label="Görevler">📝<b id="tkn"></b></button><span class="seg"><button type="button" data-act="hv" data-v="grid" title="Kartlar">▦ Kartlar</button><button type="button" data-act="hv" data-v="board" title="Pano">▥ Pano</button></span>
   <div class="hbar" id="ocnt"></div>
   <select class="inp hst hs-sel2" id="hst"></select>
   <div class="tsr"><input class="inp" id="hq" type="search" placeholder="Müşteri / ülke ara…" value="${esc(S.hq)}"><select class="inp hs-sel" id="hs"><option value="due"${S.hs === "due" ? " selected" : ""}>Teslim tarihi</option><option value="new"${S.hs === "new" ? " selected" : ""}>En yeni</option><option value="name"${S.hs === "name" ? " selected" : ""}>Ad</option></select></div>`;
@@ -1217,6 +1236,8 @@ function todayHtml() {
   const L = todaySteps();
   const row = x => `<div class="tk-row${x.g === "late" ? " late" : ""}"><input type="checkbox" data-act="td-done" data-id="${esc(x.o.id)}" data-sid="${esc(x.s.id)}" aria-label="Tamamlandı"><div class="tk-body" data-act="td-open" data-id="${esc(x.o.id)}"><b>${esc(shortLbl(x.o))}</b><span>${esc(x.s.t)}</span>${x.s.d ? `<small class="${x.g === "late" ? "lt" : ""}">${fmtDue(x.s.d)} · ${dayTxt(x.d)}</small>` : ""}</div></div>`;
   let h = '<h2>📅 Bugün</h2><div class="tk-bar"><button type="button" class="second" data-act="td-share">📤 Paylaş</button><button type="button" class="second" data-act="td-copy">📋 Kopyala</button></div>';
+  const TK = taskList().filter(x => !x.ok && x.d && taskDue(x) <= (x.k === "proj" ? 7 : 0)).sort((a, b) => a.d.localeCompare(b.d));
+  if (TK.length) h += `<h3>📝 Görevler / projeler (${TK.length})</h3>` + TK.map(taskRowHtml).join("");
   if (!L.length) return h + '<div class="empty">Bekleyen adım yok 🎉</div>';
   [["late", "⏰ Geciken"], ["today", "📌 Bugün"], ["soon", "🔜 Yaklaşan (7 gün)"], ["later", "🗓 Daha sonra"], ["none", "Tarihsiz"]].forEach(([k, t]) => {
     const rows = L.filter(x => x.g === k); if (rows.length) h += `<h3>${t} (${rows.length})</h3>` + rows.map(row).join("");
@@ -1282,6 +1303,10 @@ function render(keep) {
     app.innerHTML = `<div class="hshown" id="oshown" style="display:none"></div><div id="olist"></div>` +
       "";
     drawOrders();
+  } else if (V === "tasks") {
+    app.innerHTML = tasksHtml();
+    const ti = $("tkt"); ti.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); addTask(); } };
+    ti.oninput = () => { const d = $("tkd").value ? "" : smartDate(ti.value); $("tkh").innerHTML = d ? `📅 Tarih algılandı: <b>${esc(fmtDue(d))}</b>` : "Tarihi yazının içinde de belirtebilirsiniz: bugün, yarın, haftaya, cuma, 15.01, 15 ocak…"; };
   } else if (V === "today") {
     app.innerHTML = todayHtml();
   } else if (V === "acts") {
@@ -1303,12 +1328,9 @@ function render(keep) {
     $("cin").oninput = e => { S.cin = e.target.value; drawChips(); };
     drawChips();
   } else if (V === "prod") {
-    let h = "<h2>Ürün / Ebat</h2>", g = "";
-    P.filter(p => !p.hidden).forEach(p => {
-      if (p.g !== g) { if (g) h += "</div>"; g = p.g; h += `<h3>${esc(g)}</h3><div class="pgrid">`; }
-      h += `<button class="pcard" data-act="prod" data-k="${p.k}"><b>${esc(p.name)}</b><small>Makine: ${p.opts.map(o => o.mw).join(" / ")} cm</small></button>`;
-    });
-    app.innerHTML = h + "</div>";
+    app.innerHTML = `<h2>Ürün / Ebat${S.order ? ` <small class="pcu">· ${esc(S.order.cust)}</small>` : ""}</h2><input id="pq" class="inp" type="search" placeholder="🔍 Ara: 80, halı, simli…" value="${esc(S.pq || "")}" autocomplete="off"><div id="plist"></div>`;
+    $("pq").oninput = e => { S.pq = e.target.value; drawProdList(); };
+    drawProdList();
   } else if (V === "color") {
     const roll = prodOf(S.pk).roll;
     const av = availColors(S.pk), avSet = new Set(av.flatMap(a => a.pair || [a.c])), hasPair = av.some(a => a.pair);
@@ -1534,7 +1556,8 @@ function drawCountryList() {
     + (cur !== "__none" ? `<button type="button" class="cpc none" data-act="cp-pick" data-v="">❔ Ülkeyi kaldır (Belirtilmemiş)</button>` : "");
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && S.cpFor != null) closeCountry(); else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("cmc")) openProfile(e.target.dataset.v); });
-document.addEventListener("change", e => { if (e.target.id === "cms") { S.cms = e.target.value; drawCustList(); } });
+document.addEventListener("change", e => { if (e.target.id === "cms") { S.cms = e.target.value; drawCustList(); }
+  else if (e.target.classList && e.target.classList.contains("tk-d")) { const x = tasks[e.target.dataset.id]; if (x) { x.d = e.target.value; saveTask(x); render(true); updTaskBadge(); } } });
 /* fiyat yazılırken ▲/▼ yerinde güncellenir (pencere yeniden çizilmez → Kaydet dokunuşu kaybolmaz) */
 document.addEventListener("input", e => {
   const c = e.target.classList; if (!c || !(c.contains("pf-pp") || c.contains("pr-p"))) return;
@@ -1544,6 +1567,81 @@ document.addEventListener("input", e => {
   if (!row || !m) return; const old = m.querySelector(".ptr"); if (old) old.remove();
   m.insertAdjacentHTML("afterbegin", priceTrend({ ...row, p: e.target.value }, prev));
 });
+/* ÜRÜN SEÇİMİ (2026-12-02): her ürün grubu TEK satır, ebatlar küçük düğmeler (içinde makine eni); üstte bu müşterinin sık aldıkları (yoksa genel en sık) */
+function prodChip(p) { return `<button type="button" class="pch" data-act="prod" data-k="${p.k}"><b>${esc(p.name)}</b><small>${p.opts.map(o => o.mw).join("/")}</small></button>`; }
+function favProds() {
+  const cnt = (list) => { const m = {}; list.forEach(o => o.lines.forEach(l => { if (!l.comp && prodOf(l.k) && !prodOf(l.k).hidden) m[l.k] = (m[l.k] || 0) + 1; })); return Object.entries(m).sort((a, b) => b[1] - a[1]).map(x => x[0]); };
+  const c = S.order ? lc(S.order.cust || "") : "", mine = c ? cnt(orders.filter(o => lc(o.cust || "") === c)) : [];
+  return mine.length ? { t: "⭐ Bu müşterinin aldıkları", k: mine.slice(0, 6) } : { t: "⭐ En sık kullanılanlar", k: cnt(orders).slice(0, 4) };
+}
+function drawProdList() {
+  const box = $("plist"); if (!box) return;
+  const q = foldTr(String(S.pq || "").trim()), hit = p => !q || foldTr(p.g + " " + p.name + " " + p.opts.map(o => o.mw).join(" ")).includes(q) || foldTr(p.name).replace(/\s/g, "").includes(q.replace(/\s/g, ""));
+  const groups = []; P.filter(p => !p.hidden && hit(p)).forEach(p => { let g = groups.find(x => x.g === p.g); if (!g) groups.push(g = { g: p.g, L: [] }); g.L.push(p); });
+  const fv = favProds(), fp = q ? [] : fv.k.map(prodOf).filter(Boolean);
+  box.innerHTML = (fp.length ? `<div class="pgr fav"><span class="pgn">${fv.t}</span><div class="pchs">${fp.map(p => prodChip({ ...p, name: p.g + " " + p.name })).join("")}</div></div>` : "")
+    + (groups.map(g => `<div class="pgr"><span class="pgn">${esc(g.g)}</span><div class="pchs">${g.L.map(prodChip).join("")}</div></div>`).join("") || '<div class="empty">Ürün bulunamadı.</div>');
+}
+/* ===================== GÖREVLER (2026-12-02): müşteriden bağımsız hızlı işler + yaklaşan projeler (sadece hatırlatma)
+   kale_siparis_v1/tasks/<id> = {id, t, k: "task"|"proj", d: "YYYY-MM-DD"|"" , ok, at, by, done}; tamamlananlar 30 gün sonra silinir. */
+let tasks = {}, taskRef = null;
+try { tasks = JSON.parse(localStorage.getItem("kale_tasks_cache") || "{}") || {}; } catch {}
+const taskList = () => Object.values(tasks || {}).filter(x => x && x.id);
+const isoOf = d => { const p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); };
+function smartDate(txt) {   /* yazıdan tarih yakala: bugün, yarın, öbür gün, haftaya, gün adı, 15.01 / 15/1, "15 ocak" */
+  const t = foldTr(txt), now = new Date(); now.setHours(12, 0, 0, 0);
+  const add = n => { const d = new Date(now); d.setDate(d.getDate() + n); return isoOf(d); };
+  if (/\bbugun\b/.test(t)) return add(0);
+  if (/\bobur gun\b|\bobur gune\b/.test(t)) return add(2);
+  if (/\byarin\b/.test(t)) return add(1);
+  if (/\bhaftaya\b|\bgelecek hafta\b/.test(t)) return add(7);
+  if (/\bgelecek ay\b|\bayaya\b/.test(t)) { const d = new Date(now); d.setMonth(d.getMonth() + 1); return isoOf(d); }
+  const days = ["pazar", "pazartesi", "sali", "carsamba", "persembe", "cuma", "cumartesi"];
+  for (let i = days.length - 1; i >= 0; i--) { if (new RegExp("\\b" + days[i] + "\\b").test(t)) { let n = (i - now.getDay() + 7) % 7; if (n === 0) n = 7; return add(n); } }
+  const mo = ["ocak", "subat", "mart", "nisan", "mayis", "haziran", "temmuz", "agustos", "eylul", "ekim", "kasim", "aralik"];
+  let m = t.match(/\b(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\b/), dd, mm, yy;
+  if (m) { dd = +m[1]; mm = +m[2] - 1; yy = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : null; }
+  else { m = t.match(new RegExp("\\b(\\d{1,2})\\s+(" + mo.join("|") + ")")); if (m) { dd = +m[1]; mm = mo.indexOf(m[2]); yy = null; } }
+  if (m && dd >= 1 && dd <= 31 && mm >= 0 && mm <= 11) { let d = new Date(yy || now.getFullYear(), mm, dd, 12); if (!yy && d < now) d.setFullYear(d.getFullYear() + 1); return isoOf(d); }
+  return "";
+}
+const taskDue = x => x.d ? dueDays({ due: x.d }) : null;
+const tasksDueN = () => taskList().filter(x => !x.ok && x.k !== "proj" && x.d && taskDue(x) <= 0).length + taskList().filter(x => !x.ok && x.k === "proj" && x.d && taskDue(x) <= 0).length;
+function saveTask(x) { tasks[x.id] = x; try { localStorage.setItem("kale_tasks_cache", JSON.stringify(tasks)); } catch {} if (taskRef) taskRef.child(x.id).set(x).catch(() => toast("Görev Firebase'e yazılamadı")); }
+function delTask(id) { delete tasks[id]; try { localStorage.setItem("kale_tasks_cache", JSON.stringify(tasks)); } catch {} if (taskRef) taskRef.child(id).remove().catch(() => {}); }
+function updTaskBadge() {
+  const b = $("tkn"); if (!b) return;
+  const open = taskList().filter(x => !x.ok).length, due = tasksDueN();
+  b.textContent = open ? " " + open : ""; b.classList.toggle("due", due > 0);
+}
+function taskRowHtml(x) {
+  const n = taskDue(x), when = x.d ? (n < 0 ? `<small class="lt">⏰ ${-n} gün gecikti · ${esc(fmtDue(x.d))}</small>` : n === 0 ? '<small class="lt">📌 Bugün</small>' : `<small>${esc(fmtDue(x.d))} · ${n} gün kaldı</small>`) : "<small>Tarihsiz</small>";
+  return `<div class="tk-row tsk${x.ok ? " done" : n !== null && n <= 0 ? " late" : ""}"><input type="checkbox" data-act="tk-ok" data-id="${esc(x.id)}"${x.ok ? " checked" : ""} aria-label="Tamamlandı">
+    <div class="tk-body"><span>${esc(x.t)}</span>${x.ok ? `<small>✓ ${x.done ? new Date(x.done).toLocaleDateString("tr-TR") : ""}${x.by ? " · " + esc(x.by) : ""}</small>` : when}</div>
+    ${x.ok ? "" : `<input type="date" class="tk-d" data-id="${esc(x.id)}" value="${esc(x.d || "")}" aria-label="Tarih">`}<button type="button" class="tk-x" data-act="tk-del" data-id="${esc(x.id)}" aria-label="Sil">✕</button></div>`;
+}
+function tasksHtml() {
+  const k = S.tkK || "task", L = taskList(), open = L.filter(x => !x.ok), done = L.filter(x => x.ok).sort((a, b) => (b.done || 0) - (a.done || 0));
+  const by = (a, b) => (a.d || "9999") .localeCompare(b.d || "9999") || (a.at || 0) - (b.at || 0);
+  const T = open.filter(x => x.k !== "proj").sort(by), PJ = open.filter(x => x.k === "proj").sort(by);
+  const grp = (arr, f) => arr.filter(f);
+  const sec = (t, a) => a.length ? `<h3>${t} (${a.length})</h3>` + a.map(taskRowHtml).join("") : "";
+  return `<h2>📝 Görevler</h2>
+    <div class="tk-add"><div class="seg tk-k"><button type="button" data-act="tk-k" data-v="task" class="${k === "task" ? "on" : ""}">📌 Görev</button><button type="button" data-act="tk-k" data-v="proj" class="${k === "proj" ? "on" : ""}">🚀 Proje</button></div>
+      <div class="tk-in"><input id="tkt" class="inp" maxlength="160" placeholder="${k === "proj" ? "Örn: İstanbul fuarı 15 ocak" : "Örn: İplikçiyi ara yarın"}" autocomplete="off"><input id="tkd" class="inp" type="date"><button type="button" class="primary" data-act="tk-add">Ekle</button></div>
+      <small class="hint" id="tkh">Tarihi yazının içinde de belirtebilirsiniz: bugün, yarın, haftaya, cuma, 15.01, 15 ocak…</small></div>
+    ${open.length ? "" : '<div class="empty">Açık görev yok 🎉</div>'}
+    ${T.length ? `<h2 class="tk-h">📌 Görevler</h2>` + sec("⏰ Geciken / bugün", grp(T, x => x.d && taskDue(x) <= 0)) + sec("🔜 Bu hafta", grp(T, x => x.d && taskDue(x) > 0 && taskDue(x) <= 7)) + sec("🗓 Daha sonra", grp(T, x => x.d && taskDue(x) > 7)) + sec("Tarihsiz", grp(T, x => !x.d)) : ""}
+    ${PJ.length ? `<h2 class="tk-h">🚀 Yaklaşan projeler</h2>` + PJ.map(taskRowHtml).join("") : ""}
+    ${done.length ? `<details class="fold tk-done"><summary><span class="fh">✓ Tamamlanan</span><span class="fsum">${done.length}</span></summary><div class="fb">${done.map(taskRowHtml).join("")}<small class="hint">Tamamlananlar 30 gün sonra kendiliğinden silinir.</small></div></details>` : ""}`;
+}
+function addTask() {
+  const ti = $("tkt"), raw = cleanName(ti.value); if (!raw) return toast("Görev yazın");
+  const d = $("tkd").value || smartDate(raw), k = S.tkK || "task";
+  const x = { id: "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: raw.slice(0, 160), k, d, ok: false, at: Date.now(), by: meName() };
+  saveTask(x); logAct(`${k === "proj" ? "🚀 Proje" : "📝 Görev"} eklendi: ${x.t}${d ? " (" + fmtDue(d) + ")" : ""}`);
+  toast(d ? `Eklendi ✓ · ${fmtDue(d)}` : "Eklendi ✓"); render(true); const n = $("tkt"); if (n) n.focus();
+}
 function drawChips() {
   const box = $("chips"); if (!box) return;
   const q = foldTr(S.cin.trim());
@@ -1624,7 +1722,7 @@ function buildBackup() {
   return {
     app: "kale-siparis", v: 2, at: new Date().toISOString(),
     orders: orders.map(o => { const c = JSON.parse(JSON.stringify(o)); delete c.saved; return c; }),
-    customers: allCust(), notes: JSON.parse(JSON.stringify(custNotes || {})), prices: JSON.parse(JSON.stringify(custPrices || {})), countries: JSON.parse(JSON.stringify(custCountry || {})), infos: JSON.parse(JSON.stringify(custInfo || {})), plists: JSON.parse(JSON.stringify(custPLists || {}))
+    customers: allCust(), notes: JSON.parse(JSON.stringify(custNotes || {})), prices: JSON.parse(JSON.stringify(custPrices || {})), countries: JSON.parse(JSON.stringify(custCountry || {})), infos: JSON.parse(JSON.stringify(custInfo || {})), plists: JSON.parse(JSON.stringify(custPLists || {})), tasks: JSON.parse(JSON.stringify(tasks || {}))
   };
 }
 function downloadText(name, text) {
@@ -1638,7 +1736,7 @@ function bkLoad(text) {
   try { d = JSON.parse(text); } catch { return toast("Geçersiz yedek dosyası"); }
   if (Array.isArray(d)) d = { orders: d, customers: [], notes: {}, prices: {} };   /* eski biçim: sadece sipariş listesi */
   if (!d || typeof d !== "object" || !Array.isArray(d.orders) || d.orders.some(x => !x || typeof x !== "object" || !x.id || !Array.isArray(x.lines))) return toast("Geçersiz yedek dosyası");
-  S.bkp = { at: d.at || "", orders: d.orders, customers: arr(d.customers).filter(x => typeof x === "string"), notes: d.notes && typeof d.notes === "object" ? d.notes : {}, prices: d.prices && typeof d.prices === "object" ? d.prices : {}, countries: d.countries && typeof d.countries === "object" ? d.countries : {}, infos: d.infos && typeof d.infos === "object" ? d.infos : {}, plists: d.plists && typeof d.plists === "object" ? d.plists : {} };
+  S.bkp = { at: d.at || "", orders: d.orders, customers: arr(d.customers).filter(x => typeof x === "string"), notes: d.notes && typeof d.notes === "object" ? d.notes : {}, prices: d.prices && typeof d.prices === "object" ? d.prices : {}, countries: d.countries && typeof d.countries === "object" ? d.countries : {}, infos: d.infos && typeof d.infos === "object" ? d.infos : {}, plists: d.plists && typeof d.plists === "object" ? d.plists : {}, tasks: d.tasks && typeof d.tasks === "object" ? d.tasks : {} };
   render(true);
 }
 function backupHtml() {
@@ -1665,6 +1763,7 @@ function applyBackupData(d) {
   if (names.length) poolWrite(a => { const out = [...a]; names.forEach(n => { if (!out.some(c => lc(c) === lc(n))) out.push(n); }); return out; });
   Object.keys(d.notes).forEach(k => { custNotes[k] = d.notes[k]; if (notesRef) notesRef.child(k).set(d.notes[k]).catch(() => toast("Not yazılamadı")); });
   Object.keys(d.prices).forEach(k => { custPrices[k] = d.prices[k]; if (pricesRef) pricesRef.child(k).set(d.prices[k]).catch(() => toast("Fiyat yazılamadı")); });
+  Object.values(d.tasks || {}).forEach(x => { if (x && x.id) saveTask(x); });
   Object.keys(d.plists || {}).forEach(k => { custPLists[k] = { ...(custPLists[k] || {}), ...d.plists[k] }; if (plistRef) plistRef.child(k).update(d.plists[k]).catch(() => toast("Fiyat listesi yazılamadı")); });
   try { localStorage.setItem(CPL_CACHE, JSON.stringify(custPLists)); } catch {}
   Object.keys(d.infos || {}).forEach(k => { custInfo[k] = d.infos[k]; if (infoRef) infoRef.child(k).set(d.infos[k]).catch(() => toast("İletişim bilgisi yazılamadı")); });
@@ -1776,6 +1875,17 @@ document.addEventListener("click", e => {
   else if (a === "menu-close") $("menuOv").classList.remove("open")
   else if (a === "hv") { S.hv = b.dataset.v; try { localStorage.setItem("kale_home_view", S.hv); } catch {} drawOrders(); }
   else if (a === "hf") { S.hf = S.hf === b.dataset.v ? "all" : b.dataset.v; drawOrders(); }
+  else if (a === "tasks") { if (!leaveOk()) return; S.order = null; go("tasks"); }
+  else if (a === "tk-k") { S.tkK = b.dataset.v; const t = $("tkt").value, d = $("tkd").value; render(true); $("tkt").value = t; $("tkd").value = d; $("tkt").focus(); }
+  else if (a === "tk-add") addTask();
+  else if (a === "tk-ok") {
+    const x = tasks[b.dataset.id]; if (!x) return; const was = { ...x };
+    x.ok = !x.ok; if (x.ok) { x.done = Date.now(); x.by = meName(); } else delete x.done;
+    saveTask(x); logAct(`${x.k === "proj" ? "🚀" : "📝"} ${x.ok ? "tamamlandı" : "tekrar açıldı"}: ${x.t}`);
+    if (S.view === "today" || S.view === "tasks") render(true); updTaskBadge();
+    if (x.ok) showUndo("Tamamlandı ✓", () => { saveTask(was); if (S.view === "today" || S.view === "tasks") render(true); updTaskBadge(); });
+  }
+  else if (a === "tk-del") { const x = tasks[b.dataset.id]; if (!x || !confirm(`"${x.t}" silinsin mi?`)) return; delTask(x.id); logAct(`Görev silindi: ${x.t}`); render(true); updTaskBadge(); }
   else if (a === "today") go("today")
   else if (a === "td-done") doneStepFromToday(b.dataset.id, b.dataset.sid)
   else if (a === "td-open") openSheet(b.dataset.id)
@@ -1841,7 +1951,7 @@ document.addEventListener("click", e => {
     persist(); render(true);
   }
   else if (a === "back") {
-    const prev = { acts:"home", backup:"home", report:"home", today:"home", custmgr:"home", cust:"home", prod: o?.lines.length ? "order" : (o?.saved ? "home" : "cust"), color:"prod", order: o && !o.saved ? "prod" : "home", res:"order" }[S.view];
+    const prev = { tasks:"home", acts:"home", backup:"home", report:"home", today:"home", custmgr:"home", cust:"home", prod: o?.lines.length ? "order" : (o?.saved ? "home" : "cust"), color:"prod", order: o && !o.saved ? "prod" : "home", res:"order" }[S.view];
     if (!prev) return;
     if (prev === "home") goHome(); else go(prev);
   }
@@ -2015,6 +2125,12 @@ function startData() {
   pricesRef.on("value", s => { custPrices = s.val() || {}; try { localStorage.setItem(CPRICE_CACHE, JSON.stringify(custPrices)); } catch {} refreshSheet(); refreshProfile(); }, denied);
   metaRef = db.ref("kale_siparis_v1/backup_meta");
   metaRef.on("value", s => { bkMeta = s.val(); bkMetaOk = true; drawBkBar(); }, denied);
+  taskRef = db.ref("kale_siparis_v1/tasks");
+  taskRef.on("value", s => {
+    tasks = s.val() || {}; try { localStorage.setItem("kale_tasks_cache", JSON.stringify(tasks)); } catch {}
+    const lim = Date.now() - 30 * 864e5; Object.values(tasks).forEach(x => { if (x && x.ok && x.done && x.done < lim) taskRef.child(x.id).remove().catch(() => {}); });
+    updTaskBadge(); if (S.view === "tasks" && !(document.activeElement && document.activeElement.id === "tkt")) render(true); else if (S.view === "today") render(true);
+  }, denied);
   actRef = db.ref("kale_siparis_v1/activity");
   actRef.on("value", s => {
     acts = s.val() || {};
