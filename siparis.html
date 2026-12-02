@@ -301,6 +301,14 @@ body.dirty main{padding-bottom:90px}
 .bkrow{display:flex;gap:6px;margin-bottom:8px}
 .chk{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:700;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--ac)}
 .tg{display:inline-block;border-radius:99px;padding:1px 8px;font-size:.7rem;font-weight:800;margin:1px 3px 1px 0}.tg.frm{background:#f472b622;color:#f9a8d4}.tg.smp{background:#5eead422;color:#5eead4}.tg.shp{background:#a78bfa22;color:#c4a3ff}.tg.pay{background:#fbbf2422;color:#fbbf24}.tg.ctn{background:#7dd3fc22;color:#7dd3fc}
+.plt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}.plt::-webkit-scrollbar{display:none}
+.plb{flex:none;background:var(--card2);border:1px solid var(--bd);color:var(--mu);border-radius:99px;padding:6px 11px;font-size:.74rem;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap}.plb.on{background:var(--ac);color:var(--ac-d);border-color:var(--ac)}
+.plnew{background:rgba(240,198,116,.1);border:1px dashed var(--ac);border-radius:10px;padding:9px 11px;font-size:.78rem;line-height:1.4;margin-bottom:8px}.plnew button{margin-left:6px;background:transparent;border:1px solid var(--bd);color:var(--tx);border-radius:7px;padding:2px 8px;cursor:pointer;font-family:inherit;font-weight:700}
+.plo{background:var(--bg);border:1px solid var(--bd);border-radius:11px;padding:10px}.plh{font-size:.78rem;font-weight:800;margin-bottom:6px}.plh small{color:var(--mu);font-weight:600}
+.plr{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd);font-size:.84rem}.plr:last-of-type{border-bottom:0}.plr span{flex:1;min-width:0;overflow-wrap:anywhere}.plr b{font-variant-numeric:tabular-nums}
+.plbtn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.plbtn .second{width:auto;flex:1;min-width:120px;margin:0}
+.pmeta{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:none}
+.ptr{font-size:.64rem;font-weight:800;white-space:nowrap}.ptr.up{color:var(--ac)}.ptr.dn{color:#7dd3fc}.ptr.nw{color:var(--ac)}
 .pd{color:var(--mu);font-size:.66rem;font-weight:700;white-space:nowrap;align-self:center}
 .bn{background:var(--stop);color:#fff;border-radius:99px;font-size:.62rem;font-weight:800;padding:1px 6px;margin-left:4px}
 .ac-row{display:flex;gap:10px;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--bd);margin-bottom:6px;font-size:.86rem}.ac-row.new{border-color:var(--ac)}.ac-t{color:var(--mu);font-weight:700;font-size:.74rem;flex:none;padding-top:2px}
@@ -712,7 +720,7 @@ function delCustomer(n) {   /* zor silme: siparişi / makine kaydı olan silinem
   customers = customers.filter(c => lc(c) !== lc(n));
   poolWrite(a => a.filter(c => lc(c) !== lc(n)));
   const k = custKey(n);
-  [[custCountry, countryRef, CCOUNTRY_CACHE], [custInfo, infoRef, CINFO_CACHE], [custNotes, notesRef, CNOTE_CACHE], [custPrices, pricesRef, CPRICE_CACHE]].forEach(([obj, ref, ck]) => {
+  [[custCountry, countryRef, CCOUNTRY_CACHE], [custInfo, infoRef, CINFO_CACHE], [custNotes, notesRef, CNOTE_CACHE], [custPrices, pricesRef, CPRICE_CACHE], [custPLists, plistRef, CPL_CACHE]].forEach(([obj, ref, ck]) => {
     if (!(k in obj)) return; delete obj[k]; try { localStorage.setItem(ck, JSON.stringify(obj)); } catch {} if (ref) ref.child(k).remove().catch(() => {});
   });
   logAct(`Müşteri silindi: ${n}`); toast("Silindi"); render(true); return true;
@@ -735,7 +743,7 @@ function renameCustomer(oldName, raw) {
   customers = customers.filter(c => lc(c) !== ol); if (!customers.some(c => lc(c) === lc(nu))) customers = [...customers, nu];
   poolWrite(a => { const rest = a.filter(c => lc(c) !== ol); return rest.some(c => lc(c) === lc(nu)) ? rest : [...rest, nu]; });
   const ok = custKey(oldName), nk = custKey(nu);
-  if (ok !== nk) [[custNotes, notesRef, CNOTE_CACHE], [custPrices, pricesRef, CPRICE_CACHE], [custCountry, countryRef, CCOUNTRY_CACHE], [custInfo, infoRef, CINFO_CACHE]].forEach(([obj, ref, ck]) => {
+  if (ok !== nk) [[custNotes, notesRef, CNOTE_CACHE], [custPrices, pricesRef, CPRICE_CACHE], [custPLists, plistRef, CPL_CACHE], [custCountry, countryRef, CCOUNTRY_CACHE], [custInfo, infoRef, CINFO_CACHE]].forEach(([obj, ref, ck]) => {
     if (!(ok in obj)) return;
     const v = obj[ok]; obj[nk] = v; delete obj[ok];
     try { localStorage.setItem(ck, JSON.stringify(obj)); } catch {}
@@ -874,6 +882,51 @@ const noteOf = o => { const k = custKey(o.cust); if (k in custNotes) return Stri
 const CPRICE_CACHE = "kale_customer_prices_cache";
 try { custPrices = JSON.parse(localStorage.getItem(CPRICE_CACHE) || "{}") || {}; } catch {}
 const pricesOf = o => arr(custPrices[custKey(o.cust)]).map(r => ({ id: r.id || uid(), n: String(r.n || ""), p: String(r.p ?? ""), d: String(r.d || "") }));   /* d = fiyatın girildiği / değiştirildiği gün (YYYY-AA-GG) */
+/* FİYAT LİSTELERİ (2026-12-02): GÜNCEL liste = customer_prices/<k> (eskisi gibi, düzeltmeler burada); "＋ Yeni fiyat listesi" ile kaydedilince
+   önceki güncel liste HİÇ DEĞİŞMEDEN arşivlenir: kale_siparis_v1/customer_price_lists/<k>/<id> = {d: liste tarihi, t: arşiv zamanı, rows:[{id,n,p}]} */
+const CPL_CACHE = "kale_customer_price_lists_cache";
+let custPLists = {}, plistRef = null;
+try { custPLists = JSON.parse(localStorage.getItem(CPL_CACHE) || "{}") || {}; } catch {}
+const plistsOf = n => Object.entries(custPLists[custKey(n)] || {}).map(([id, v]) => ({ id, d: (v && v.d) || "", t: (v && v.t) || 0, rows: arr(v && v.rows) })).sort((a, b) => b.t - a.t);
+const listDate = rows => rows.reduce((m, r) => r.d && r.d > m ? r.d : m, "");
+function priceTrend(r, prev) {   /* önceki listeye göre ▲/▼ % (aynı satır kimliği, yoksa aynı ad) */
+  if (!prev || !String(r.p || "").trim()) return "";
+  const q = prev.find(x => x.id === r.id) || prev.find(x => foldTr(x.n) === foldTr(r.n) && x.n);
+  if (!q) return '<span class="ptr nw">yeni</span>';
+  const a = num(q.p), b = num(r.p); if (!a || !b || a === b) return "";
+  const pc = Math.round((b - a) * 100 / a);
+  return `<span class="ptr ${b > a ? "up" : "dn"}" title="Önceki: $${esc(q.p)}">${b > a ? "▲" : "▼"} ${pc > 0 ? "+" : ""}${pc}%</span>`;
+}
+function archivePrices(name, oldRows) {
+  const rows = oldRows.filter(r => String(r.n || "").trim() || String(r.p || "").trim()); if (!rows.length) return;
+  const k = custKey(name), id = "L" + Date.now().toString(36), v = { d: listDate(rows) || todayIso(), t: Date.now(), rows: rows.map(r => ({ id: r.id, n: r.n || "", p: r.p || "" })) };
+  custPLists[k] = { ...(custPLists[k] || {}), [id]: v };
+  try { localStorage.setItem(CPL_CACHE, JSON.stringify(custPLists)); } catch {}
+  if (plistRef) plistRef.child(k).child(id).set(v).catch(() => toast("Eski liste Firebase'e yazılamadı"));
+  logAct(`${name}: yeni fiyat listesi — önceki liste (${fmtDue(v.d)}) arşivlendi`);
+}
+function sharePrices(name, rows, d) {   /* WhatsApp: sadece ürün + fiyat (not yok) */
+  const L = rows.filter(r => String(r.n || "").trim() || String(r.p || "").trim());
+  if (!L.length) return toast("Listede fiyat yok");
+  const t = `*KALE DOKUMA — Fiyat Listesi*\nMüşteri: ${name}\nTarih: ${d ? fmtDue(d) : fmtDue(todayIso())}\n\n` + L.map(r => `• ${String(r.n || "").trim() || "—"} — ${String(r.p || "").trim() ? "$" + String(r.p).trim() : "—"}`).join("\n") + "\n\nFiyatlar USD'dir.";
+  const tel = String(infoOf(name).tel || "").replace(/[^\d]/g, "").replace(/^00/, "");
+  const w = window.open(`https://wa.me/${tel.length > 6 ? tel : ""}?text=${encodeURIComponent(t)}`, "_blank");
+  if (!w) { try { navigator.clipboard.writeText(t); toast("Metin panoya kopyalandı"); } catch {} }
+}
+/* liste görünümü (profil + sipariş penceresi ortak): tarih düğmeleri + güncel (düzenlenir) veya eski (salt okunur) liste */
+function priceListHtml(name, rows, opt) {   /* opt: {cls: [ad, fiyat, sil] sınıfları, act: {add, del, nl, nlx, view}, view, newList} */
+  const L = plistsOf(name), saved = pricesOf({ cust: name }), cur = listDate(saved) || listDate(rows);
+  const tabs = `<div class="plt"><button type="button" class="plb${!opt.view ? " on" : ""}" data-act="${opt.act.view}" data-v="">● Güncel${cur ? " · " + esc(fmtDue(cur)) : ""}</button>${L.map(x => `<button type="button" class="plb${opt.view === x.id ? " on" : ""}" data-act="${opt.act.view}" data-v="${esc(x.id)}">${esc(fmtDue(x.d))}</button>`).join("")}</div>`;
+  if (opt.view) {
+    const x = L.find(y => y.id === opt.view), i = L.indexOf(x), prev = L[i + 1] ? L[i + 1].rows : null;
+    if (x) return tabs + `<div class="plo"><div class="plh">🕘 ${esc(fmtDue(x.d))} tarihli liste <small>(değiştirilemez)</small></div>${x.rows.map(r => `<div class="plr"><span>${esc(r.n || "—")}</span><b>$${esc(r.p || "—")}</b>${priceTrend(r, prev)}</div>`).join("") || '<p class="hint">Boş liste</p>'}
+      <div class="plbtn"><button type="button" class="second" data-act="pl-share" data-n="${esc(name)}" data-v="${esc(x.id)}">📤 WhatsApp ile gönder</button></div></div>`;
+  }
+  const prev = opt.newList ? saved : (L[0] ? L[0].rows : null), [cn, cp] = opt.cls;
+  return tabs + (opt.newList ? `<div class="plnew">🆕 <b>Yeni fiyat listesi</b> — fiyatları değiştirip Kaydet'e basın; önceki liste${cur ? ` (${esc(fmtDue(cur))})` : ""} olduğu gibi arşivlenir. <button type="button" data-act="${opt.act.nlx}">Vazgeç</button></div>` : "")
+    + rows.map(r => `<div class="prow"><input class="inp ${cn}" data-id="${esc(r.id)}" maxlength="60" placeholder="Ürün / şart (örn. EXW, CIF)" value="${esc(r.n)}"><span class="usd">$</span><input class="inp ${cp}" data-id="${esc(r.id)}" inputmode="decimal" maxlength="10" value="${esc(r.p)}"><span class="pmeta">${priceTrend(r, prev)}${!opt.newList && r.d ? `<small class="pd" title="Fiyatın girildiği tarih">${esc(fmtDue(r.d))}</small>` : ""}</span><button type="button" data-act="${opt.act.del}" data-id="${esc(r.id)}" aria-label="Sil">✕</button></div>`).join("")
+    + `<div class="plbtn"><button type="button" class="second" data-act="${opt.act.add}">+ Satır ekle</button>${!opt.newList && saved.length ? `<button type="button" class="second" data-act="${opt.act.nl}">＋ Yeni fiyat listesi</button>` : ""}<button type="button" class="second" data-act="pl-share" data-n="${esc(name)}" data-v="">📤 WhatsApp</button></div>`;
+}
 const todayIso = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); };
 /* MÜŞTERİ ÜLKESİ (2026-11-26): kale_siparis_v1/customer_country/<custKey> = "Irak" (yok = Belirtilmemiş). Müşteri listesi (pool, sadece adlar) DEĞİŞMEZ; index.html etkilenmez. */
 /* DÜNYA ÜLKELERİ (Türkçe ad; ISO kodu → bayrak; ":" sonrası arama için diğer adlar) */
@@ -1015,7 +1068,7 @@ function linesInfoHtml(o) {
   }).join("");
   return ls || '<div class="hl">Ürün yok</div>';
 }
-function openSheet(id) { const o = orders.find(x => x.id === id); if (!o) return; hideHov(); S.sheet = id; S.draft = mkDraft(o); S.sdirty = false; secFor = null; drawSheet(); }
+function openSheet(id) { const o = orders.find(x => x.id === id); if (!o) return; hideHov(); S.sheet = id; S.draft = mkDraft(o); S.sdirty = false; secFor = null; S.shPl = ""; drawSheet(); }
 function drawSheet() {
   const o = S.draft, bx = $("shBox");
   if (secFor === S.sheet && bx) bx.querySelectorAll("details.fold").forEach(d => { secNow[d.dataset.sec] = d.open; }); else { secNow = {}; secFor = S.sheet; }
@@ -1037,9 +1090,7 @@ function drawSheet() {
       return secHtml("trk", "📋 Takip işaretleri", tk.join(" ") || "—", tk.length > 0, payCtnHtml(o)); })()}
     ${secHtml("no", "🔢 Sipariş no", o.no ? "#" + esc(o.no) : "—", !o.no, `<input class="inp no-t" maxlength="12" value="${esc(o.no || "")}">`)}
     ${secHtml("note", "📝 Müşteri notu", o.cnote ? esc(String(o.cnote).slice(0, 34)) + (String(o.cnote).length > 34 ? "…" : "") : "—", !!o.cnote, `<textarea class="inp nt-t" rows="3" maxlength="600">${esc(o.cnote || "")}</textarea>`)}
-    ${secHtml("price", "💲 Fiyatlar (USD)", arr(o.cprices).length ? arr(o.cprices).length + " ürün" : "—", arr(o.cprices).length > 0, `
-    ${arr(o.cprices).map(r => `<div class="prow"><input class="inp pr-n" data-id="${esc(r.id)}" maxlength="60" value="${esc(r.n)}"><span class="usd">$</span><input class="inp pr-p" data-id="${esc(r.id)}" inputmode="decimal" maxlength="10" value="${esc(r.p)}">${r.d ? `<small class="pd" title="Fiyatın girildiği tarih">${esc(fmtDue(r.d))}</small>` : ""}<button type="button" data-act="pr-del" data-id="${esc(r.id)}" aria-label="Sil">✕</button></div>`).join("")}
-    <button type="button" class="second" data-act="pr-add" style="margin-top:6px">+ Satır ekle</button>`)}
+    ${secHtml("price", "💲 Fiyat listesi (USD)", arr(o.cprices).length ? arr(o.cprices).length + " satır" + (plistsOf(o.cust).length ? ` · 🕘 ${plistsOf(o.cust).length}` : "") : "—", arr(o.cprices).length > 0 || !!o.newList, priceListHtml(o.cust, arr(o.cprices), { cls: ["pr-n", "pr-p"], act: { add: "pr-add", del: "pr-del", nl: "pr-nl", nlx: "pr-nlx", view: "pr-view" }, view: S.shPl || "", newList: !!o.newList }))}
     ${I.nl ? "" : secHtml("lines", "📦 Ürünler", o.lines.filter(l => !l.comp).length + " satır", true, linesInfoHtml(o))}
     ${I.nl ? '<button type="button" class="primary" data-act="pot-convert">➕ Ürün ekle</button><button type="button" class="second" data-act="pot-del" style="color:var(--stop)">🗑 Kaydı sil</button>' : '<button type="button" class="primary" data-act="sheet-open">📂 Ürün ekle / makine ata</button>'}`;
   $("shOv").classList.add("open");
@@ -1084,7 +1135,7 @@ function saveSheet(quiet) {
   const before = clone(cur);
   const nv = String(d.cnote || "").trim(), nk = custKey(cur.cust), noteChanged = nv !== noteOf(cur);   /* müşteri notu: siparişe değil MÜŞTERİYE yazılır */
   const oldP = new Map(pricesOf(cur).map(r => [r.id, r]));
-  const rows = arr(d.cprices).map(r => { const n = String(r.n || "").trim(), p = String(r.p || "").trim(), o0 = oldP.get(r.id); return { id: r.id, n, p, ...(p ? { d: o0 && o0.p === p && o0.d ? o0.d : todayIso() } : {}) }; }).filter(r => r.n || r.p);   /* fiyat yeni / değişti → bugünün tarihi kaydedilir; değişmediyse eski tarih kalır */
+  const rows = arr(d.cprices).map(r => { const n = String(r.n || "").trim(), p = String(r.p || "").trim(), o0 = oldP.get(r.id); return { id: r.id, n, p, ...(p ? { d: !d.newList && o0 && o0.p === p && o0.d ? o0.d : todayIso() } : {}) }; }).filter(r => r.n || r.p);   /* yeni listede bütün satırlar bugünün tarihini alır */   /* fiyat yeni / değişti → bugünün tarihi kaydedilir; değişmediyse eski tarih kalır */
   const sig = a => JSON.stringify(a.map(r => [String(r.n || "").trim(), String(r.p || "").trim()]).filter(r => r[0] || r[1]));
   const priceChanged = sig(rows) !== sig(pricesOf(cur));   /* fiyatlar da MÜŞTERİYE bağlı */
   cur.steps = clone(arr(d.steps)); delete cur.next; delete cur.pot; delete cur.todos; delete cur.note;
@@ -1104,6 +1155,7 @@ function saveSheet(quiet) {
     rows.forEach(r => { const q = ob.get(r.id); if (!q || (!q.p && r.p)) { if (r.p) logAct(`${cur.cust}: fiyat eklendi — ${r.n || "?"} $${r.p}`); } else if (q.p !== r.p) logAct(`${cur.cust}: fiyat değişti — ${r.n || "?"} $${q.p || "—"} → $${r.p || "—"}`); });
     oldP.forEach(q => { if (!nb.has(q.id) && q.p) logAct(`${cur.cust}: fiyat silindi — ${q.n || "?"}`); }); }
   if (noteChanged) { custNotes[nk] = nv; try { localStorage.setItem(CNOTE_CACHE, JSON.stringify(custNotes)); } catch {} if (notesRef) notesRef.child(nk).set(nv).catch(() => toast("Müşteri notu Firebase'e yazılamadı (yerelde saklandı)")); }
+  if (priceChanged && d.newList) archivePrices(cur.cust, [...oldP.values()]);
   if (priceChanged) { custPrices[nk] = rows; try { localStorage.setItem(CPRICE_CACHE, JSON.stringify(custPrices)); } catch {} if (pricesRef) pricesRef.child(nk).set(rows.length ? rows : null).catch(() => toast("Fiyatlar Firebase'e yazılamadı (yerelde saklandı)")); }
   cache(); if (ordRef) ordRef.child(cur.id).update({ no: cur.no || null, steps: cur.steps.length ? cur.steps : null, next: null, pot: null, todos: null, note: null, pst: cur.pst || null, stt: cur.stt || null, pay: cur.pay || null, ctn: cur.ctn || null, shp: cur.shp || null, smp: cur.smp || null, frm: cur.frm || null, ...(linesChanged ? { lines: JSON.parse(JSON.stringify(cur.lines)) } : {}) }).catch(() => toast("Firebase'e yazılamadı (yerelde saklandı)"));
   S.sdirty = false; S.draft = mkDraft(cur); drawOrders(); if (S.view === "today") render(true);
@@ -1387,7 +1439,7 @@ function drawCustList() {
     : `<div class="empty">${all.length ? "Sonuç bulunamadı." : "Henüz müşteri yok. ＋ Yeni müşteri ile ekleyin."}</div>`;
 }
 /* ---------- MÜŞTERİ PROFİLİ penceresi: iletişim + müşteri notu + fiyatlar (tarihli) + siparişler. Taslak; 💾 Kaydet ile yazılır ve kapanır. ---------- */
-function openProfile(n) { S.pf = n; S.pfd = { info: { ...infoOf(n) }, note: noteOf({ cust: n }), prices: pricesOf({ cust: n }) }; S.pfdirty = false; drawProfile(); $("pfOv").classList.add("open"); $("pfBox").scrollTop = 0; }
+function openProfile(n) { S.pfPl = ""; S.pf = n; S.pfd = { info: { ...infoOf(n) }, note: noteOf({ cust: n }), prices: pricesOf({ cust: n }) }; S.pfdirty = false; drawProfile(); $("pfOv").classList.add("open"); $("pfBox").scrollTop = 0; }
 function closeProfile(force) {
   if (!force && S.pfdirty) {
     if (confirm("Değişiklikler kaydedilsin mi?")) { saveProfile(); return true; }
@@ -1412,9 +1464,8 @@ function drawProfile() {
     <h3>📇 İletişim bilgileri</h3>
     ${INFO_F.map(([f, lab, type, ph]) => `<label class="pf-f"><span>${lab}</span><input class="inp pf-i" data-f="${f}" type="${type}" maxlength="200" placeholder="${esc(ph)}" value="${esc(d.info[f] || "")}" autocomplete="off"></label>`).join("")}
     <h3>📝 Müşteri notu</h3><textarea class="inp pf-note" rows="3" maxlength="600">${esc(d.note || "")}</textarea>
-    <h3>💲 Fiyatlar (USD)</h3>
-    ${d.prices.map(r => `<div class="prow"><input class="inp pf-pn" data-id="${esc(r.id)}" maxlength="60" placeholder="Ürün" value="${esc(r.n)}"><span class="usd">$</span><input class="inp pf-pp" data-id="${esc(r.id)}" inputmode="decimal" maxlength="10" value="${esc(r.p)}">${r.d ? `<small class="pd">${esc(fmtDue(r.d))}</small>` : ""}<button type="button" data-act="pf-pdel" data-id="${esc(r.id)}" aria-label="Sil">✕</button></div>`).join("")}
-    <button type="button" class="second" data-act="pf-padd" style="margin-top:6px">+ Fiyat satırı ekle</button>
+    <h3>💲 Fiyat listesi (USD)</h3>
+    ${priceListHtml(n, d.prices, { cls: ["pf-pn", "pf-pp"], act: { add: "pf-padd", del: "pf-pdel", nl: "pf-nl", nlx: "pf-nlx", view: "pf-view" }, view: S.pfPl || "", newList: !!d.newList })}
     <h3>📦 Siparişler (${os.length})</h3>
     ${os.length ? os.map(o => { const I = ordInfo(o); return `<button type="button" class="pf-o" data-act="pf-ord" data-id="${esc(o.id)}" style="--uc:${I.uc}"><b>${esc(o.no ? "#" + o.no : new Date(o.created).toLocaleDateString("tr-TR"))}</b><span>${esc(I.txt)}</span>${I.nl ? "" : `<small>${I.done} / ${I.qty}</small>`}</button>`; }).join("") : '<p class="hint">Henüz sipariş yok.</p>'}
     <div class="pf-btns"><button type="button" class="second" data-act="pf-neword">➕ Yeni sipariş</button><button type="button" class="second" data-act="pf-ren">✏️ Adı değiştir</button></div>
@@ -1436,9 +1487,10 @@ function saveProfile() {
   const nv = String(d.note || "").trim();
   if (nv !== noteOf({ cust: n })) { custNotes[k] = nv; try { localStorage.setItem(CNOTE_CACHE, JSON.stringify(custNotes)); } catch {} if (notesRef) notesRef.child(k).set(nv).catch(() => toast("Not Firebase'e yazılamadı")); logAct(`${n}: müşteri notu güncellendi`); }
   const oldP = new Map(pricesOf({ cust: n }).map(r => [r.id, r]));
-  const rows = d.prices.map(r => { const pn = String(r.n || "").trim(), p = String(r.p || "").trim(), o0 = oldP.get(r.id); return { id: r.id, n: pn, p, ...(p ? { d: o0 && o0.p === p && o0.d ? o0.d : todayIso() } : {}) }; }).filter(r => r.n || r.p);
+  const rows = d.prices.map(r => { const pn = String(r.n || "").trim(), p = String(r.p || "").trim(), o0 = oldP.get(r.id); return { id: r.id, n: pn, p, ...(p ? { d: !d.newList && o0 && o0.p === p && o0.d ? o0.d : todayIso() } : {}) }; }).filter(r => r.n || r.p);
   const sig = a => JSON.stringify(a.map(r => [String(r.n || "").trim(), String(r.p || "").trim()]).filter(r => r[0] || r[1]));
   if (sig(rows) !== sig([...oldP.values()])) {
+    if (d.newList) archivePrices(n, [...oldP.values()]);
     custPrices[k] = rows; try { localStorage.setItem(CPRICE_CACHE, JSON.stringify(custPrices)); } catch {}
     if (pricesRef) pricesRef.child(k).set(rows.length ? rows : null).catch(() => toast("Fiyatlar Firebase'e yazılamadı"));
     const nb = new Map(rows.map(r => [r.id, r]));
@@ -1483,6 +1535,15 @@ function drawCountryList() {
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && S.cpFor != null) closeCountry(); else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("cmc")) openProfile(e.target.dataset.v); });
 document.addEventListener("change", e => { if (e.target.id === "cms") { S.cms = e.target.value; drawCustList(); } });
+/* fiyat yazılırken ▲/▼ yerinde güncellenir (pencere yeniden çizilmez → Kaydet dokunuşu kaybolmaz) */
+document.addEventListener("input", e => {
+  const c = e.target.classList; if (!c || !(c.contains("pf-pp") || c.contains("pr-p"))) return;
+  const pf = c.contains("pf-pp"), name = pf ? S.pf : S.draft && S.draft.cust; if (!name) return;
+  const nl = pf ? S.pfd && S.pfd.newList : S.draft && S.draft.newList, L = plistsOf(name), prev = nl ? pricesOf({ cust: name }) : (L[0] ? L[0].rows : null);
+  const row = (pf ? S.pfd.prices : arr(S.draft.cprices)).find(r => r.id === e.target.dataset.id), m = e.target.parentElement.querySelector(".pmeta");
+  if (!row || !m) return; const old = m.querySelector(".ptr"); if (old) old.remove();
+  m.insertAdjacentHTML("afterbegin", priceTrend({ ...row, p: e.target.value }, prev));
+});
 function drawChips() {
   const box = $("chips"); if (!box) return;
   const q = foldTr(S.cin.trim());
@@ -1563,7 +1624,7 @@ function buildBackup() {
   return {
     app: "kale-siparis", v: 2, at: new Date().toISOString(),
     orders: orders.map(o => { const c = JSON.parse(JSON.stringify(o)); delete c.saved; return c; }),
-    customers: allCust(), notes: JSON.parse(JSON.stringify(custNotes || {})), prices: JSON.parse(JSON.stringify(custPrices || {})), countries: JSON.parse(JSON.stringify(custCountry || {})), infos: JSON.parse(JSON.stringify(custInfo || {}))
+    customers: allCust(), notes: JSON.parse(JSON.stringify(custNotes || {})), prices: JSON.parse(JSON.stringify(custPrices || {})), countries: JSON.parse(JSON.stringify(custCountry || {})), infos: JSON.parse(JSON.stringify(custInfo || {})), plists: JSON.parse(JSON.stringify(custPLists || {}))
   };
 }
 function downloadText(name, text) {
@@ -1577,7 +1638,7 @@ function bkLoad(text) {
   try { d = JSON.parse(text); } catch { return toast("Geçersiz yedek dosyası"); }
   if (Array.isArray(d)) d = { orders: d, customers: [], notes: {}, prices: {} };   /* eski biçim: sadece sipariş listesi */
   if (!d || typeof d !== "object" || !Array.isArray(d.orders) || d.orders.some(x => !x || typeof x !== "object" || !x.id || !Array.isArray(x.lines))) return toast("Geçersiz yedek dosyası");
-  S.bkp = { at: d.at || "", orders: d.orders, customers: arr(d.customers).filter(x => typeof x === "string"), notes: d.notes && typeof d.notes === "object" ? d.notes : {}, prices: d.prices && typeof d.prices === "object" ? d.prices : {}, countries: d.countries && typeof d.countries === "object" ? d.countries : {}, infos: d.infos && typeof d.infos === "object" ? d.infos : {} };
+  S.bkp = { at: d.at || "", orders: d.orders, customers: arr(d.customers).filter(x => typeof x === "string"), notes: d.notes && typeof d.notes === "object" ? d.notes : {}, prices: d.prices && typeof d.prices === "object" ? d.prices : {}, countries: d.countries && typeof d.countries === "object" ? d.countries : {}, infos: d.infos && typeof d.infos === "object" ? d.infos : {}, plists: d.plists && typeof d.plists === "object" ? d.plists : {} };
   render(true);
 }
 function backupHtml() {
@@ -1604,6 +1665,8 @@ function applyBackupData(d) {
   if (names.length) poolWrite(a => { const out = [...a]; names.forEach(n => { if (!out.some(c => lc(c) === lc(n))) out.push(n); }); return out; });
   Object.keys(d.notes).forEach(k => { custNotes[k] = d.notes[k]; if (notesRef) notesRef.child(k).set(d.notes[k]).catch(() => toast("Not yazılamadı")); });
   Object.keys(d.prices).forEach(k => { custPrices[k] = d.prices[k]; if (pricesRef) pricesRef.child(k).set(d.prices[k]).catch(() => toast("Fiyat yazılamadı")); });
+  Object.keys(d.plists || {}).forEach(k => { custPLists[k] = { ...(custPLists[k] || {}), ...d.plists[k] }; if (plistRef) plistRef.child(k).update(d.plists[k]).catch(() => toast("Fiyat listesi yazılamadı")); });
+  try { localStorage.setItem(CPL_CACHE, JSON.stringify(custPLists)); } catch {}
   Object.keys(d.infos || {}).forEach(k => { custInfo[k] = d.infos[k]; if (infoRef) infoRef.child(k).set(d.infos[k]).catch(() => toast("İletişim bilgisi yazılamadı")); });
   Object.keys(d.countries || {}).forEach(k => { custCountry[k] = d.countries[k]; if (countryRef) countryRef.child(k).set(d.countries[k]).catch(() => toast("Ülke yazılamadı")); });
   try { localStorage.setItem(CNOTE_CACHE, JSON.stringify(custNotes)); localStorage.setItem(CPRICE_CACHE, JSON.stringify(custPrices)); localStorage.setItem(CCOUNTRY_CACHE, JSON.stringify(custCountry)); localStorage.setItem(CINFO_CACHE, JSON.stringify(custInfo)); } catch {}
@@ -1683,6 +1746,9 @@ document.addEventListener("click", e => {
   else if (a === "pf-close") closeProfile();
   else if (a === "pf-save") saveProfile();
   else if (a === "pf-padd") { S.pfd.prices.push({ id: uid(), n: "", p: "" }); markProfile(); drawProfile(); const ins = $("pfBox").querySelectorAll(".pf-pn"); if (ins.length) ins[ins.length - 1].focus(); }
+  else if (a === "pf-nl") { S.pfPl = ""; S.pfd.newList = true; markProfile(); drawProfile(); toast("Yeni liste: fiyatları değiştirip Kaydet'e basın"); }
+  else if (a === "pf-nlx") { S.pfd.newList = false; S.pfd.prices = pricesOf({ cust: S.pf }); drawProfile(); }
+  else if (a === "pf-view") { S.pfPl = b.dataset.v; drawProfile(); }
   else if (a === "pf-pdel") { S.pfd.prices = S.pfd.prices.filter(r => r.id !== b.dataset.id); markProfile(); drawProfile(); }
   else if (a === "pf-ord") { const id = b.dataset.id; if (!closeProfile()) return; openSheet(id); }
   else if (a === "pf-neword") { const n = S.pf; if (!closeProfile()) return; S.retSheet = null; startOrder(n); }
@@ -1718,6 +1784,10 @@ document.addEventListener("click", e => {
   else if (a === "undo") { const f = undoFn; hideUndo(); if (f) f(); }
   else if (a === "st-add") addStepFromInput()
   else if (a === "pr-add") { secNow.price = true; withOrd(x => { x.cprices = [...arr(x.cprices), { id: uid(), n: "", p: "" }]; }); drawSheet(); const ins = $("shBox").querySelectorAll(".pr-n"); if (ins.length) ins[ins.length - 1].focus(); }
+  else if (a === "pr-nl") { secNow.price = true; S.shPl = ""; withOrd(x => { x.newList = true; }); drawSheet(); toast("Yeni liste: fiyatları değiştirip Kaydet'e basın"); }
+  else if (a === "pr-nlx") { withOrd(x => { delete x.newList; x.cprices = pricesOf(x); }); drawSheet(); }
+  else if (a === "pr-view") { secNow.price = true; S.shPl = b.dataset.v; drawSheet(); }
+  else if (a === "pl-share") { const n = b.dataset.n, id = b.dataset.v; if (id) { const x = plistsOf(n).find(y => y.id === id); if (x) sharePrices(n, x.rows, x.d); } else { const r = S.pf && S.pfd ? S.pfd.prices : S.draft ? arr(S.draft.cprices) : pricesOf({ cust: n }); sharePrices(n, r, listDate(r)); } }
   else if (a === "pr-del") { withOrd(x => { x.cprices = arr(x.cprices).filter(r => r.id !== b.dataset.id); }); drawSheet(); }
   else if (a === "st-tg") { withOrd(x => { const t = arr(x.steps).find(y => y.id === b.dataset.id); if (t) t.ok = !t.ok; }); drawSheet(); }
   else if (a === "st-del") { withOrd(x => { x.steps = arr(x.steps).filter(y => y.id !== b.dataset.id); }); drawSheet(); }
@@ -1939,6 +2009,8 @@ function startData() {
   }, denied);
   notesRef = db.ref("kale_siparis_v1/customer_notes");
   notesRef.on("value", s => { custNotes = s.val() || {}; try { localStorage.setItem(CNOTE_CACHE, JSON.stringify(custNotes)); } catch {} drawOrders(); refreshSheet(); refreshProfile(); }, denied);
+  plistRef = db.ref("kale_siparis_v1/customer_price_lists");
+  plistRef.on("value", s => { custPLists = s.val() || {}; try { localStorage.setItem(CPL_CACHE, JSON.stringify(custPLists)); } catch {} if (S.pf && !S.pfdirty) drawProfile(); if (S.sheet && !S.sdirty) drawSheet(); }, denied);
   pricesRef = db.ref("kale_siparis_v1/customer_prices");
   pricesRef.on("value", s => { custPrices = s.val() || {}; try { localStorage.setItem(CPRICE_CACHE, JSON.stringify(custPrices)); } catch {} refreshSheet(); refreshProfile(); }, denied);
   metaRef = db.ref("kale_siparis_v1/backup_meta");
