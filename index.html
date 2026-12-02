@@ -206,6 +206,7 @@ body{background:radial-gradient(900px 420px at 12% -8%,rgba(52,211,153,.13),tran
 .cs{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:.66rem;font-weight:700;color:#d6dae0}.cs.none{color:var(--mu);font-weight:600}
 .ci{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap}
 .wp{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;font-size:.66rem;font-weight:700;color:#d6dae0;border-top:1px solid var(--bd);padding-top:6px}.wp small{font-size:.54rem;font-weight:800;color:var(--mu);letter-spacing:.08em}
+.cplan{font-size:.68rem;font-weight:700;color:#c4a3ff;background:rgba(196,163,255,.1);border:1px dashed rgba(196,163,255,.45);border-radius:8px;padding:3px 7px;margin:2px 0}.cplan b{color:#e0d4ff}
 .grp-btn.active{background:linear-gradient(135deg,#a78bfa,#7c5cc9);border-color:#a78bfa;color:#fff}
 .grid.gmode{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 @media(min-width:1024px){.grid.gmode{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
@@ -551,7 +552,7 @@ let customers = store.get(CUST_KEY, []);
 let selectedId = null, selectedStatus = "running";
 let groupMode = false;
 let branch = "all", widthFilter = "all", extraFilter = "all", statusFilter = "all", query = "";
-let loomsRef = null, custRef = null, ordRef = null, ordersData = {}, ordId = null;
+let loomsRef = null, custRef = null, ordRef = null, ordersData = {}, ordId = null, colorPlans = {};   /* colorPlans: siparis.html yazar, burada SADECE okunur */
 
 /* ---------- Render ---------- */
 function visible(l, skipStatus) {
@@ -589,7 +590,7 @@ function cardHtml(l) {
   return `
   <div class="stripe" style="background:${stripe}"></div>
   <div class="body">
-    <div class="badge full" title="${esc(cur)}">${esc(cur)}</div>
+    <div class="badge full" title="${esc(cur)}">${esc(cur)}</div>${colorPlans[l.id] ? `<div class="cplan" title="Merkezin planı: mevcut işler bitince">🎨 Planlanan renk: <b>${esc(colorPlans[l.id].color)}</b>${l.width === 140 ? ` · ${(+colorPlans[l.id].wing || 0) + 1}. kanat` : ""}</div>` : ""}
     <div class="top">
       <span class="id">${esc(l.id)}</span>
       <span class="st ${esc(l.status in STATUS_PILL ? l.status : "running")}">${STATUS_PILL[l.status] || STATUS_PILL.running}</span>
@@ -1146,6 +1147,14 @@ function saveLoom() {
     lastModified: Date.now()
   };
   delete data.nextCustomer;
+  /* PLAN İÇİN ZAMAN İZİ (2026-12-02): müşteri / renk değişme anı ve duruş aralıkları (siparis.html tahmini süreyi bunlarla hesaplar) */
+  { const old = looms[selectedId], now = Date.now(), run = st => (st || "running") === "running";
+    if (String(old.currentCustomer || "").trim().toLowerCase() !== cur.toLowerCase()) data.custSince = now;
+    if ((old.colors || []).join("|") !== data.colors.join("|")) data.colSince = now;
+    const pz = Array.isArray(old.pz) ? old.pz.slice(-30).map(p => [+p[0] || 0, +p[1] || 0]) : [];
+    if (run(old.status) && !run(data.status)) pz.push([now, 0]);
+    else if (!run(old.status) && run(data.status)) { const last = pz[pz.length - 1]; if (last && !last[1]) last[1] = now; else pz.push([+old.stSince || now, now]); }
+    data.pz = pz; if ((old.status || "running") !== data.status) data.stSince = now; }
   const evs = loomEvents(looms[selectedId], data);   /* eski ve yeni halin farkı → bildirimler */
   looms[selectedId] = data; rawColors[selectedId] = data.colors; store.set(CACHE_KEY, looms); refresh();
   $("editModal").classList.remove("open");
@@ -1252,6 +1261,7 @@ function startData() {
     if (raw.length !== extraColors.length) return colorsRef.set({ v: 2, list: extraColors });   /* sabit renklerle çakışan eski kayıtları temizle */
   }).catch(() => {});
   ordRef = db.ref("kale_siparis_v1/orders");
+  db.ref("kale_siparis_v1/color_plans").on("value", s => { colorPlans = s.val() || {}; renderLooms(); }, () => {});
   ordRef.on("value", s => { ordersData = s.val() || {}; checkNewOrders(); renderLooms(); if ($("ordModal").classList.contains("open")) renderOrd(); }, denied);
   eventsRef = db.ref("kale_events_v1");
   eventsRef.on("value", onEvents, denied);
