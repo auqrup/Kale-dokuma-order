@@ -622,7 +622,7 @@ function lineM(ln, l) {
 const fits = (ln, l) => { const n = wingsOf(l).length, h = hitOf(ln, l); return h === n || (h > 0 && !ln.full); };
 function ordItems(l) {
   const asg = [], pos = [];
-  Object.entries(ordersData).forEach(([oid, o]) => Object.entries(o?.lines || {}).forEach(([lk, ln]) => {
+  Object.entries(ordersData).forEach(([oid, o]) => !o || o.arch ? null : Object.entries(o.lines || {}).forEach(([lk, ln]) => {   /* arşivlenmiş siparişler (o.arch) makine sayfasında görünmez */
     const r = (ln.qty || 0) - (ln.done || 0); if (r <= 0) return;
     const it = { o, ln, r, oid, lk };
     it.bound = !!(ln.bound && ln.bound[l.id]);
