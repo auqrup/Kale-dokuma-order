@@ -43,6 +43,7 @@ body.wide main{max-width:1120px}
 .primary.cm-newb{width:auto;margin:0;padding:10px 16px;font-size:.9rem;flex:none}
 .cm-addf{display:flex;flex-direction:column;gap:8px}.cm-addf .primary{margin-top:2px}
 .cm-tools{display:flex;gap:8px;margin-bottom:8px}.cm-tools #cmq{flex:1;min-width:0}.cm-tools .cm-sort{flex:none;width:auto;max-width:44%}
+.hcty{padding:2px 1px 4px!important}.hcty .cfc{padding:6px 11px;font-size:.76rem}
 .cfl{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 10px;-webkit-overflow-scrolling:touch}.cfl::-webkit-scrollbar{display:none}
 .cfc{flex:none;background:var(--card);border:1px solid var(--bd);color:var(--tx);border-radius:999px;padding:8px 13px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}.cfc b{color:var(--mu);margin-left:4px}.cfc.on{background:var(--ac);color:var(--ac-d);border-color:var(--ac)}.cfc.on b{color:var(--ac-d)}
 .cmg{margin:6px 0 14px}.cmgh{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--bd);font-size:1rem}.cmgh span{font-size:1.25rem}.cmgh small{margin-left:auto;color:var(--mu);font-weight:600;font-size:.75rem}
@@ -629,7 +630,7 @@ function allCust() {
   return [...m.values()].sort((a, b) => a.localeCompare(b, "tr"));
 }
 
-let S = { view:"home", order:null, cin:"", pk:null, sel:{}, all:{}, bkp:null, hq:"", hf:"all", hs:"due", sheet:null, dirty:false, draft:null, sdirty:false, hst:"all", cmq:"", cmf:"all", cms:"name", cmAdd:false, cpFor:null, cpq:"", pf:null, pfd:null, pfdirty:false, hv:"grid" };
+let S = { view:"home", order:null, cin:"", pk:null, sel:{}, all:{}, bkp:null, hq:"", hf:"all", hs:"due", sheet:null, dirty:false, draft:null, sdirty:false, hst:"all", cmq:"", cmf:"all", cms:"name", cmAdd:false, cpFor:null, cpq:"", pf:null, pfd:null, pfdirty:false, hv:"grid", hc:"all" };
 try { if (localStorage.getItem("kale_home_view") === "board") S.hv = "board"; } catch {}
 const prodOf = k => P.find(p => p.k === k);
 const rem = l => Math.max(0, (l.qty || 0) - (l.done || 0));
@@ -1087,16 +1088,24 @@ function drawOrders() {
   }).join("");
   const sc = k => base.filter(o => info.get(o.id).stt === k).length;
   const hs = $("hst"); if (hs) hs.innerHTML = `<option value="all">Tüm durumlar (${base.length})</option>` + Object.keys(STT).map(k => `<option value="${k}"${S.hst === k ? " selected" : ""}>${STT[k].ico} ${STT[k].t} (${sc(k)})</option>`).join("");
-  const shown = byStt.filter(o => F[S.hf](info.get(o.id), o));
+  const shown = byStt.filter(o => F[S.hf](info.get(o.id), o) && (S.hc === "all" || ckey(countryOf(o.cust)) === S.hc));
   updTaskBadge();
   const tn = $("tdn"); if (tn) { const n = todaySteps().filter(x => x.g === "late" || x.g === "today").length; tn.textContent = n ? " " + n : ""; }
   const LV = base.length, sh = $("oshown"); sh.textContent = `Gösterilen: ${shown.length} / ${live().length}`; sh.style.display = shown.length === live().length ? "none" : "block";
+  { /* ÜLKE SATIRI: açık siparişlerin müşteri ülkeleri; seçim kalıcı değil (sayfa açılınca Tümü) */
+    const cnt = new Map(); byStt.filter(o => F[S.hf](info.get(o.id), o)).forEach(o => { const c = countryOf(o.cust), k = ckey(c); if (!cnt.has(k)) cnt.set(k, { c, n: 0 }); cnt.get(k).n++; });
+    const any = live().some(o => countryOf(o.cust)), L = [...cnt.entries()].sort((a, b) => (a[0] === "__none") - (b[0] === "__none") || b[1].n - a[1].n);
+    if (S.hc !== "all" && !cnt.has(S.hc)) L.push([S.hc, { c: S.hc === "__none" ? "" : (countryChoices().find(c => ckey(c) === S.hc) || S.hc), n: 0 }]);
+    const el = $("octy"); el.style.display = any ? "" : "none";
+    el.innerHTML = any ? `<button type="button" class="cfc${S.hc === "all" ? " on" : ""}" data-act="hc" data-v="all">🌐 Tümü</button>` + L.map(([k, v]) => `<button type="button" class="cfc${S.hc === k ? " on" : ""}" data-act="hc" data-v="${esc(k)}">${flagOf(v.c)} ${esc(v.c || NO_COUNTRY)} <b>${v.n}</b></button>`).join("") : "";
+  }
   document.querySelectorAll('[data-act="hv"]').forEach(x => x.classList.toggle("on", x.dataset.v === S.hv));
   const archBar = S.hf === "arch" && shown.length ? `<div class="archbar">🗄 Bu ${shown.length} sipariş ${ARCH_DAYS}+ gündür tamam ve açık işi yok.<button type="button" class="primary" data-act="arch-all">🗄 Hepsini arşivle</button></div>` : "";
   box.innerHTML = archBar + (shown.length ? (S.hv === "board" ? boardHtml(shown, info) : `<div class="ogrid">${sortOrders(shown, S.hs).map(o => ocard(o)).join("")}</div>`) : `<div class="empty">${orders.length ? "Sonuç bulunamadı." : "Henüz kayıtlı sipariş yok."}</div>`);
 }
 const toolsHtml = () => `<button type="button" class="tb pri" data-act="new">➕ Yeni</button><button type="button" class="tb" data-act="today" aria-label="Bugün">📅<b id="tdn"></b></button><button type="button" class="tb" data-act="tasks" aria-label="Görevler">📝<b id="tkn"></b></button><span class="seg"><button type="button" data-act="hv" data-v="grid" title="Kartlar">▦ Kartlar</button><button type="button" data-act="hv" data-v="board" title="Pano">▥ Pano</button></span>
   <div class="hbar" id="ocnt"></div>
+  <div class="cfl hcty" id="octy"></div>
   <select class="inp hst hs-sel2" id="hst"></select>
   <div class="tsr"><input class="inp" id="hq" type="search" placeholder="Müşteri / ülke ara…" value="${esc(S.hq)}"><select class="inp hs-sel" id="hs"><option value="due"${S.hs === "due" ? " selected" : ""}>Teslim tarihi</option><option value="new"${S.hs === "new" ? " selected" : ""}>En yeni</option><option value="name"${S.hs === "name" ? " selected" : ""}>Ad</option></select></div>`;
 const dateTxt = o => `Oluşturma: ${new Date(o.created).toLocaleDateString("tr-TR")}${o.due ? ` · Tahmini bitiş: ${fmtDue(o.due)}` : ""}`;
@@ -2159,6 +2168,7 @@ document.addEventListener("click", e => {
   else if (a === "ord-discard") { if (confirm("Değişiklikler silinsin mi?")) { const x = orders.find(y => y.id === (o && o.id)); S.dirty = false; if (x) { S.order = clone(x); render(true); } else goHome(); } }
   else if (a === "menu") $("menuOv").classList.add("open")
   else if (a === "menu-close") $("menuOv").classList.remove("open")
+  else if (a === "hc") { S.hc = b.dataset.v === S.hc ? "all" : b.dataset.v; drawOrders(); }
   else if (a === "hv") { S.hv = b.dataset.v; try { localStorage.setItem("kale_home_view", S.hv); } catch {} drawOrders(); }
   else if (a === "hf") { S.hf = S.hf === b.dataset.v ? "all" : b.dataset.v; drawOrders(); }
   else if (a === "pl-adj") { const o = orders.find(x => x.id === S.sheet); if (!o) return; const id = b.dataset.id, m = b.dataset.m, v = +b.dataset.v;
@@ -2220,7 +2230,7 @@ document.addEventListener("click", e => {
   else if (a === "st-tg") { withOrd(x => { const t = arr(x.steps).find(y => y.id === b.dataset.id); if (t) t.ok = !t.ok; }); drawSheet(); }
   else if (a === "st-del") { withOrd(x => { x.steps = arr(x.steps).filter(y => y.id !== b.dataset.id); }); drawSheet(); }
   else if (a === "stt") { withOrd(x => { if (b.dataset.v === "active") delete x.stt; else x.stt = b.dataset.v; }); drawSheet(); }
-  else if (a === "no-prod") { if (!o || o.saved) return; const nc = { id: o.id, cust: o.cust, created: o.created, saved: true, lines: [], stt: "talk" }; if (o.no) nc.no = o.no; orders.push(nc); pushOrder(nc); logAct(`Ürünsüz kart oluşturuldu: ${lbl(nc)}`); S.order = null; S.dirty = false; go("home"); toast("Kart kaydedildi ✓" + dupMsg(nc)); }   /* açık "Ürünsüz kaydet" düğmesi = bilinçli kayıt */
+  else if (a === "no-prod") { if (!o || o.saved) return; const nc = { id: o.id, cust: o.cust, created: o.created, saved: true, lines: [], stt: "talk" }; if (o.no) nc.no = o.no; orders.push(nc); pushOrder(nc); logAct(`Ürünsüz kart oluşturuldu: ${lbl(nc)}`); S.order = null; S.dirty = false; S.retSheet = null; go("home"); openSheet(nc.id);   /* kart penceresi açılır: durum, adımlar, takip işaretleri… */ toast("Kart kaydedildi ✓" + dupMsg(nc)); }   /* açık "Ürünsüz kaydet" düğmesi = bilinçli kayıt */
   else if (a === "pot-convert") { const x = orders.find(y => y.id === S.sheet); if (!x) return; if (!closeSheet()) return; S.retSheet = x.id; S.order = clone(orders.find(y => y.id === x.id) || x); S.dirty = false; go("prod"); }
   else if (a === "pot-del") {
     const x = orders.find(y => y.id === S.sheet);
