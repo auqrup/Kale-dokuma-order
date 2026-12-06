@@ -634,7 +634,11 @@ function ordItems(l) {
   return { asg, pos };
 }
 const ordCount = l => { const x = ordItems(l); return x.asg.length + x.pos.length; };
-const boundDays = l => { const m = ordItems(l).asg.filter(i => i.bound && !i.ln.comp).map(i => lineM(i.ln, l)).filter(v => v != null).reduce((a, b) => a + b, 0); return m > 0 ? fmtDays(m / dailyRate(l)) : ""; };
+/* PAY (2026-12-06): bir satır birden fazla makineye 🔗 bağlıysa kalan iş makinelerin hızına göre bölünür (siparis.html'deki plan "birlikte bitir" hesabının yaklaşığı) */
+const boundOn = ln => Object.keys(ln.bound || {}).filter(k => looms[k] && ln.bound[k]);
+const shareOf = (ln, l) => { const B = boundOn(ln); if (!(ln.bound && ln.bound[l.id]) || B.length < 2) return 1; const s = B.reduce((a, k) => a + dailyRate(looms[k]), 0); return s > 0 ? dailyRate(l) / s : 1; };
+const lineMb = (ln, l) => { const v = lineM(ln, l); return v == null ? null : Math.round(v * shareOf(ln, l) * 10) / 10; };
+const boundDays = l => { const m = ordItems(l).asg.filter(i => i.bound && !i.ln.comp).map(i => lineMb(i.ln, l)).filter(v => v != null).reduce((a, b) => a + b, 0); return m > 0 ? fmtDays(m / dailyRate(l)) : ""; };
 const boundCount = l => ordItems(l).asg.filter(i => i.bound && !i.ln.comp).length;
 /* Makineden bağlama: SADECE siparişin asg (öneri) ve bound (onay) bilgisini yazar. mode: "bind" = onayla (öneri yoksa onu da ekler; 140'lık makinede eşlik eden satır da), "unbind" = sadece onayı kaldır (öneri kalır), "drop" = öneriyi ve onayı kaldır. */
 function bindLine(oid, lk, mode) {
@@ -658,7 +662,8 @@ function bindLine(oid, lk, mode) {
 }
 const cmpName = v => String(v || "").trim().toLowerCase();
 function itemHtml(it, l, assigned) {
-  const { o, ln, r } = it, w = wingsOf(l), hit = hitOf(ln, l), notes = [], mtr = ln.comp ? null : lineM(ln, l);
+  const { o, ln, r } = it, w = wingsOf(l), hit = hitOf(ln, l), notes = [], sh = it.bound ? shareOf(ln, l) : 1, mtr = ln.comp ? null : it.bound ? lineMb(ln, l) : lineM(ln, l);
+  if (sh < 1) notes.push(`<div class="os mid">÷ ${boundOn(ln).length} makineye bölündü (${boundOn(ln).map(esc).join(", ")}) · süre bu makinenin payıdır (yaklaşık)</div>`);
   if (!ln.comp && hit > 0 && hit < w.length && !ln.full) notes.push(`<div class="os mid">◐ Diğer kanat ${esc(w.find(c => c !== ln.color))}: müşteri onu da alır</div>`);
   if (assigned && ln.asg[l.id] !== w.join("|")) notes.push('<div class="os warn">⚠ Atandığından beri renk değişti</div>');
   if (assigned && !fits(ln, l)) notes.push('<div class="os bad">Şu an bu renk takılı değil</div>');
@@ -676,7 +681,7 @@ function renderOrd() {
   const l = looms[ordId]; if (!l) return;
   $("ordTitle").textContent = `${l.id} Siparişleri`;
   const all = ordItems(l), bnd = all.asg.filter(i => i.bound), asg = all.asg.filter(i => !i.bound), pos = all.pos;
-  const tot = arr => { const q = arr.filter(i => !i.ln.comp).map(i => lineM(i.ln, l)).filter(v => v != null); return q.length ? Math.round(q.reduce((a, b) => a + b, 0) * 10) / 10 : null; };   /* eşlik eden satır aynı tezgahta aynı anda üretilir: metraja tekrar eklenmez */
+  const tot = arr => { const q = arr.filter(i => !i.ln.comp).map(i => i.bound ? lineMb(i.ln, l) : lineM(i.ln, l)).filter(v => v != null); return q.length ? Math.round(q.reduce((a, b) => a + b, 0) * 10) / 10 : null; };   /* eşlik eden satır aynı tezgahta aynı anda üretilir: metraja tekrar eklenmez */
   const bt = tot(bnd), at = tot(asg);
   $("ordBody").innerHTML = (bnd.length ? `<div class="osec">🔗 Bağlı — bu makinede yapılacak (${bnd.length})${bt != null ? ` · toplam ≈ ${bt} m · ${daysTxt(l, bt)}` : ""}</div>` + bnd.map(i => itemHtml(i, l, true)).join("") : "")
     + (asg.length ? `<div class="osec">📌 Önerilen (${asg.length})${at != null ? ` · ≈ ${at} m · ${daysTxt(l, at)}` : ""}</div>` + asg.map(i => itemHtml(i, l, true)).join("") : "")
