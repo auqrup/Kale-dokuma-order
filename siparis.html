@@ -145,6 +145,19 @@ body.hm .tools{display:flex}
 .tb.pri{background:var(--ac);color:var(--ac-d);border-color:var(--ac)}
 .tsr{display:flex;gap:6px;flex:1 1 230px;min-width:0}
 .tsr .inp{flex:1;min-width:0;padding:7px 10px;font-size:.85rem;border-radius:10px}
+.tsr #hq{flex:1 1 120px;max-width:200px}
+.fclr{flex:none;font-family:inherit;font-size:.74rem;font-weight:800;color:var(--mu);background:transparent;border:1px dashed var(--bd);border-radius:10px;padding:6px 9px;cursor:pointer;white-space:nowrap;opacity:.55}
+.fclr.on{opacity:1;color:#1a1405;background:var(--ac);border:1px solid var(--ac)}
+.trk{display:flex;flex-direction:column;gap:2px}
+.trow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:7px 0 3px}
+.trow .tt{font-size:.86rem;font-weight:800;min-width:118px}
+.seg3{display:inline-flex;flex-wrap:wrap;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.seg3 button{font-family:inherit;font-size:.74rem;font-weight:800;color:var(--mu);background:transparent;border:0;border-right:1px solid var(--bd);padding:7px 10px;cursor:pointer}
+.seg3 button:last-child{border-right:0}
+.seg3 button.on.todo,.seg3 button.on.plan{background:rgba(240,198,116,.18);color:var(--ac)}
+.seg3 button.on.done,.seg3 button.on.sent{background:rgba(52,211,153,.16);color:var(--run)}
+.seg3 button.on.na{background:rgba(255,255,255,.08);color:var(--tx)}
+.tdone{display:block;font-size:.72rem;font-weight:700;color:var(--run);margin:0 0 4px}
 .tsr select.inp{flex:none;width:auto}
 body.hm header{position:static}
 @media(min-width:900px){body.hm header{position:sticky;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 16px}}
@@ -863,8 +876,8 @@ function reportHtml() {   /* yönetim raporu: kısa, tablo ağırlıklı, emoji 
   }).join("");
   live().forEach(o => ordInfo(o).pend.filter(s => !s.ok && s.d && dueDays({ due: s.d }) <= 0).forEach(s => stepLate.push(o.cust)));
   const few = (arr, f) => { const u = [...new Set(arr.map(f))]; return u.slice(0, 3).map(esc).join(", ") + (u.length > 3 ? ` +${u.length - 3}` : ""); };
-  const frmO = live().filter(o => frmOf(o));
-  const warn = [frmO.length ? `<li><b>${frmO.length}</b> sipariş formu hazırlanacak: ${few(frmO, o => lbl(o))}</li>` : "", late.length ? `<li><b>${late.length}</b> sipariş teslim tarihini geçti: ${few(late, o => lbl(o))}</li>` : "",
+  const frmO = live().filter(o => frmOf(o)), prfO = live().filter(o => prfOf(o));
+  const warn = [prfO.length ? `<li><b>${prfO.length}</b> proforma hazırlanacak: ${few(prfO, o => lbl(o))}</li>` : "", frmO.length ? `<li><b>${frmO.length}</b> sipariş formu hazırlanacak: ${few(frmO, o => lbl(o))}</li>` : "", late.length ? `<li><b>${late.length}</b> sipariş teslim tarihini geçti: ${few(late, o => lbl(o))}</li>` : "",
     unassigned ? `<li><b>${unassigned}</b> ürün satırı henüz makineye planlanmadı</li>` : "",
     changed.length ? `<li><b>${changed.length}</b> planlı satırda makinenin rengi değişmiş: ${few(changed, m => m)}</li>` : "",
     stepLate.length ? `<li><b>${stepLate.length}</b> takip adımının tarihi geldi / geçti: ${few(stepLate, c => c)}</li>` : ""].join("");
@@ -942,8 +955,15 @@ const payOf = o => o.pay || null;
 const payWait = o => { const p = payOf(o); if (!p) return false; const a = num(p.amt); return !(a > 0 && num(p.paid) >= a); };
 const payRest = o => { const p = payOf(o); const a = p ? num(p.amt) : 0; return a > 0 ? Math.max(0, a - num(p.paid)) : null; };
 const ctnOf = o => o.ctn || null;
-const shpOf = o => o.shp || null;
-const frmOf = o => o.frm || null;   /* 📄 SİPARİŞ FORMU HAZIRLANACAK: o.frm = {t: not, d: tarih} */
+/* (2026-12-06) HAZIRLIK işaretleri üç durumlu: o.frm (📄 sipariş formu) ve o.prf (🧾 proforma) = {s: "todo"|"done"|"na", t: not, d: tarih, at: hazırlandığı gün}
+   (eski kayıt s'siz = "todo"). 📦 SEVKİYAT o.shp = {s: "plan"|"sent", d: tarih, no: not, at: sevk günü} (eski = "plan").
+   frmOf / prfOf / shpOf yalnızca AÇIK olanı (hazırlanacak / planlı) döndürür: kutucuklar, kart işaretleri, rapor, arşiv kontrolü bunlara bakar. */
+const prepSt = x => x ? (x.s || "todo") : "";
+const shpSt = o => o.shp ? (o.shp.s || "plan") : "";
+const shpOf = o => shpSt(o) === "plan" ? o.shp : null;
+const shpSent = o => shpSt(o) === "sent" ? o.shp : null;
+const frmOf = o => prepSt(o.frm) === "todo" ? o.frm : null;
+const prfOf = o => prepSt(o.prf) === "todo" ? o.prf : null;
 const smpOf = o => o.smp || null;   /* 🧵 NUMUNE BEKLENİYOR: o.smp = {t: hangi numune, d: tarih} */   /* 📦 PLANLANAN SEVKİYAT: o.shp = {d: tarih, no: not} */
 const money = v => "$" + num(v).toLocaleString("tr-TR", { maximumFractionDigits: 2 });
 const TENT = ["talk", "quote", "think"];   /* henüz kesin sipariş olmayanlar (raporda ayrı bölüm) */
@@ -1060,6 +1080,8 @@ function ordInfo(o) {
 const ICON_T = o => {   /* kartta tek satır simgeler (ayrıntı title'da) */
   const x = [], f = frmOf(o), sm = smpOf(o), sh = shpOf(o), c = ctnOf(o);
   if (f) x.push(`<span class="ic frm" title="Sipariş formu hazırlanacak${f.d ? " · " + fmtDue(f.d) : ""}">📄</span>`);
+  const pf = prfOf(o); if (pf) x.push(`<span class="ic frm" title="Proforma hazırlanacak${pf.d ? " · " + fmtDue(pf.d) : ""}">🧾</span>`);
+  const ss = shpSent(o); if (ss) x.push(`<span class="ic shp" title="Sevk edildi${ss.d ? " · " + fmtDue(ss.d) : ""}${ss.no ? " · " + esc(ss.no) : ""}">🚚</span>`);
   if (payWait(o)) x.push(`<span class="ic pay" title="Ödeme bekleniyor">💵${payRest(o) != null ? " " + money(payRest(o)) : ""}</span>`);
   if (c) x.push(`<span class="ic ctn" title="Konteyner yolda${c.no ? " · " + esc(c.no) : ""}${c.eta ? " · " + fmtDue(c.eta) : ""}">🚢</span>`);
   if (sh) x.push(`<span class="ic shp" title="Sevkiyat planı${sh.d ? " · " + fmtDue(sh.d) : ""}${sh.no ? " · " + esc(sh.no) : ""}">📦</span>`);
@@ -1109,10 +1131,11 @@ function drawOrders() {
   const box = $("olist"); if (!box) return;
   const q = lc(S.hq.trim()), base = live().filter(o => !q || lc(o.cust || "").includes(q) || lc(String(o.no || "")).includes(q) || (q.length > 1 && foldTr(countryOf(o.cust)).includes(foldTr(q)))), info = new Map(base.map(o => [o.id, ordInfo(o)]));
   const byStt = base.filter(o => S.hst === "all" || info.get(o.id).stt === S.hst);
-  const F = { arch: (i, o) => archReady(o), all: () => true, late: i => i.late, next: i => !i.isDone && i.pend.length > 0, pay: (i, o) => payWait(o), ctn: (i, o) => !!ctnOf(o), shp: (i, o) => !!shpOf(o), smp: (i, o) => !!smpOf(o), frm: (i, o) => !!frmOf(o) };
+  const F = { arch: (i, o) => archReady(o), all: () => true, late: i => i.late, next: i => !i.isDone && i.pend.length > 0, pay: (i, o) => payWait(o), ctn: (i, o) => !!ctnOf(o), shp: (i, o) => !!shpOf(o), smp: (i, o) => !!smpOf(o), frm: (i, o) => !!frmOf(o), prf: (i, o) => !!prfOf(o) };
   const cnt = k => byStt.filter(o => F[k](info.get(o.id), o)).length;
+  const fc = $("fclr"); if (fc) fc.classList.toggle("on", !!(S.hq.trim() || S.hf !== "all" || S.hst !== "all" || (S.hc && S.hc !== "all")));
   const paySum = byStt.filter(o => payWait(o)).reduce((t, o) => t + (payRest(o) || 0), 0);
-  $("ocnt").innerHTML = [["all", "Tümü", "📋", "#9aa3b0"], ["late", "Geciken", "⏰", "#f87171"], ["next", "Adımı var", "➡", "#f0c674"], ["frm", "Form", "📄", "#f9a8d4"], ["pay", "Ödeme", "💵", "#fbbf24"], ["ctn", "Konteyner", "🚢", "#7dd3fc"], ["shp", "Sevkiyat", "📦", "#c4a3ff"], ["smp", "Numune", "🧵", "#5eead4"], ["arch", "Arşive hazır", "🗄", "#94a3b8"]].map(([k, t, ic, c]) => {
+  $("ocnt").innerHTML = [["all", "Tümü", "📋", "#9aa3b0"], ["late", "Geciken", "⏰", "#f87171"], ["next", "Adımı var", "➡", "#f0c674"], ["prf", "Proforma", "🧾", "#fda4af"], ["frm", "Form", "📄", "#f9a8d4"], ["pay", "Ödeme", "💵", "#fbbf24"], ["ctn", "Konteyner", "🚢", "#7dd3fc"], ["shp", "Sevkiyat", "📦", "#c4a3ff"], ["smp", "Numune", "🧵", "#5eead4"], ["arch", "Arşive hazır", "🗄", "#94a3b8"]].map(([k, t, ic, c]) => {
     const n = cnt(k); if (k === "arch" && !n && S.hf !== "arch") return "";
     return `<button type="button" class="hc${S.hf === k ? " on" : ""}${n || k === "all" ? "" : " z"}" style="--tc:${c}" data-act="hf" data-v="${k}"><span class="ti">${ic}</span><b>${n}${k === "pay" && paySum ? `<small>${money(paySum)}</small>` : ""}</b><span class="tl">${t}</span></button>`;
   }).join("");
@@ -1137,7 +1160,7 @@ const toolsHtml = () => `<button type="button" class="tb pri" data-act="new">➕
   <div class="hbar" id="ocnt"></div>
   <div class="cfl hcty" id="octy"></div>
   <select class="inp hst hs-sel2" id="hst"></select>
-  <div class="tsr"><input class="inp" id="hq" type="search" placeholder="Müşteri / ülke ara…" value="${esc(S.hq)}"><select class="inp hs-sel" id="hs"><option value="due"${S.hs === "due" ? " selected" : ""}>Teslim tarihi</option><option value="new"${S.hs === "new" ? " selected" : ""}>En yeni</option><option value="name"${S.hs === "name" ? " selected" : ""}>Ad</option></select></div>`;
+  <div class="tsr"><input class="inp" id="hq" type="search" placeholder="🔎 Ara…" value="${esc(S.hq)}"><button type="button" class="fclr" id="fclr" data-act="fclr" title="Arama, kutucuk, durum ve ülke filtresini temizle">✕ Filtreyi temizle</button><select class="inp hs-sel" id="hs"><option value="due"${S.hs === "due" ? " selected" : ""}>Teslim tarihi</option><option value="new"${S.hs === "new" ? " selected" : ""}>En yeni</option><option value="name"${S.hs === "name" ? " selected" : ""}>Ad</option></select></div>`;
 const dateTxt = o => `Oluşturma: ${new Date(o.created).toLocaleDateString("tr-TR")}${o.due ? ` · Tahmini bitiş: ${fmtDue(o.due)}` : ""}`;
 /* (2026-12-06) Ürün satırının makineleri: 🔗 bağlı makine · adet · bitiş (planCompute); atanmamış adet */
 function lineTimeHtml(l, o) {
@@ -1184,19 +1207,19 @@ function drawSheet() {
     <h2 class="shtitle">${esc(lbl(o))} <button type="button" class="pen" data-act="cust-ren" aria-label="Müşteri adını düzenle">✏️</button> <button type="button" class="edb" data-act="sheet-open">📝 Siparişi düzenle</button></h2>
     <div class="shc"><span class="bd" style="--uc:${I.uc}">${esc(I.txt)}</span><span>${esc(dateTxt(o))}</span></div>
     ${I.nl ? "" : `<div class="pbar"><i style="width:${I.pct}%"></i></div><div class="pnum" style="margin-top:4px"><span>${I.done} / ${I.qty}</span><span>%${I.pct}</span></div>`}
-    ${!o.arch && !I.nl ? (() => { const op = orderPlan(orders.find(x => x.id === o.id) || o); return op ? secHtml("plan", "🗓 Plan", op.end ? "bitiş ≈ " + dmy(op.end) : op.openQty + " adet atanmadı", true, planSecHtml(o)) : ""; })() : ""}
+    ${!o.arch && !I.nl ? (() => { const op = orderPlan(orders.find(x => x.id === o.id) || o); return op ? secHtml("plan", "🗓 Plan", op.end ? "bitiş ≈ " + dmy(op.end) : op.openQty + " adet atanmadı", false, planSecHtml(o)) : ""; })() : ""}
     <h3>📌 Durum (kartın etiketi)</h3>
     <div class="qk" style="margin-top:0">${chips}</div>
     <input class="inp ps-t" style="margin-top:8px" maxlength="140" placeholder="Durum notu (isteğe bağlı) — örn: Fiyat bekliyor, 15 gün" value="${esc(I.pst)}">
     <h3>➡ Sonraki adımlar (${I.pend.length} bekliyor)</h3>
     ${stepRows}
     <div class="tdadd"><input class="inp st-new" maxlength="140" placeholder="Örn: Kırmızı iplik bekleniyor"><input type="date" class="inp st-d" style="flex:none;width:auto;max-width:150px"><button type="button" data-act="st-add">Ekle</button></div>
-    ${(() => { const tk = [o.frm && "📄", o.pay && "💵", o.ctn && "🚢", o.smp && "🧵", o.shp && "📦"].filter(Boolean);
-      return secHtml("trk", "📋 Takip işaretleri", tk.join(" ") || "—", tk.length > 0, payCtnHtml(o)); })()}
-    ${secHtml("no", "🔢 Sipariş no", o.no ? "#" + esc(o.no) : "—", !o.no, `<input class="inp no-t" maxlength="12" value="${esc(o.no || "")}">`)}
-    ${secHtml("note", "📝 Müşteri notu", o.cnote ? esc(String(o.cnote).slice(0, 34)) + (String(o.cnote).length > 34 ? "…" : "") : "—", !!o.cnote, `<textarea class="inp nt-t" rows="3" maxlength="600">${esc(o.cnote || "")}</textarea>`)}
-    ${secHtml("price", "💲 Fiyat listesi (USD)", arr(o.cprices).length ? arr(o.cprices).length + " satır" + (plistsOf(o.cust).length ? ` · 🕘 ${plistsOf(o.cust).length}` : "") : "—", arr(o.cprices).length > 0 || !!o.newList, priceListHtml(o.cust, arr(o.cprices), { cls: ["pr-n", "pr-p"], act: { add: "pr-add", del: "pr-del", nl: "pr-nl", nlx: "pr-nlx", view: "pr-view" }, view: S.shPl || "", newList: !!o.newList }))}
-    ${I.nl ? "" : secHtml("lines", "📦 Ürünler", o.lines.filter(l => !l.comp).length + " satır", true, linesInfoHtml(o))}
+    <h3>📋 Takip işaretleri</h3>
+    <div class="trk">${payCtnHtml(o)}</div>
+    ${secHtml("no", "🔢 Sipariş no", o.no ? "#" + esc(o.no) : "—", false, `<input class="inp no-t" maxlength="12" value="${esc(o.no || "")}">`)}
+    ${secHtml("note", "📝 Müşteri notu", o.cnote ? esc(String(o.cnote).slice(0, 34)) + (String(o.cnote).length > 34 ? "…" : "") : "—", false, `<textarea class="inp nt-t" rows="3" maxlength="600">${esc(o.cnote || "")}</textarea>`)}
+    ${secHtml("price", "💲 Fiyat listesi (USD)", arr(o.cprices).length ? arr(o.cprices).length + " satır" + (plistsOf(o.cust).length ? ` · 🕘 ${plistsOf(o.cust).length}` : "") : "—", !!o.newList, priceListHtml(o.cust, arr(o.cprices), { cls: ["pr-n", "pr-p"], act: { add: "pr-add", del: "pr-del", nl: "pr-nl", nlx: "pr-nlx", view: "pr-view" }, view: S.shPl || "", newList: !!o.newList }))}
+    ${I.nl ? "" : secHtml("lines", "📦 Ürünler", o.lines.filter(l => !l.comp).length + " satır", false, linesInfoHtml(o))}
     ${o.arch ? "" : I.nl ? '<button type="button" class="primary" data-act="pot-convert">➕ Ürün ekle</button><button type="button" class="second" data-act="pot-del" style="color:var(--stop)">🗑 Kaydı sil</button>' : '<button type="button" class="primary" data-act="sheet-open">📂 Ürün ekle / düzenle</button>'}
     ${o.arch ? `<button type="button" class="second" data-act="arch-out">↩ Arşivden çıkar</button>` : `<button type="button" class="second archb${archIssues(o).length ? "" : " rdy"}" data-act="arch-in">🗄 Arşivle${archIssues(o).length ? "" : " — açık iş yok ✓"}</button>`}`;
   $("shOv").classList.add("open");
@@ -1207,29 +1230,35 @@ function setLineNum(o, id, f, n) {
   if (f === "qty") { l.qty = Math.max(1, n); l.done = Math.min(l.done || 0, l.qty); o.lines.forEach(x => { if (x.comp && x.comp.of === l.id) { x.qty = l.qty; x.done = l.done; } }); }
   else { l.done = Math.min(l.qty, Math.max(0, n)); o.lines.forEach(x => { if (x.comp && x.comp.of === l.id) x.done = Math.min(x.qty, l.done); }); }
 }
-/* pencere bölümleri katlanabilir: kullanıcı açtı/kapattı ise o tercih (bütün kartlar için) hatırlanır; yoksa içi doluysa açık */
-const SEC_KEY = "kale_sheet_secs";
-let secPref = {}; try { secPref = JSON.parse(localStorage.getItem(SEC_KEY) || "{}") || {}; } catch {}
+/* (2026-12-06, sahibin isteği) Pencere her açılışta: Durum, Sonraki adımlar, Takip işaretleri AÇIK (katlanmaz); Plan, Sipariş no, Müşteri notu, Fiyat listesi, Ürünler KAPALI.
+   Açılan bölüm yalnızca o pencere açık kaldıkça açık kalır; başka karta / sonraki açılışa TAŞINMAZ (eski "kale_sheet_secs" hafızası kaldırıldı). */
 let secNow = {}, secFor = null;   /* aynı pencere yeniden çizilirken bölümler o anki açık/kapalı halinde kalır */
-const secHtml = (k, title, sum, def, body) => `<details class="fold" data-sec="${k}"${(k in secNow ? secNow[k] : k in secPref ? secPref[k] : def) ? " open" : ""}><summary><span class="fh">${title}</span><span class="fsum">${sum}</span></summary><div class="fb">${body}</div></details>`;
+const secHtml = (k, title, sum, def, body) => `<details class="fold" data-sec="${k}"${(k in secNow ? secNow[k] : def) ? " open" : ""}><summary><span class="fh">${title}</span><span class="fsum">${sum}</span></summary><div class="fb">${body}</div></details>`;
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "qv") { e.preventDefault(); const b = document.querySelector('#svb [data-act=addline], #app [data-act=addline]'); if (b) b.click(); } });
 document.addEventListener("click", e => {
   const sm = e.target.closest && e.target.closest("details.fold > summary"); if (!sm) return;
-  const d = sm.parentElement; setTimeout(() => { secPref[d.dataset.sec] = d.open; try { localStorage.setItem(SEC_KEY, JSON.stringify(secPref)); } catch {} }, 0);
+  const d = sm.parentElement; setTimeout(() => { secNow[d.dataset.sec] = d.open; }, 0);
 });
 function payCtnHtml(o) {
   const p = o.pay, c = o.ctn, rest = p && num(p.amt) > 0 ? ` · kalan <b>${money(Math.max(0, num(p.amt) - num(p.paid)))}</b>` : "";
   return `
-    <label class="chk"><input type="checkbox" data-act="frm-tg"${o.frm ? " checked" : ""}><span>📄 Sipariş formu hazırlanacak</span></label>
-    ${o.frm ? `<div class="prow"><input class="inp frm-t" maxlength="80" placeholder="Not (ne eksik / kim hazırlayacak)" value="${esc(o.frm.t || "")}"><input type="date" class="inp frm-d" style="flex:none;width:auto;max-width:150px" value="${esc(o.frm.d || "")}"></div>` : ""}
+    ${triRow(o, "prf", "🧾 Proforma")}
+    ${triRow(o, "frm", "📄 Sipariş formu")}
     <label class="chk"><input type="checkbox" data-act="pay-tg"${p ? " checked" : ""}><span>💵 Ödeme bekleniyor${rest}</span></label>
     ${p ? `<div class="prow"><span class="usd">$</span><input class="inp pay-amt" inputmode="decimal" maxlength="12" placeholder="Beklenen tutar" value="${esc(p.amt || "")}"><input class="inp pay-paid" inputmode="decimal" maxlength="12" placeholder="Alınan (varsa)" value="${esc(p.paid || "")}"></div>` : ""}
     <label class="chk"><input type="checkbox" data-act="ctn-tg"${c ? " checked" : ""}><span>🚢 Konteyner yolda</span></label>
     ${c ? `<div class="prow"><input class="inp ctn-no" maxlength="80" placeholder="Konteyner no / not" value="${esc(c.no || "")}"><input type="date" class="inp ctn-eta" style="flex:none;width:auto;max-width:150px" value="${esc(c.eta || "")}"></div>` : ""}
     <label class="chk"><input type="checkbox" data-act="smp-tg"${o.smp ? " checked" : ""}><span>🧵 Numune bekleniyor</span></label>
     ${o.smp ? `<div class="prow"><input class="inp smp-t" maxlength="80" placeholder="Hangi numune (ürün / renk)" value="${esc(o.smp.t || "")}"><input type="date" class="inp smp-d" style="flex:none;width:auto;max-width:150px" value="${esc(o.smp.d || "")}"></div>` : ""}
-    <label class="chk"><input type="checkbox" data-act="shp-tg"${o.shp ? " checked" : ""}><span>📦 Sevkiyat planı</span></label>
-    ${o.shp ? `<div class="prow"><input type="date" class="inp shp-d" style="flex:none;width:auto;max-width:150px" value="${esc(o.shp.d || "")}"><input class="inp shp-no" maxlength="80" placeholder="Not (nereye / hangi araç)" value="${esc(o.shp.no || "")}"></div>` : ""}`;
+    <div class="trow"><span class="tt">📦 Sevkiyat</span><div class="seg3">${[["plan", "📅 Sevkiyat planı"], ["sent", "🚚 Sevk edildi"]].map(([v, t]) => `<button type="button" class="${shpSt(o) === v ? "on " + v : ""}" data-act="tri" data-k="shp" data-v="${v}">${t}</button>`).join("")}</div></div>
+    ${o.shp ? `<div class="prow"><input type="date" class="inp shp-d" style="flex:none;width:auto;max-width:150px" value="${esc(o.shp.d || "")}" title="${shpSt(o) === "sent" ? "Sevk tarihi" : "Planlanan tarih"}"><input class="inp shp-no" maxlength="80" placeholder="Not (nereye / hangi araç)" value="${esc(o.shp.no || "")}"></div>` : ""}`;
+}
+/* üç durumlu hazırlık satırı: ⏳ Hazırlanacak / ✓ Hazırlandı / — Gerek yok (seçili olana tekrar dokunmak işareti kaldırır) */
+function triRow(o, k, title) {
+  const x = o[k], s = prepSt(x);
+  return `<div class="trow"><span class="tt">${title}</span><div class="seg3">${[["todo", "⏳ Hazırlanacak"], ["done", "✓ Hazırlandı"], ["na", "— Gerek yok"]].map(([v, t]) => `<button type="button" class="${s === v ? "on " + v : ""}" data-act="tri" data-k="${k}" data-v="${v}">${t}</button>`).join("")}</div></div>` +
+    (s === "todo" ? `<div class="prow"><input class="inp ${k}-t" maxlength="80" placeholder="Not (ne eksik / kim hazırlayacak)" value="${esc(x.t || "")}"><input type="date" class="inp ${k}-d" style="flex:none;width:auto;max-width:150px" value="${esc(x.d || "")}"></div>`
+      : s === "done" && x.at ? `<small class="tdone">✓ ${esc(fmtDue(x.at))} tarihinde hazırlandı${x.t ? " · " + esc(x.t) : ""}</small>` : "");
 }
 function markSheet() { const b = $("shBox"); if (b) b.querySelectorAll(".sv").forEach(x => x.classList.toggle("on", S.sdirty)); }
 /* Pencere SADECE kendi alanlarını yazar (no / stt / pst / steps; + müşteri notu); ürün satırlarına (yapılan adet vb.) dokunmaz. */
@@ -1262,9 +1291,10 @@ function saveSheet(quiet) {
     d.lines.filter(l => !cur.lines.some(x => x.id === l.id) && !had.has(l.id)).forEach(l => cur.lines.push(clone(l)));
     prep(cur);   /* yeni eşlik eden satırların ürün adı / makine metrajı (pushOrder'daki gibi) */
   }
-  if (d.frm) cur.frm = { t: String(d.frm.t || "").trim(), d: String(d.frm.d || "") }; else delete cur.frm;
+  const prepSave = k => { if (d[k]) cur[k] = { s: prepSt(d[k]), t: String(d[k].t || "").trim(), d: String(d[k].d || ""), ...(d[k].at ? { at: d[k].at } : {}) }; else delete cur[k]; };
+  prepSave("frm"); prepSave("prf");
   if (d.smp) cur.smp = { t: String(d.smp.t || "").trim(), d: String(d.smp.d || "") }; else delete cur.smp;
-  if (d.shp) cur.shp = { d: String(d.shp.d || ""), no: String(d.shp.no || "").trim() }; else delete cur.shp;
+  if (d.shp) cur.shp = { s: shpSt(d), d: String(d.shp.d || ""), no: String(d.shp.no || "").trim(), ...(d.shp.at ? { at: d.shp.at } : {}) }; else delete cur.shp;
   if (d.ctn) cur.ctn = { no: String(d.ctn.no || "").trim(), eta: String(d.ctn.eta || "") }; else delete cur.ctn;
   orderDiff(before, cur).forEach(logAct);
   if (priceChanged) { const ob = new Map([...oldP.values()].map(r => [r.id, r])), nb = new Map(rows.map(r => [r.id, r]));
@@ -1273,7 +1303,7 @@ function saveSheet(quiet) {
   if (noteChanged) { custNotes[nk] = nv; try { localStorage.setItem(CNOTE_CACHE, JSON.stringify(custNotes)); } catch {} if (notesRef) notesRef.child(nk).set(nv).catch(() => toast("Müşteri notu Firebase'e yazılamadı (yerelde saklandı)")); }
   if (priceChanged && d.newList) archivePrices(cur.cust, [...oldP.values()]);
   if (priceChanged) { custPrices[nk] = rows; try { localStorage.setItem(CPRICE_CACHE, JSON.stringify(custPrices)); } catch {} if (pricesRef) pricesRef.child(nk).set(rows.length ? rows : null).catch(() => toast("Fiyatlar Firebase'e yazılamadı (yerelde saklandı)")); }
-  cache(); if (ordRef) ordRef.child(cur.id).update({ no: cur.no || null, steps: cur.steps.length ? cur.steps : null, next: null, pot: null, todos: null, note: null, pst: cur.pst || null, stt: cur.stt || null, pay: cur.pay || null, ctn: cur.ctn || null, shp: cur.shp || null, smp: cur.smp || null, frm: cur.frm || null, ...(linesChanged ? { lines: JSON.parse(JSON.stringify(cur.lines)) } : {}) }).catch(() => toast("Firebase'e yazılamadı (yerelde saklandı)"));
+  cache(); if (ordRef) ordRef.child(cur.id).update({ no: cur.no || null, steps: cur.steps.length ? cur.steps : null, next: null, pot: null, todos: null, note: null, pst: cur.pst || null, stt: cur.stt || null, pay: cur.pay || null, ctn: cur.ctn || null, shp: cur.shp || null, smp: cur.smp || null, frm: cur.frm || null, prf: cur.prf || null, ...(linesChanged ? { lines: JSON.parse(JSON.stringify(cur.lines)) } : {}) }).catch(() => toast("Firebase'e yazılamadı (yerelde saklandı)"));
   S.sdirty = false; S.draft = mkDraft(cur); S.draftBase = clone(cur.lines); if (linesChanged) invalidatePlan(); drawOrders(); if (S.view === "today") render(true);
   if (!quiet) { toast("Kaydedildi ✓" + dupMsg(cur)); closeSheet(true); }   /* Kaydet → pencere kendiliğinden kapanır */
   return true;
@@ -1766,7 +1796,7 @@ function archIssues(o) {   /* arşivden önce kontrol listesi: kalan işler */
   if (!o.lines.length) x.push("Üründe kayıt yok (iletişim kartı)");
   if (I.pend.length) x.push(`➡ ${I.pend.length} açık adım`);
   if (payWait(o)) x.push(`💵 ödeme bekleniyor${payRest(o) != null ? " (" + money(payRest(o)) + ")" : ""}`);
-  if (ctnOf(o)) x.push("🚢 konteyner yolda"); if (shpOf(o)) x.push("📦 sevkiyat planı açık"); if (smpOf(o)) x.push("🧵 numune bekleniyor"); if (frmOf(o)) x.push("📄 sipariş formu hazırlanacak");
+  if (ctnOf(o)) x.push("🚢 konteyner yolda"); if (shpOf(o)) x.push("📦 sevkiyat planı açık"); if (smpOf(o)) x.push("🧵 numune bekleniyor"); if (frmOf(o)) x.push("📄 sipariş formu hazırlanacak"); if (prfOf(o)) x.push("🧾 proforma hazırlanacak");
   return x;
 }
 const archReady = o => !o.arch && o.doneAt && Date.now() - o.doneAt >= ARCH_DAYS * 864e5 && !archIssues(o).length;
@@ -1866,12 +1896,15 @@ function orderDiff(a, b) {   /* iki kart durumu arasındaki fark → hareket cü
   }
   if (!a.ctn && b.ctn) out.push(`${L}: 🚢 konteyner yolda işaretlendi${b.ctn.no ? " (" + b.ctn.no + ")" : ""}`); else if (a.ctn && !b.ctn) out.push(`${L}: 🚢 konteyner işareti kaldırıldı`);
   else if (a.ctn && b.ctn && (String(a.ctn.no || "") !== String(b.ctn.no || "") || String(a.ctn.eta || "") !== String(b.ctn.eta || ""))) out.push(`${L}: 🚢 konteyner bilgisi güncellendi${b.ctn.no ? " (" + b.ctn.no + ")" : ""}`);
-  if (!a.frm && b.frm) out.push(`${L}: 📄 sipariş formu hazırlanacak${b.frm.t ? " — " + b.frm.t : ""}`); else if (a.frm && !b.frm) out.push(`${L}: 📄 sipariş formu tamamlandı ✓`);
-  else if (a.frm && b.frm && (String(a.frm.t || "") !== String(b.frm.t || "") || String(a.frm.d || "") !== String(b.frm.d || ""))) out.push(`${L}: 📄 form bilgisi güncellendi`);
+  const prepLog = (k, ico, nm) => { const x = prepSt(a[k]), y = prepSt(b[k]), W = { todo: "hazırlanacak", done: "hazırlandı ✓", na: "gerek yok", "": "işareti kaldırıldı" };
+    if (x !== y) out.push(`${L}: ${ico} ${nm} ${W[y]}${y === "todo" && b[k].t ? " — " + b[k].t : ""}`);
+    else if (y && (String(a[k].t || "") !== String(b[k].t || "") || String(a[k].d || "") !== String(b[k].d || ""))) out.push(`${L}: ${ico} ${nm} bilgisi güncellendi`); };
+  prepLog("prf", "🧾", "proforma"); prepLog("frm", "📄", "sipariş formu");
   if (!a.smp && b.smp) out.push(`${L}: 🧵 numune bekleniyor${b.smp.t ? " — " + b.smp.t : ""}`); else if (a.smp && !b.smp) out.push(`${L}: 🧵 numune işareti kaldırıldı`);
   else if (a.smp && b.smp && (String(a.smp.t || "") !== String(b.smp.t || "") || String(a.smp.d || "") !== String(b.smp.d || ""))) out.push(`${L}: 🧵 numune bilgisi güncellendi`);
-  if (!a.shp && b.shp) out.push(`${L}: 📦 sevkiyat planı eklendi${b.shp.d ? " (" + fmtDue(b.shp.d) + ")" : ""}`); else if (a.shp && !b.shp) out.push(`${L}: 📦 sevkiyat planı kaldırıldı`);
-  else if (a.shp && b.shp && (String(a.shp.d || "") !== String(b.shp.d || "") || String(a.shp.no || "") !== String(b.shp.no || ""))) out.push(`${L}: 📦 sevkiyat planı güncellendi${b.shp.d ? " (" + fmtDue(b.shp.d) + ")" : ""}`);
+  { const x = shpSt(a), y = shpSt(b);
+    if (x !== y) out.push(`${L}: ${y === "sent" ? "🚚 sevk edildi" : y === "plan" ? "📦 sevkiyat planı eklendi" : "📦 sevkiyat işareti kaldırıldı"}${y && b.shp.d ? " (" + fmtDue(b.shp.d) + ")" : ""}`);
+    else if (y && (String(a.shp.d || "") !== String(b.shp.d || "") || String(a.shp.no || "") !== String(b.shp.no || ""))) out.push(`${L}: 📦 sevkiyat bilgisi güncellendi${b.shp.d ? " (" + fmtDue(b.shp.d) + ")" : ""}`); }
   a.lines.filter(l => !l.comp).forEach(l => { const n = b.lines.find(x => x.id === l.id), p = prodOf(l.k), nmL = `${p ? pname(p) : l.k} · ${colName(l)}`;
     if (!n) out.push(`${L}: ürün silindi — ${nmL}`);
     else { if ((n.qty || 0) !== (l.qty || 0)) out.push(`${L}: ${nmL} adet ${l.qty} → ${n.qty}`); if ((n.done || 0) !== (l.done || 0)) out.push(`${L}: ${nmL} yapılan ${l.done || 0} → ${n.done || 0} / ${n.qty}`); } });
@@ -2047,6 +2080,7 @@ document.addEventListener("click", e => {
   else if (a === "ord-discard") { if (confirm("Değişiklikler silinsin mi?")) { const x = orders.find(y => y.id === (o && o.id)); S.dirty = false; if (x) { S.order = clone(x); render(true); } else goHome(); } }
   else if (a === "menu") $("menuOv").classList.add("open")
   else if (a === "menu-close") $("menuOv").classList.remove("open")
+  else if (a === "fclr") { S.hq = ""; S.hf = "all"; S.hst = "all"; S.hc = "all"; const q = $("hq"); if (q) q.value = ""; const s = $("hst"); if (s) s.value = "all"; drawOrders(); }
   else if (a === "hc") { S.hc = b.dataset.v === S.hc ? "all" : b.dataset.v; drawOrders(); }
   else if (a === "hv") { S.hv = b.dataset.v; try { localStorage.setItem("kale_home_view", S.hv); } catch {} drawOrders(); }
   else if (a === "hf") { S.hf = S.hf === b.dataset.v ? "all" : b.dataset.v; drawOrders(); }
@@ -2119,14 +2153,23 @@ document.addEventListener("click", e => {
   else if (a === "addmore") go("prod");
   else if (a === "show") go("res");
   else if (a === "more") { S.all[b.dataset.id] = true; render(true); }
-  else if (a === "save") { if (!o || o.saved || !o.lines.length) return; const st = commitNew(); S.order = null; S.dirty = false; S.retSheet = null; go("home"); openSheet(st.id); secNow.plan = true; drawSheet(); toast("Sipariş kaydedildi ✓ — makineyi makine sayfasında bağlayın" + dupMsg(st)); }   /* (2026-12-06) yeni sipariş Özet'te biter; kart penceresi 🗓 Plan açık gelir, öneri oradan */
+  else if (a === "save") { if (!o || o.saved || !o.lines.length) return; const st = commitNew(); S.order = null; S.dirty = false; S.retSheet = null; go("home"); openSheet(st.id); toast("Sipariş kaydedildi ✓ — makineyi makine sayfasında bağlayın" + dupMsg(st)); }   /* (2026-12-06) yeni sipariş Özet'te biter; kart penceresi 🗓 Plan açık gelir, öneri oradan */
   else if (a === "delord") { if (confirm("Bu sipariş silinsin mi?")) { S.retSheet = null; logAct(`Silindi: ${lbl(o)}`); orders = orders.filter(x => x.id !== o.id); cache(); ordRef?.child(o.id).remove().catch(() => toast("Firebase'den silinemedi")); S.order = null; S.dirty = false; go("home"); } }
   else if (a === "del-line") { o.lines = o.lines.filter(l => l.id !== b.dataset.id && !(l.comp && l.comp.of === b.dataset.id)); persist(); render(true); }
   else if (a === "pay-tg") { withOrd(x => { if (x.pay) delete x.pay; else x.pay = { amt: "", paid: "" }; }); drawSheet(); }
   else if (a === "sl-del") { const id = b.dataset.id; if (!confirm("Bu ürün satırı silinsin mi? (Kaydet'e basınca)")) return; withOrd(x => { x.lines = x.lines.filter(l => l.id !== id && !(l.comp && l.comp.of === id)); }); drawSheet(); }
-  else if (a === "frm-tg") { withOrd(x => { if (x.frm) delete x.frm; else x.frm = { t: "", d: "" }; }); drawSheet(); }
+  else if (a === "tri") {   /* 🧾 / 📄 / 📦 durum düğmeleri */
+    const k = b.dataset.k, v = b.dataset.v, today = isoOf(new Date());
+    withOrd(x => {
+      const cur = x[k], s = k === "shp" ? shpSt(x) : prepSt(cur);
+      if (s === v) { delete x[k]; return; }
+      const n = { ...(cur || (k === "shp" ? { d: "", no: "" } : { t: "", d: "" })), s: v };
+      if (v === "done" || v === "sent") n.at = today; else delete n.at;
+      if (v === "sent" && !n.d) n.d = today;
+      x[k] = n;
+    }); drawSheet();
+  }
   else if (a === "smp-tg") { withOrd(x => { if (x.smp) delete x.smp; else x.smp = { t: "", d: "" }; }); drawSheet(); }
-  else if (a === "shp-tg") { withOrd(x => { if (x.shp) delete x.shp; else x.shp = { d: "", no: "" }; }); drawSheet(); }
   else if (a === "ctn-tg") { withOrd(x => { if (x.ctn) delete x.ctn; else x.ctn = { no: "", eta: "" }; }); drawSheet(); }
   else if (a === "bind") {
     const ln = o.lines.find(x => x.id === b.dataset.line), m = b.dataset.m; if (!ln || !(ln.asg && ln.asg[m] !== undefined)) return toast("Önce makineye atayın (öneri)");
@@ -2188,6 +2231,7 @@ document.addEventListener("input", e => {
     if (c.contains("pay-amt") || c.contains("pay-paid")) { const q = v.replace(/[^\d.,]/g, ""); if (q !== v) e.target.value = q; withOrd(o => { o.pay = o.pay || {}; o.pay[c.contains("pay-amt") ? "amt" : "paid"] = q; }); return; }
     if (c.contains("sl-q") || c.contains("sl-d")) { const n = parseInt(v, 10); if (isNaN(n)) return; withOrd(o => setLineNum(o, e.target.dataset.id, c.contains("sl-q") ? "qty" : "done", n)); return; }
     if (c.contains("frm-t") || c.contains("frm-d")) { withOrd(o => { o.frm = o.frm || {}; o.frm[c.contains("frm-t") ? "t" : "d"] = v; }); return; }
+    if (c.contains("prf-t") || c.contains("prf-d")) { withOrd(o => { o.prf = o.prf || {}; o.prf[c.contains("prf-t") ? "t" : "d"] = v; }); return; }
     if (c.contains("smp-t") || c.contains("smp-d")) { withOrd(o => { o.smp = o.smp || {}; o.smp[c.contains("smp-t") ? "t" : "d"] = v; }); return; }
     if (c.contains("shp-d") || c.contains("shp-no")) { withOrd(o => { o.shp = o.shp || {}; o.shp[c.contains("shp-d") ? "d" : "no"] = v; }); return; }
     if (c.contains("ctn-no") || c.contains("ctn-eta")) { withOrd(o => { o.ctn = o.ctn || {}; o.ctn[c.contains("ctn-no") ? "no" : "eta"] = v; }); return; }
