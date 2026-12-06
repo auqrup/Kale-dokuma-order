@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#061314">
+<title>KALE DOKUMA · MAKİNE HATTI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--page:#061314;--bg:#0d1014;--card:#141a20;--card2:#1b222b;--bd:#27303a;--tx:#f3efe6;--mu:#93a0ae;--ac:#f0c674;--run:#34d399;--stop:#f87171;--yarn:#ff9a4d;--ff:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --lw:136px;--rh:48px;--hh:38px}
+@media(min-width:700px){:root{--lw:176px;--rh:52px}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--ff);color:var(--tx);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(1100px 560px at 8% -8%,#0e3b3d 0%,transparent 60%),var(--page)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+.brand small{display:block;font-size:.56rem;letter-spacing:.3em;color:var(--ac);font-weight:800}
+.brand h1{font-size:1.05rem;font-weight:800}
+.acts{display:flex;align-items:center;gap:6px}
+.btn{font-family:inherit;font-size:.78rem;font-weight:800;color:var(--tx);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:7px 11px;border-radius:10px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.on{background:rgba(240,198,116,.18);border-color:var(--ac);color:var(--ac)}
+.btn.ic{padding:7px 9px}
+.live{display:inline-flex;align-items:center;gap:5px;font-size:.68rem;font-weight:800;color:var(--yarn)}
+.live i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.live.on{color:var(--run)}
+.tools{display:flex;align-items:center;gap:6px;padding:8px 12px;flex-wrap:wrap;flex-shrink:0}
+.tools .sp{flex:1}
+.srch{flex:1 1 150px;min-width:120px;font-family:inherit;font-size:.85rem;font-weight:700;color:var(--tx);background:rgba(255,255,255,.06);border:1px solid var(--bd);border-radius:10px;padding:7px 10px;outline:none}
+.srch:focus{border-color:var(--ac)}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.seg button{font-family:inherit;font-size:.74rem;font-weight:800;color:var(--mu);background:transparent;border:0;padding:7px 9px;cursor:pointer}
+.seg button.on{background:rgba(240,198,116,.16);color:var(--ac)}
+/* bilgi kartı */
+.info{margin:0 12px 8px;padding:10px 12px;border-radius:14px;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--bd);display:none;flex-shrink:0;max-height:34vh;overflow:auto}
+.info.show{display:block}
+.info .ih{display:flex;align-items:center;gap:8px}
+.info .ih b{font-size:1rem;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.info .sw{width:16px;height:16px;border-radius:5px;flex-shrink:0;border:1px solid rgba(255,255,255,.4)}
+.info .x{font-family:inherit;background:none;border:0;color:var(--mu);font-size:1rem;font-weight:800;cursor:pointer;padding:2px 6px}
+.info .kv{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:.74rem;color:var(--mu);font-weight:700}
+.info .kv b{color:var(--tx)}
+.info .ol{margin-top:6px;display:flex;flex-direction:column;gap:4px}
+.info .ol div{font-size:.74rem;font-weight:700;color:var(--mu);padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.04)}
+.info .ol div b{color:var(--tx)}
+.info .pc{margin-top:6px;font-size:.74rem;font-weight:700;padding:6px 8px;border-radius:8px;border:1px dashed rgba(240,198,116,.4);color:var(--tx)}
+.late{color:var(--stop)!important}
+.okc{color:var(--run)!important}
+/* pano */
+.board{flex:1;overflow:auto;position:relative;overscroll-behavior:contain;border-top:1px solid rgba(255,255,255,.06)}
+.inner{position:relative}
+.hrow{position:sticky;top:0;z-index:6;display:flex;height:var(--hh);background:#0a1517}
+.hrow .corner{position:sticky;left:0;z-index:7;width:var(--lw);flex-shrink:0;background:#0a1517;border-right:1px solid var(--bd);display:flex;align-items:center;padding:0 8px;font-size:.62rem;font-weight:800;letter-spacing:.14em;color:var(--mu)}
+.days{position:relative;flex-shrink:0;height:100%}
+.days .d{position:absolute;top:0;bottom:0;border-left:1px solid rgba(255,255,255,.06);font-size:.58rem;font-weight:800;color:var(--mu);padding:3px 0 0 3px;white-space:nowrap;overflow:visible}
+.days .d.mo{color:var(--ac);border-left-color:rgba(240,198,116,.45)}
+.days .d.td{color:var(--run)}
+.days .d small{display:block;font-size:.52rem;opacity:.75;margin-top:2px}
+.row{display:flex;height:var(--rh);border-bottom:1px solid rgba(255,255,255,.05)}
+.row.sep{height:22px;background:rgba(240,198,116,.05)}
+.row.sep .lc{background:#0c191b;color:var(--ac);font-size:.6rem;font-weight:800;letter-spacing:.22em;align-items:center;padding-left:8px}
+.lc{position:sticky;left:0;z-index:4;width:var(--lw);flex-shrink:0;display:flex;background:#0c1416;border-right:1px solid var(--bd)}
+.lc .mid{width:30px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.66rem;font-weight:800;color:var(--ac)}
+.lc .mid small{font-size:.5rem;color:var(--mu);font-weight:800}
+.lc .mid i{width:7px;height:7px;border-radius:50%;background:var(--run)}
+.lc .mid i.st{background:var(--stop)}
+.lc .mid i.ya{background:var(--yarn)}
+.lc .mid i.mn{background:#c4a3ff}
+.lc .mc{width:50px;flex-shrink:0;display:flex;flex-direction:column;cursor:pointer;border:0;padding:0;font-family:inherit}
+.lc .mc span{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.5rem;font-weight:800;line-height:1.05;padding:1px 2px;overflow:hidden;word-break:break-word}
+.lc .ic{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 5px}
+.lc .ic div{display:flex;align-items:center;gap:3px;font-size:.5rem;font-weight:700;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+.lc .ic div i{width:6px;height:6px;border-radius:2px;flex-shrink:0;border:1px solid rgba(255,255,255,.25)}
+@media(min-width:700px){.lc .mc{width:62px}.lc .mc span{font-size:.56rem}.lc .ic div{font-size:.56rem}}
+.row.cm .lc{box-shadow:inset 3px 0 0 var(--ac)}
+.row.cm .lc .mc{outline:2px solid var(--ac);outline-offset:-2px}
+.dim .row:not(.sep):not(.cm) .lc{opacity:.45}
+.trk{position:relative;flex-shrink:0;height:100%}
+.trk .sun{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.035)}
+.trk .off{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,rgba(248,113,113,.10) 0 4px,transparent 4px 8px)}
+.trk .stp{position:absolute;left:0;top:0;bottom:0;right:0;background:repeating-linear-gradient(135deg,rgba(248,113,113,.07) 0 6px,transparent 6px 12px);pointer-events:none}
+.sg{position:absolute;top:12px;bottom:4px;border-radius:7px;display:flex;align-items:center;gap:4px;padding:0 6px;font-size:.62rem;font-weight:800;color:#0b0f14;cursor:pointer;overflow:hidden;white-space:nowrap;border:1px solid rgba(0,0,0,.35);box-shadow:0 2px 6px rgba(0,0,0,.35);transition:opacity .15s}
+.sg em{font-style:normal;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sg .lcol{width:9px;height:9px;border-radius:3px;flex-shrink:0;border:1px solid rgba(0,0,0,.5)}
+.sg.bound{background-image:linear-gradient(90deg,transparent,transparent),repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 5px,transparent 5px 10px)}
+.sg.plan{border-style:dashed;opacity:.85}
+.sg .q{color:#7a1010}
+.sg.gh{top:2px;bottom:auto;height:10px;font-size:.5rem;padding:0 4px;border-radius:4px;background-image:repeating-linear-gradient(135deg,rgba(0,0,0,.25) 0 3px,transparent 3px 6px)!important;box-shadow:none}
+.sel .sg{opacity:.18}
+.sel .sg.hi{opacity:1;box-shadow:0 0 0 2px #fff,0 4px 14px rgba(0,0,0,.6);z-index:3}
+.sg.pk{outline:2px dashed #fff;outline-offset:2px}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--run);opacity:.7;z-index:2;pointer-events:none}
+svg.thr{position:absolute;z-index:5;pointer-events:none;overflow:visible}
+.thr .pill{font:800 10px var(--ff)}
+.empty{padding:40px 16px;text-align:center;color:var(--mu);font-weight:700}
+/* plansız */
+.nop{flex-shrink:0;border-top:1px solid var(--bd);background:#0a1314;max-height:38vh;overflow:auto}
+.nop summary{cursor:pointer;padding:9px 12px;font-size:.76rem;font-weight:800;color:var(--yarn);list-style:none}
+.nop summary::-webkit-details-marker{display:none}
+.nop .it{display:flex;align-items:center;gap:8px;padding:6px 12px;border-top:1px solid rgba(255,255,255,.04);font-size:.74rem;font-weight:700;color:var(--mu);cursor:pointer}
+.nop .it b{color:var(--tx)}
+.nop .it i{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.nop .it span{flex:1;min-width:0}
+#login{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:var(--page);padding:20px}
+#login.hide{display:none}
+.lb{width:100%;max-width:340px;display:flex;flex-direction:column;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:22px}
+.lb h3{font-size:1.1rem}.lb p{font-size:.8rem;color:var(--mu)}
+.lb input{font-family:inherit;font-size:.95rem;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:11px}
+.lb button{font-family:inherit;font-size:.95rem;font-weight:800;color:#1a1405;background:linear-gradient(180deg,#f6d58d,#e5b45a);border:0;border-radius:10px;padding:11px;cursor:pointer}
+#loginErr{display:none;font-size:.8rem;color:var(--stop);font-weight:700}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:95;display:none;background:#111;border:1px solid var(--bd);color:var(--tx);font-size:.82rem;font-weight:700;padding:9px 14px;border-radius:10px}
+</style>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><small>KALE DOKUMA</small><h1>Makine hattı</h1></div>
+  <div class="acts">
+    <span class="live" id="live"><i></i><span id="liveTx">Bağlanıyor</span></span>
+    <a class="btn" href="siparis.html">📋 Siparişler</a>
+    <button type="button" class="btn ic" id="outBtn" title="Çıkış">🚪</button>
+  </div>
+</header>
+<div class="tools">
+  <input class="srch" id="q" list="custList" placeholder="🔎 Müşteri ara / seç" autocomplete="off">
+  <datalist id="custList"></datalist>
+  <div class="seg" id="wseg">
+    <button type="button" data-w="all">Tümü</button><button type="button" data-w="200">200</button><button type="button" data-w="160">160</button><button type="button" data-w="140">140</button>
+  </div>
+  <div class="seg">
+    <button type="button" id="zOut" title="Uzaklaş">−</button><button type="button" id="zIn" title="Yakınlaş">＋</button><button type="button" id="todayBtn" title="Bugüne git">⏱</button>
+  </div>
+</div>
+<div class="info" id="info"></div>
+<div class="board" id="board"><div class="empty">Yükleniyor…</div></div>
+<details class="nop" id="nop"></details>
+
+<div id="login" class="hide">
+  <form class="lb" id="loginForm" autocomplete="on">
+    <h3>🔒 Giriş</h3>
+    <p>Devam etmek için hesabınızla giriş yapın.</p>
+    <input type="email" id="loginEmail" placeholder="E-posta" autocomplete="username" inputmode="email" required>
+    <input type="password" id="loginPass" placeholder="Şifre" autocomplete="current-password" required>
+    <div id="loginErr"></div>
+    <button type="submit" id="loginBtn">Giriş</button>
+  </form>
+</div>
+<div id="toast"></div>
+
+<script src="shared.js?v=1"></script>
+<script>
+if (typeof FIXED_COLORS === "undefined") {
+  document.body.innerHTML = '<div style="padding:24px;font:600 16px sans-serif;color:#f87171;background:#0d1014;min-height:100vh">shared.js yüklenemedi.<br><br>GitHub\'a <b>shared.js</b> dosyasını diğer sayfalarla AYNI klasöre yükleyin, sonra sayfayı yenileyin.</div>';
+}
+/* =====================================================================
+   hat.html — MAKİNE HATTI (2026-12-06).  SADECE OKUR, HİÇBİR ŞEY YAZMAZ.
+   Okur: kale_siparis_v1/orders, kale_siparis_v1/off_days, kale_siparis_v1/color_plans, kale_dokuma_live_v2, kale_colors_v2
+   Her satır bir makine: solda ana renk (kalın blok) + iç renkler (küçük, 3 satır); sağda zaman ekseninde
+   makinedeki işler (▶ çalışan → 🔗 bağlı → 🎨 renk planı) müşteri renginde. Bir müşteriye dokununca bütün
+   makinelerdeki parçaları öne çıkar, bir "iplik" bunları birbirine bağlar ve her kesişimde o makinedeki bitiş tarihi yazar.
+   PLAN MOTORU siparis.html'deki ile BİREBİR AYNIDIR (aşağıdaki "MOTOR" bölümü oradan kopyalanır; check.py aynılığı denetler).
+   Fark: bu sayfa syncRuns() çalıştırmaz (yazmaz) — başlangıç damgalarını siparis.html atar.
+   ===================================================================== */
+const COLORS = { ...FIXED_COLORS };
+const hexOf = n => COLORS[n] || NO_COLOR_HEX;
+const FIXED_COLOR_NAMES = new Set(Object.keys(COLORS));
+const CCOL_KEY = "kale_colors_extra_cache";
+const rawColors = {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const ids = Object.entries(BRANCHES).flatMap(([b, o]) => Array.from({ length:o.count }, (_, i) => b + (i + 1)));
+const WARP_DEF = ["BEYAZ", "SİYAH"];
+const STT = { active:{}, talk:{}, quote:{}, think:{}, hold:{}, done:{} };
+let looms = {}, orders = [];
+function applyExtraColors(list) {
+  Object.keys(COLORS).forEach(k => { if (!FIXED_COLOR_NAMES.has(k)) delete COLORS[k]; });
+  const arr = Array.isArray(list) ? list : Object.values(list || {});
+  const kept = [];
+  arr.forEach(c => {
+    if (c && typeof c.name === "string" && c.name !== "0" && /^#[0-9a-fA-F]{6}$/.test(c.hex || "") && !(c.name in COLORS)) { COLORS[c.name] = c.hex.toLowerCase(); kept.push({ name: c.name, hex: c.hex.toLowerCase() }); }
+  });
+  try { localStorage.setItem(CCOL_KEY, JSON.stringify(kept)); } catch {}
+}
+const lc = s => s.toLocaleLowerCase("tr");
+function norm(l, id) {
+  const n = parseInt(id.slice(1), 10);
+  const m = { id, branch:id[0], num:n, width:WIDTHS[(n - 1) % 3], status:"running", currentCustomer:"", ...l };
+  delete m.nextCustomer;   /* "Gelecek müşteri" fikri kaldırıldı */
+  m.width = Number(m.width) || WIDTHS[(n - 1) % 3];
+  const c = Array.isArray(m.colors) ? m.colors.map(x => x?.name ?? x) : [];
+  m.colors = Array.from({ length: m.width === 140 ? 6 : 4 }, (_, i) => (c[i] in COLORS ? c[i] : "0"));
+  const w = Array.isArray(m.warps) ? m.warps.map(x => x?.name ?? x) : [];
+  m.warps = [0, 1].map(i => (w[i] in WARPS ? w[i] : WARP_DEF[i]));
+  return m;
+}
+const wingsOf = m => m.width === 140 ? [m.colors[0], m.colors[3]] : [m.colors[0]];
+const dailyRate = l => (DAILY[l.width] || DAILY[200])[l.extra === "spingel" ? "spingel" : "simli"];
+const arr = x => Array.isArray(x) ? x : Object.values(x || {});
+const rem = l => Math.max(0, (l.qty || 0) - (l.done || 0));
+function lineM(ln, m) {
+  const e = (ln.mt || {})[m?.id]; if (!e) return null;
+  const R = rem(ln); let [ac, len] = e;
+  if (!ac) return Math.round(R * len * 10) / 10;
+  const hit = (m.width === 140 ? [m.colors[0], m.colors[3]] : [m.colors[0]]).filter(c => c === ln.color).length;
+  if (m.width === 140 && ac === 2 && (ln.color2 || hit === 1)) ac = 1;
+  return Math.round(Math.ceil(R / ac) * len * 10) / 10;
+}
+const normOrder = x => ({ ...x, ...(x.stt === "sample" ? { smp: x.smp || { t: "", d: "" } } : {}), saved: true, todos: undefined, stt: x.stt === "pot" ? "talk" : x.stt === "sample" ? (arr(x.lines).length ? undefined : "talk") : (x.stt || (x.pot ? "talk" : undefined)), pot: undefined, steps: x.steps ? arr(x.steps) : (x.next && (x.next.t || x.next.d) ? [{ id: "n0", t: x.next.t || "Hatırlatma", d: x.next.d || "", ok: false }] : []), next: undefined, lines: arr(x.lines).map(l => ({ ...l, ok: arr(l.ok), asg: l.asg || {} })) });
+const isBound = (l, m) => !!(l.bound && l.bound[m]) && rem(l) > 0;
+const TENT = ["talk", "quote", "think"];   /* henüz kesin sipariş olmayanlar (raporda ayrı bölüm) */
+const stOf = o => {
+  const s = o.stt && STT[o.stt] ? o.stt : (o.stt === "pot" ? "talk" : ""); if (s && s !== "active") return s; if (!o.lines.length) return "talk"; return o.lines.every(l => rem(l) === 0) ? "done" : "active"; };
+const isoOf = d => { const p = n => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); };
+const live = () => orders.filter(o => !o.arch);
+try { applyExtraColors(JSON.parse(localStorage.getItem(CCOL_KEY) || "[]")); } catch {}
+try { const c = JSON.parse(localStorage.getItem("kale_dokuma_local_v3") || "null"); ids.forEach(id => looms[id] = norm(c?.[id], id)); } catch { ids.forEach(id => looms[id] = norm(null, id)); }
+try { orders = JSON.parse(localStorage.getItem("kale_siparis_local_v1") || "[]").map(normOrder); } catch { orders = []; }
+/* ===================== MOTOR (siparis.html'den birebir) ===================== */
+const SAFETY = 1.10;
+let offDays = {}, offRef = null, colorPlans = {}, cplanRef = null, PLAN = null;
+try { offDays = JSON.parse(localStorage.getItem("kale_off_days_cache") || "{}") || {}; colorPlans = JSON.parse(localStorage.getItem("kale_color_plans_cache") || "{}") || {}; } catch {}
+const invalidatePlan = () => { PLAN = null; };
+const effRate = m => dailyRate(m) / SAFETY;
+const isWork = d => d.getDay() !== 0 && !offDays[isoOf(d)];
+function workDaysBetween(a, b, pz) {   /* a..b (ms) arası çalışılan gün (kesirli) */
+  if (!(b > a)) return 0; let t = 0, d = new Date(a); d.setHours(0, 0, 0, 0);
+  for (let g = 0; g < 4000 && d.getTime() < b; g++) {
+    const nd = new Date(d); nd.setDate(nd.getDate() + 1);
+    const s0 = Math.max(a, d.getTime()), e0 = Math.min(b, nd.getTime());
+    if (e0 > s0 && isWork(d)) { let ms = e0 - s0; arr(pz).forEach(p => { const f = +(p && p[0]) || 0, to = +(p && p[1]) || Date.now(), pf = Math.max(s0, f), pt = Math.min(e0, to); if (pt > pf) ms -= pt - pf; }); t += Math.max(0, ms); }
+    d = nd;
+  }
+  return t / 864e5;
+}
+function addWorkDays(from, days) {   /* from (ms) + çalışılan gün → bitiş Date */
+  let d = new Date(from), left = Math.max(0, days);
+  for (let g = 0; g < 4000; g++) {
+    const nd = new Date(d); nd.setHours(24, 0, 0, 0);
+    if (isWork(d)) { const av = (nd - d) / 864e5; if (av >= left) return new Date(d.getTime() + left * 864e5); left -= av; }
+    d = nd;
+  }
+  return d;
+}
+function mPerPiece(ln, m) {   /* bir adedin bu makinedeki tezgah metresi */
+  const e = (ln.mt || {})[m.id]; if (!e) return null; let [ac, len] = e;
+  if (!ac) return len;
+  const hit = (m.width === 140 ? [m.colors[0], m.colors[3]] : [m.colors[0]]).filter(c => c === ln.color).length;
+  if (m.width === 140 && ac === 2 && (ln.color2 || hit === 1)) ac = 1;
+  return len / ac;
+}
+const lineFits = (ln, m) => { if (!(ln.mt || {})[m.id]) return false; const w = wingsOf(m); return ln.color2 ? (w.includes(ln.color) && w.includes(ln.color2)) : w.includes(ln.color); };
+const lkey = (o, l) => o.id + "|" + l.id;
+const dmy = d => d ? d.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" }) : "—";
+function runningOn(m) {   /* makinede şu an çalışan satır(lar): müşteri adı + renk uyumu; kanat rengi başına bir satır */
+  const cu = lc(String(m.currentCustomer || "").trim()); if (!cu || cu === "-") return [];
+  const C = []; live().forEach(o => { if (lc(o.cust || "") !== cu) return; o.lines.forEach(l => { if (!l.comp && rem(l) > 0 && lineFits(l, m)) C.push({ o, l }); }); });
+  const score = x => ((x.o.run || {})[x.l.id] || {})[m.id] ? 0 : (x.l.bound || {})[m.id] ? 1 : (x.l.asg || {})[m.id] !== undefined ? 2 : 3;
+  C.sort((a, b) => score(a) - score(b) || (a.o.created || 0) - (b.o.created || 0));
+  const seen = new Set(), out = [];
+  C.forEach(x => { const k = x.l.color2 ? "pair" : x.l.color; if (!seen.has(k)) { seen.add(k); out.push(x); } });
+  return out;
+}
+/* ---- hesap ---- */
+function estDone(o, l) {   /* tahmini yapılan adet (gerçek "yapılan" daha büyükse o) */
+  let n = +((o.est || {})[l.id]) || 0;
+  Object.entries((o.run || {})[l.id] || {}).forEach(([mid, at]) => { const m = looms[mid], mp = m && mPerPiece(l, m); if (mp) n += workDaysBetween(at, Date.now(), m.pz) * effRate(m) / mp; });
+  return Math.min(l.qty || 0, Math.max(l.done || 0, Math.floor(n)));
+}
+function computePlan() {
+  const now = Date.now(), R = new Map(), free = {}, queue = {};
+  const adjOf = (o, l, mid) => +(((o.adj || {})[l.id] || {})[mid]) || 0;
+  const L = live().filter(o => !TENT.includes(stOf(o)));
+  Object.values(looms).forEach(m => {
+    let t = now; queue[m.id] = [];
+    runningOn(m).forEach(({ o, l }) => {
+      const mp = mPerPiece(l, m), left = Math.max(0, (l.qty || 0) - estDone(o, l)), d = mp ? left * mp / effRate(m) + adjOf(o, l, m.id) : 0;
+      const end = addWorkDays(now, Math.max(0, d)), at = ((o.run || {})[l.id] || {})[m.id] || now;
+      R.set(lkey(o, l), { st: "run", m: m.id, start: new Date(at), end, days: Math.max(0, d), done: estDone(o, l), over: d <= 0.05 });
+      queue[m.id].push({ o, l, st: "run", end }); if (end.getTime() > t) t = end.getTime();
+    });
+    free[m.id] = t;
+  });
+  const bnd = []; L.forEach(o => o.lines.forEach(l => { if (l.comp || rem(l) <= 0 || R.has(lkey(o, l))) return; const ms = Object.keys(l.bound || {}).filter(mid => looms[mid] && isBound(l, mid)); if (ms.length) bnd.push({ o, l, mid: ms[0], at: l.bound[ms[0]] }); }));
+  bnd.sort((a, b) => a.at - b.at).forEach(({ o, l, mid }) => {
+    const m = looms[mid], mp = mPerPiece(l, m) || (lineM(l, m) || 0) / Math.max(1, rem(l)), left = Math.max(0, (l.qty || 0) - estDone(o, l)), d = mp ? left * mp / effRate(m) + adjOf(o, l, mid) : 0;
+    const start = new Date(free[mid]), end = addWorkDays(free[mid], Math.max(0, d));
+    R.set(lkey(o, l), { st: "bound", m: mid, start, end, days: Math.max(0, d), fits: lineFits(l, m) }); free[mid] = end.getTime(); queue[mid].push({ o, l, st: "bound", end });
+  });
+  /* renk planı: planlanan makinede mevcut işler bitince sıradaki (teslim tarihine göre) */
+  const cp = []; L.forEach(o => o.lines.forEach(l => { if (l.comp || rem(l) <= 0 || R.has(lkey(o, l))) return; const ms = Object.entries(colorPlans).filter(([mid, p]) => looms[mid] && p && p.color === l.color && (l.mt || {})[mid]).map(x => x[0]); if (ms.length) cp.push({ o, l, ms }); }));
+  cp.sort((a, b) => (a.o.due || "9999").localeCompare(b.o.due || "9999") || (a.o.created || 0) - (b.o.created || 0)).forEach(({ o, l, ms }) => {
+    const mid = ms.sort((a, b) => free[a] - free[b])[0], m = looms[mid], mp = mPerPiece({ ...l }, { ...m, colors: m.colors }) || ((l.mt || {})[mid] ? l.mt[mid][1] / Math.max(1, l.mt[mid][0] || 1) : 0);
+    const left = Math.max(0, (l.qty || 0) - estDone(o, l)), d = mp ? left * mp / effRate(m) : 0, start = new Date(free[mid]), end = addWorkDays(free[mid], d);
+    R.set(lkey(o, l), { st: "plan", m: mid, start, end, days: d, color: colorPlans[mid].color }); free[mid] = end.getTime(); queue[mid].push({ o, l, st: "plan", end });
+  });
+  L.forEach(o => o.lines.forEach(l => {
+    if (l.comp || R.has(lkey(o, l))) return;
+    if (rem(l) <= 0) { R.set(lkey(o, l), { st: "done" }); return; }
+    const pr = Object.keys(l.asg || {}).filter(mid => looms[mid]), can = Object.values(looms).filter(m => lineFits(l, m)).map(m => m.id);
+    R.set(lkey(o, l), pr.length ? { st: "prop", ms: pr } : can.length ? { st: "can", ms: can } : { st: "none" });
+  }));
+  return { R, free, queue };
+}
+const plan = () => PLAN || (PLAN = computePlan());
+function orderPlan(o) {   /* siparişin genel durumu: tahmini bitiş, plansız satır sayısı */
+  const P = plan(), L = o.lines.filter(l => !l.comp && rem(l) > 0); if (!L.length) return null;
+  const xs = L.map(l => P.R.get(lkey(o, l)) || { st: "none" }), dated = xs.filter(x => x.end), open = xs.length - dated.length;
+  const end = dated.length ? new Date(Math.max(...dated.map(x => x.end.getTime()))) : null;
+  return { end: open ? null : end, partEnd: end, open, n: xs.length, xs };
+}
+/* ===================== /MOTOR ===================== */
+
+/* ---------- görünüm ---------- */
+const PREF = "kale_hat_prefs";
+let S = { w: "all", dw: 16, sel: null, col: null, pick: null };
+try { const p = JSON.parse(localStorage.getItem(PREF) || "{}"); if (p.w) S.w = p.w; if (p.dw) S.dw = p.dw; } catch {}
+const savePref = () => { try { localStorage.setItem(PREF, JSON.stringify({ w: S.w, dw: S.dw })); } catch {} };
+const DAY = 864e5, HORIZON = 200;   /* gün: en fazla bu kadar ileri çizilir */
+const key = n => lc(String(n || "").trim());
+const day0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
+const xOf = t => (t - day0()) / DAY * S.dw;
+const dd = t => { const d = new Date(t), p = n => String(n).padStart(2, "0"); return p(d.getDate()) + "." + p(d.getMonth() + 1) + (d.getFullYear() !== new Date().getFullYear() ? "." + String(d.getFullYear()).slice(2) : ""); };
+const fmtDue = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? `${m[3]}.${m[2]}.${m[1]}` : ""; };
+const dueMs = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3], 23, 59).getTime() : null; };
+const lum = h => { const n = parseInt(String(h).slice(1), 16); if (isNaN(n)) return 0; const r = n >> 16 & 255, g = n >> 8 & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) / 255; };
+const ink = h => lum(h) > .55 ? "#111" : "#f3efe6";
+/* müşteri rengi: isimler alfabetik sıralanır, altın açı ile birbirinden uzak tonlar */
+let CUSTC = {};
+function custColors(names) {
+  const u = [...new Set(names.map(key))].filter(Boolean).sort((a, b) => a.localeCompare(b, "tr")); CUSTC = {};
+  u.forEach((k, i) => { CUSTC[k] = `hsl(${Math.round((i * 137.508 + 18) % 360)},${i % 2 ? 62 : 74}%,${i % 3 === 2 ? 66 : 60}%)`; });
+}
+const cc = n => CUSTC[key(n)] || "hsl(0,0%,70%)";
+const STL = { run: "▶ Çalışıyor", bound: "🔗 Bağlı (sırada)", plan: "🎨 Renk planı ile" };
+
+let ROWS = [], VIEW = null;
+function build() {
+  const P = plan(), now = Date.now();
+  ROWS = ids.map(id => {
+    const m = looms[id], segs = [];
+    (P.queue[id] || []).forEach(q => {
+      const r = P.R.get(lkey(q.o, q.l)) || {}, s = q.st === "run" ? now : Math.max(now, r.start ? r.start.getTime() : now);
+      segs.push({ m: id, o: q.o, l: q.l, st: q.st, s, e: Math.max(s, q.end.getTime()), r, cust: q.o.cust });
+    });
+    const cu = String(m.currentCustomer || "").trim();
+    const gh = cu && cu !== "-" && !segs.some(x => x.st === "run" && key(x.cust) === key(cu)) ? { m: id, ghost: true, cust: cu, s: now, e: now + 3 * DAY } : null;
+    return { m, segs, gh };
+  });
+  const names = []; ROWS.forEach(r => { r.segs.forEach(x => names.push(x.cust)); if (r.gh) names.push(r.gh.cust); });
+  live().forEach(o => names.push(o.cust));
+  custColors(names);
+  VIEW = P;
+}
+function visRows() { return ROWS.filter(r => S.w === "all" || String(r.m.width) === S.w); }
+function innerCols(m) {   /* iç renkler: 200/160 → colors[1..3]; 140 → kanat başına 2'şer */
+  const c = m.colors, z = x => x && x !== "0";
+  if (m.width === 140) return [[c[1], c[2]], [c[4], c[5]]].map(p => p.filter(z)).filter(p => p.length);
+  return [c[1], c[2], c[3]].filter(z).map(x => [x]);
+}
+function lcHtml(m) {
+  const w = wingsOf(m), st = { stopped: "st", yarn: "ya", maint: "mn" }[m.status] || "";
+  const main = w.map((c, i) => `<span style="background:${c === "0" ? "#2a3138" : hexOf(c)};color:${c === "0" ? "#8894a0" : ink(hexOf(c))}${i ? ";border-top:1px solid rgba(255,255,255,.35)" : ""}">${c === "0" ? "—" : esc(c)}</span>`).join("");
+  const inner = innerCols(m).slice(0, 3).map(p => `<div>${p.map(c => `<i style="background:${hexOf(c)}"></i>${esc(c)}`).join(" ")}</div>`).join("") || `<div style="opacity:.5">iç renk yok</div>`;
+  return `<div class="lc"><div class="mid">${m.id}<small>${m.width}${m.width === 200 ? "" : m.extra === "simli" ? "·S" : "·Ş"}</small><i class="${st}" title="${esc(m.status)}"></i></div>` +
+    `<button type="button" class="mc" data-col="${esc(w[0])}" title="Ana renk — dokun: bu renkteki bütün makineler">${main}</button><div class="ic">${inner}</div></div>`;
+}
+function segHtml(x, i) {
+  const l0 = Math.max(0, xOf(x.s)), r0 = Math.min(xOf(x.e), HORIZON * S.dw), w = Math.max(x.ghost ? 30 : 16, r0 - l0);
+  if (x.ghost) return `<div class="sg gh" data-c="${esc(x.cust)}" data-k="${i}" style="left:${l0}px;width:${w}px;background:${cc(x.cust)}" title="Makinede yazılı müşteri — siparişte uygun satır yok"><em>▶ ${esc(x.cust)} · siparişte yok</em></div>`;
+  const m = looms[x.m], diff = !wingsOf(m).includes(x.l.color) || (x.l.color2 && !wingsOf(m).includes(x.l.color2));
+  const q1 = (x.l.qty || 0) <= 1 ? `<b class="q" title="Adet 1 — miktar girilmemiş olabilir">⚠</b>` : "";
+  return `<div class="sg ${x.st}" data-c="${esc(x.cust)}" data-k="${i}" style="left:${l0}px;width:${w}px;background:${cc(x.cust)}" title="${esc(x.cust)} · ${esc(x.l.pn || x.l.k)} · ${esc(x.l.color)} · bitiş ${dd(x.e)}">` +
+    `${diff ? `<i class="lcol" style="background:${hexOf(x.l.color)}" title="Renk değişimi: ${esc(x.l.color)}"></i>` : ""}${q1}<em>${esc(x.cust)}</em></div>`;
+}
+function render() {
+  const B = $("board"), sl = B.scrollLeft, stp = B.scrollTop, rows = visRows(), t0 = day0();
+  const maxE = Math.max(t0 + 45 * DAY, ...ROWS.flatMap(r => r.segs.map(x => x.e))), days = Math.min(HORIZON, Math.ceil((maxE - t0) / DAY) + 6), TW = days * S.dw;
+  let hd = "", bg = "";
+  for (let i = 0; i < days; i++) {
+    const d = new Date(t0 + i * DAY), x = i * S.dw, sun = d.getDay() === 0, off = offDays[isoOf(d)], first = d.getDate() === 1;
+    const lab = i === 0 || (x >= 46 && (S.dw >= 26 || d.getDay() === 1 || first));
+    if (lab) hd += `<div class="d${first ? " mo" : ""}${i === 0 ? " td" : ""}" style="left:${x}px">${i === 0 ? "Bugün" : d.getDate()}${(first || i === 0) ? `<small>${d.toLocaleDateString("tr-TR", { month: "short" })}</small>` : ""}</div>`;
+    if (sun) bg += `<div class="sun" style="left:${x}px;width:${S.dw}px"></div>`;
+    else if (off) bg += `<div class="off" style="left:${x}px;width:${S.dw}px" title="Çalışılmayan gün"></div>`;
+  }
+  let html = `<div class="inner" style="width:calc(var(--lw) + ${TW}px)"><div class="hrow"><div class="corner">MAKİNE</div><div class="days" style="width:${TW}px">${hd}</div></div>`;
+  let br = "";
+  rows.forEach(r => {
+    if (r.m.branch !== br) { br = r.m.branch; html += `<div class="row sep"><div class="lc">${esc(BRANCHES[br].name).toLocaleUpperCase("tr")}</div></div>`; }
+    const cm = S.col && wingsOf(r.m).includes(S.col);
+    html += `<div class="row${cm ? " cm" : ""}" data-m="${r.m.id}">${lcHtml(r.m)}<div class="trk" style="width:${TW}px">${bg}${r.m.status !== "running" ? `<div class="stp"></div>` : ""}` +
+      (r.gh ? segHtml(r.gh, -1) : "") + r.segs.map((x, i) => segHtml(x, i)).join("") + `</div></div>`;
+  });
+  html += `<div class="today" style="left:calc(var(--lw) + ${xOf(Date.now())}px)"></div><svg class="thr" id="thr"></svg></div>`;
+  B.innerHTML = rows.length ? html : `<div class="empty">Makine yok</div>`;
+  B.classList.toggle("sel", !!S.sel); B.classList.toggle("dim", !!S.col);
+  if (S.sel) B.querySelectorAll(".sg").forEach(e => e.classList.toggle("hi", key(e.dataset.c) === S.sel));
+  if (S.pick) { const e = B.querySelector(`.row[data-m="${S.pick.m}"] .sg[data-k="${S.pick.k}"]`); if (e) e.classList.add("pk"); }
+  B.scrollLeft = sl; B.scrollTop = stp;
+  document.querySelectorAll("#wseg button").forEach(b => b.classList.toggle("on", b.dataset.w === S.w));
+  drawThread(); drawInfo(); drawNop(); fillList();
+}
+/* ---------- İPLİK: seçilen müşterinin (veya rengin) bütün makinelerdeki bitişlerini bağlar ---------- */
+function rowGeo() {   /* görünen satırların y merkezi (px, .inner içinde) */
+  const B = $("board"), base = B.querySelector(".inner"), g = {}; if (!base) return g;
+  const top0 = base.getBoundingClientRect().top;
+  B.querySelectorAll(".row[data-m]").forEach(e => { const r = e.getBoundingClientRect(); g[e.dataset.m] = { y: r.top - top0 + r.height / 2, h: r.height }; });
+  return g;
+}
+function drawThread() {
+  const svg = $("thr"); if (!svg) return;
+  const B = $("board"), lw = B.querySelector(".hrow .corner").offsetWidth, G = rowGeo(), pts = [], dues = [];
+  let col = "#fff";
+  if (S.sel) {
+    col = cc(S.sel);
+    visRows().forEach(r => r.segs.forEach(x => { if (key(x.cust) === S.sel && G[r.m.id]) pts.push({ x: Math.min(xOf(x.e), HORIZON * S.dw), y: G[r.m.id].y, h: G[r.m.id].h, t: x.e, due: dueMs(x.o.due), m: r.m.id }); }));
+    live().filter(o => key(o.cust) === S.sel && dueMs(o.due)).forEach(o => { const t = dueMs(o.due); if (!dues.includes(t)) dues.push(t); });
+  } else if (S.col) {
+    col = hexOf(S.col); if (lum(col) < .25) col = "#f0c674";
+    visRows().forEach(r => { if (wingsOf(r.m).includes(S.col) && G[r.m.id]) { const t = Math.max(Date.now(), VIEW.free[r.m.id] || Date.now()); pts.push({ x: xOf(t), y: G[r.m.id].y, h: G[r.m.id].h, t, m: r.m.id, free: true }); } });
+  }
+  const H = B.querySelector(".inner").offsetHeight;
+  svg.setAttribute("style", `left:${lw}px;top:0;width:1px;height:${H}px`);
+  if (!pts.length && !dues.length) { svg.innerHTML = ""; return; }
+  pts.sort((a, b) => a.y - b.y || a.x - b.x);
+  let d = "";
+  pts.forEach((p, i) => {
+    if (!i) { d = `M${p.x},${p.y - p.h * .5}L${p.x},${p.y}`; return; }
+    const q = pts[i - 1], my = (q.y + p.y) / 2;
+    d += `C${q.x},${my} ${p.x},${my} ${p.x},${p.y}`;
+  });
+  if (pts.length) { const z = pts[pts.length - 1]; d += `L${z.x},${z.y + z.h * .5}`; }
+  const lastT = Math.max(...pts.map(p => p.t));
+  let o = dues.map(t => `<line x1="${xOf(t)}" x2="${xOf(t)}" y1="${38}" y2="${H}" stroke="#f87171" stroke-width="2" stroke-dasharray="6 5" opacity=".85"/><g transform="translate(${xOf(t)},${44})"><rect x="-34" y="-1" width="68" height="16" rx="8" fill="#f87171"/><text class="pill" x="0" y="11" text-anchor="middle" fill="#1a0505">Teslim ${dd(t)}</text></g>`).join("");
+  if (pts.length) o += `<path d="${d}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${S.col ? "2 5" : "0"}"/>`;
+  pts.forEach(p => {
+    const late = p.due && p.t > p.due, last = p.t === lastT && pts.length > 1, txt = (p.free ? "boş " : "") + dd(p.t), w = txt.length * 6.4 + 12;
+    o += `<circle cx="${p.x}" cy="${p.y}" r="5" fill="${col}" stroke="#000" stroke-width="2"/>` +
+      `<g transform="translate(${p.x + 7},${p.y - 20})"><rect width="${w}" height="16" rx="8" fill="${late ? "#f87171" : last ? "#f0c674" : "#0b0f14"}" stroke="${late ? "#f87171" : col}" stroke-width="1.5"/><text class="pill" x="${w / 2}" y="11.5" text-anchor="middle" fill="${late || last ? "#111" : "#f3efe6"}">${txt}</text></g>`;
+  });
+  svg.innerHTML = o;
+}
+/* ---------- bilgi kartı ---------- */
+function drawInfo() {
+  const I = $("info");
+  if (S.sel) {
+    const P = VIEW, segs = ROWS.flatMap(r => r.segs.filter(x => key(x.cust) === S.sel)), gh = ROWS.filter(r => r.gh && key(r.gh.cust) === S.sel).map(r => r.m.id);
+    const os = live().filter(o => key(o.cust) === S.sel && !TENT.includes(stOf(o))), name = (os[0] || segs[0] || {}).cust || (ROWS.find(r => r.gh && key(r.gh.cust) === S.sel) || { gh: {} }).gh.cust || S.sel;
+    const ms = [...new Set(segs.map(x => x.m))], last = segs.length ? Math.max(...segs.map(x => x.e)) : null;
+    const ol = os.map(o => {
+      const op = orderPlan(o), due = dueMs(o.due), end = op && op.partEnd ? op.partEnd.getTime() : null, late = due && end && end > due;
+      const L = o.lines.filter(l => !l.comp && rem(l) > 0), nm = L.filter(l => ["can", "prop", "none"].includes((P.R.get(lkey(o, l)) || {}).st)).length, q1 = L.filter(l => (l.qty || 0) <= 1).length;
+      return `<div>${o.no ? `<b>#${esc(o.no)}</b> · ` : ""}${L.length} açık satır · teslim <b>${o.due ? fmtDue(o.due) : "—"}</b> · tahmini <b class="${late ? "late" : end ? "okc" : ""}">${end ? dd(end) : "—"}</b>${op && op.open ? ` · <span class="late">${op.open} satır makinesiz</span>` : ""}${q1 ? ` · ⚠ ${q1} satırda adet 1` : ""}${!L.length ? " · üretim tamam" : ""}</div>`;
+    }).join("");
+    let pc = "";
+    if (S.pick) { const r = ROWS.find(z => z.m.id === S.pick.m), x = r && (S.pick.k < 0 ? r.gh : r.segs[S.pick.k]); if (x && key(x.cust) === S.sel) pc = pickHtml(x); }
+    I.innerHTML = `<div class="ih"><i class="sw" style="background:${cc(name)}"></i><b>${esc(name)}</b><button type="button" class="x" data-act="clr">✕</button></div>` +
+      `<div class="kv"><span>Makine: <b>${ms.length ? ms.join(", ") : "—"}</b></span><span>Son bitiş: <b>${last ? dd(last) : "—"}</b></span>${gh.length ? `<span class="late">▶ ${gh.join(", ")}: makinede yazılı ama siparişte uygun satır yok</span>` : ""}</div>` +
+      (ol ? `<div class="ol">${ol}</div>` : "") + pc;
+    I.classList.add("show");
+  } else if (S.col) {
+    const rs = ROWS.filter(r => wingsOf(r.m).includes(S.col)), fr = rs.map(r => ({ id: r.m.id, t: Math.max(Date.now(), VIEW.free[r.m.id] || 0) })).sort((a, b) => a.t - b.t);
+    I.innerHTML = `<div class="ih"><i class="sw" style="background:${hexOf(S.col)}"></i><b>${esc(S.col)}</b><button type="button" class="x" data-act="clr">✕</button></div>` +
+      `<div class="kv"><span>Bu renkte <b>${rs.length}</b> makine</span>${fr.length ? `<span>İlk boşalan: <b>${fr[0].id} · ${dd(fr[0].t)}</b></span>` : ""}</div>` +
+      `<div class="kv">${fr.map(f => `<span>${f.id}: <b>${f.t <= Date.now() + 36e5 ? "boş" : dd(f.t)}</b></span>`).join("")}</div>`;
+    I.classList.add("show");
+  } else { I.classList.remove("show"); I.innerHTML = ""; }
+}
+function pickHtml(x) {
+  if (x.ghost) return `<div class="pc">▶ <b>${x.m}</b> makinesinde "${esc(x.cust)}" yazılı, ama bu makinenin rengine uyan açık sipariş satırı yok. Bitiş bilinmiyor.</div>`;
+  const left = Math.max(0, (x.l.qty || 0) - estDone(x.o, x.l));
+  return `<div class="pc"><b>${x.m}</b> · ${STL[x.st] || x.st} · ${esc(x.l.pn || x.l.k)} · ${esc(x.l.color)}${x.l.color2 ? " + " + esc(x.l.color2) : ""}<br>` +
+    `${x.l.qty || 0} adet · kalan ≈ ${left} · ${x.st === "run" ? "çalışıyor" : "başlangıç " + dd(x.s)} → bitiş <b>${dd(x.e)}</b> (≈ ${Math.max(0, Math.round((x.r.days || 0) * 10) / 10)} iş günü)` +
+    `${(x.l.qty || 0) <= 1 ? `<br><span class="late">⚠ Adet 1 — gerçek miktar girilmemiş olabilir; süre yanlış görünür.</span>` : ""}${x.st === "bound" && x.r.fits === false ? `<br>🎨 Makine bu renge geçmeli (${esc(x.l.color)})` : ""}</div>`;
+}
+/* ---------- makinesi olmayan işler ---------- */
+function drawNop() {
+  const P = VIEW, g = new Map();
+  live().filter(o => !TENT.includes(stOf(o))).forEach(o => o.lines.forEach(l => {
+    if (l.comp || rem(l) <= 0) return; const st = (P.R.get(lkey(o, l)) || {}).st;
+    if (!["can", "prop", "none"].includes(st)) return;
+    const k = key(o.cust), v = g.get(k) || { n: o.cust, c: 0, q: 0, none: 0 }; v.c++; v.q += rem(l); if (st === "none") v.none++; g.set(k, v);
+  }));
+  const L = [...g.values()].sort((a, b) => b.c - a.c), open = $("nop").open;
+  $("nop").innerHTML = `<summary>⚠ Makinesi olmayan işler: ${L.reduce((s, x) => s + x.c, 0)} satır · ${L.length} müşteri ▾</summary>` +
+    L.map(x => `<div class="it" data-c="${esc(x.n)}"><i style="background:${cc(x.n)}"></i><span><b>${esc(x.n)}</b></span>${x.c} satır · ${x.q.toLocaleString("tr-TR")} adet${x.none ? ` · <span class="late">${x.none} uygun makine yok</span>` : ""}</div>`).join("");
+  $("nop").open = open; $("nop").style.display = L.length ? "" : "none";
+}
+function fillList() {
+  const n = new Map(); live().forEach(o => n.set(key(o.cust), o.cust)); ROWS.forEach(r => { if (r.gh) n.set(key(r.gh.cust), r.gh.cust); });
+  const h = [...n.values()].sort((a, b) => a.localeCompare(b, "tr")).map(x => `<option value="${esc(x)}">`).join("");
+  if ($("custList").innerHTML !== h) $("custList").innerHTML = h;
+}
+/* ---------- etkileşim ---------- */
+function select(name, pick) {
+  const k = key(name);
+  if (S.sel === k && !pick) { S.sel = null; S.pick = null; }
+  else { S.sel = k; S.col = null; S.pick = pick || null; }
+  $("q").value = S.sel ? name : ""; render();
+  if (S.sel && !pick) {
+    const segs = ROWS.flatMap(r => r.segs.filter(x => key(x.cust) === S.sel)); if (segs.length) scrollToX(Math.min(...segs.map(x => x.e)));
+    const B = $("board"), e = B.querySelector(".sg.hi"); if (e) { const r = e.closest(".row"), top = r.offsetTop - B.querySelector(".hrow").offsetHeight - 8; if (top < B.scrollTop || top > B.scrollTop + B.clientHeight - 80) B.scrollTop = Math.max(0, top); }
+  }
+}
+function scrollToX(t) { const B = $("board"), lw = B.querySelector(".hrow .corner").offsetWidth, x = xOf(t); if (x < B.scrollLeft || x > B.scrollLeft + B.clientWidth - lw - 40) B.scrollLeft = Math.max(0, x - (B.clientWidth - lw) / 2); }
+$("board").addEventListener("click", e => {
+  const sg = e.target.closest(".sg"), mc = e.target.closest(".mc");
+  if (sg) { const m = sg.closest(".row").dataset.m, k = +sg.dataset.k, same = S.pick && S.pick.m === m && S.pick.k === k; select(sg.dataset.c, same ? null : { m, k }); if (same) { S.pick = null; render(); } return; }
+  if (mc) { const c = mc.dataset.col; if (!c || c === "0") return; S.col = S.col === c ? null : c; S.sel = null; S.pick = null; $("q").value = ""; render(); return; }
+  if (e.target.closest(".trk") && (S.sel || S.col)) { S.sel = null; S.col = null; S.pick = null; $("q").value = ""; render(); }
+});
+$("info").addEventListener("click", e => { if (e.target.closest("[data-act=clr]")) { S.sel = null; S.col = null; S.pick = null; $("q").value = ""; render(); } });
+$("nop").addEventListener("click", e => { const it = e.target.closest(".it"); if (it) { S.sel = null; select(it.dataset.c); } });
+$("q").addEventListener("change", () => { const v = $("q").value.trim(); if (!v) { S.sel = null; S.pick = null; render(); return; } S.sel = null; select(v); });
+$("q").addEventListener("input", () => { if (!$("q").value.trim() && S.sel) { S.sel = null; S.pick = null; render(); } });
+$("wseg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.w = b.dataset.w; savePref(); render(); });
+const zoom = f => { const B = $("board"), lw = B.querySelector(".hrow .corner")?.offsetWidth || 0, cx = (B.scrollLeft + (B.clientWidth - lw) / 2) / S.dw; S.dw = Math.max(5, Math.min(48, Math.round(S.dw * f))); savePref(); render(); B.scrollLeft = Math.max(0, cx * S.dw - (B.clientWidth - lw) / 2); };
+$("zIn").onclick = () => zoom(1.4); $("zOut").onclick = () => zoom(1 / 1.4);
+$("todayBtn").onclick = () => { $("board").scrollLeft = 0; };
+let rT = null; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => drawThread(), 150); });
+let dirty = null; const refresh = () => { clearTimeout(dirty); dirty = setTimeout(() => { invalidatePlan(); build(); render(); }, 120); };
+setInterval(refresh, 10 * 60000);
+
+/* ---------- Giriş / veri (SADECE OKUMA) ---------- */
+function toast(m) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 2600); }
+function authMsg(e) {
+  const c = (e && e.code) || "";
+  if (c === "auth/network-request-failed") return "Bağlantı yok. İnterneti kontrol edin.";
+  if (c === "auth/too-many-requests") return "Çok fazla deneme. Biraz bekleyip tekrar deneyin.";
+  if (c === "auth/user-disabled") return "Bu hesap devre dışı.";
+  if (c === "auth/invalid-email") return "E-posta adresi geçersiz.";
+  return "E-posta veya şifre hatalı.";
+}
+function showLogin(msg) { $("login").classList.remove("hide"); const e = $("loginErr"); e.textContent = msg || ""; e.style.display = msg ? "block" : "none"; $("loginBtn").disabled = false; }
+function setLive(on, tx) { $("live").classList.toggle("on", on); $("liveTx").textContent = tx; }
+function signOut() { const done = () => location.reload(); if (typeof firebase !== "undefined" && firebase.apps.length) firebase.auth().signOut().then(done, done); else done(); }
+const denied = e => { if (e && (e.code === "PERMISSION_DENIED" || /permission/i.test(e.message || ""))) { toast("Bu hesabın yetkisi yok"); setTimeout(signOut, 1800); } };
+let dataStarted = false, gotOrd = false, gotLoom = false;
+function startData() {
+  if (dataStarted) return; dataStarted = true;
+  const db = firebase.database();
+  db.ref("kale_siparis_v1/orders").on("value", s => { orders = Object.values(s.val() || {}).map(normOrder); gotOrd = true; setLive(gotLoom, gotLoom ? "Canlı" : "Yükleniyor"); refresh(); }, e => { toast("Siparişler okunamadı"); denied(e); });
+  db.ref("kale_dokuma_live_v2").on("value", s => { const r = s.val() || {}; ids.forEach(id => { if (r[id]) { rawColors[id] = r[id].colors; looms[id] = norm(r[id], id); } }); gotLoom = true; setLive(gotOrd, gotOrd ? "Canlı" : "Yükleniyor"); refresh(); }, e => { setLive(false, "Bağlantı yok"); denied(e); });
+  db.ref("kale_colors_v2").on("value", s => { const v = s.val(); if (v === null) return; applyExtraColors(v.list); ids.forEach(id => { if (rawColors[id]) looms[id].colors = norm({ ...looms[id], colors: rawColors[id] }, id).colors; }); refresh(); }, denied);
+  db.ref("kale_siparis_v1/off_days").on("value", s => { offDays = s.val() || {}; refresh(); }, denied);
+  db.ref("kale_siparis_v1/color_plans").on("value", s => { colorPlans = s.val() || {}; refresh(); }, denied);
+}
+function init() {
+  $("outBtn").onclick = signOut;
+  const c0 = new URLSearchParams(location.search).get("c");
+  build(); render(); if (c0) select(c0);
+  $("loginForm").addEventListener("submit", ev => {
+    ev.preventDefault();
+    if (typeof firebase === "undefined" || !firebase.apps.length) return showLogin("Bağlantı kurulamadı. İnterneti kontrol edip sayfayı yenileyin.");
+    $("loginBtn").disabled = true;
+    firebase.auth().signInWithEmailAndPassword($("loginEmail").value.trim(), $("loginPass").value).then(() => { $("loginPass").value = ""; }).catch(e => showLogin(authMsg(e)));
+  });
+  if (typeof firebase === "undefined") return showLogin("Firebase yüklenemedi. İnterneti kontrol edip sayfayı yenileyin.");
+  try {
+    firebase.initializeApp({
+      apiKey: "AIzaSyBWWp1Le6f3y__f7WWoFVvYw9MwdHwFYjc",
+      authDomain: "fabrika-e9b49.firebaseapp.com",
+      databaseURL: "https://fabrika-e9b49-default-rtdb.firebaseio.com",
+      projectId: "fabrika-e9b49",
+      storageBucket: "fabrika-e9b49.firebasestorage.app",
+      messagingSenderId: "208016312960",
+      appId: "1:208016312960:web:db8531b655252e19ecf465"
+    });
+    firebase.auth().onAuthStateChanged(user => {
+      if (user) { $("login").classList.add("hide"); startData(); }
+      else if (!dataStarted) showLogin();
+      else location.reload();
+    });
+  } catch (e) { showLogin("Firebase başlatılamadı."); }
+}
+init();
+</script>
+</body>
+</html>
