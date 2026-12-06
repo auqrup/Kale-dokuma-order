@@ -333,6 +333,7 @@ body.dirty main{padding-bottom:90px}
 .plt2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.plt2 b{font-size:.84rem}.plt2 small{color:var(--mu);font-weight:700;font-size:.72rem}
 .pst{margin-left:auto;font-size:.68rem;font-weight:800;border-radius:99px;padding:2px 8px;white-space:nowrap}.pst.run{background:rgba(52,211,153,.16);color:var(--run)}.pst.bnd{background:rgba(240,198,116,.16);color:var(--ac)}.pst.cpl{background:rgba(196,163,255,.16);color:#c4a3ff}.pst.prp{background:rgba(125,211,252,.14);color:#7dd3fc}.pst.can{background:rgba(251,191,36,.12);color:#fbbf24}.pst.non{background:rgba(248,113,113,.15);color:var(--stop)}.pst.okd{background:rgba(52,211,153,.1);color:var(--run)}
 .pld{font-size:.76rem;color:var(--mu);font-weight:600;margin-top:4px;line-height:1.45}.pld b{color:var(--tx)}
+.qcard{display:flex;flex-direction:column;gap:8px;padding:14px}.qcard>b{font-size:1.05rem}.qcard>small{color:var(--mu);font-weight:700}.qlab{display:flex;flex-direction:column;gap:6px;font-size:.8rem;font-weight:800;color:var(--mu)}.qlab .inp{font-size:1.3rem;font-weight:800;padding:12px}
 .pchips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px}.pchips>small{font-size:.68rem;font-weight:800;color:var(--mu)}.pch{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;font-family:inherit;font-size:.74rem;font-weight:800;color:var(--tx);background:var(--card2);border:1px dashed var(--bd);border-radius:9px;padding:4px 9px;cursor:pointer}.pch small{font-size:.6rem;color:var(--mu);font-weight:700}.pch.on{border:1px solid var(--ac);background:rgba(240,198,116,.14);color:var(--ac)}.pch.bnd{border:1px solid rgba(52,211,153,.55);background:rgba(52,211,153,.12);color:var(--run)}.pch.chg small{color:var(--yarn)}
 .avl .same{display:block;font-size:.66rem;font-weight:800;color:var(--ac);margin:1px 0 2px}
 .ppt{margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.04);border-left:3px solid var(--ac)}.ppt.off{border-left-color:var(--bd);opacity:.7}.ppt .padj{display:inline-flex;margin:4px 0 0}.ppt .padj button{padding:3px 8px}
@@ -438,7 +439,7 @@ body *{visibility:hidden}
   <div class="shh"><h2>Menü</h2><button type="button" class="sx" data-act="menu-close">✕ Kapat</button></div>
   <button type="button" class="mrow" data-act="custmgr"><span class="mi">👥</span><span><b>Müşteriler</b><small>Ülkelere göre liste · ara · ekle / düzenle</small></span></button>
   <button type="button" class="mrow" data-act="report"><span class="mi">📊</span><span><b>Sipariş raporu</b><small>Rapor / PDF / yazdır</small></span></button>
-  <button type="button" class="mrow" data-act="cplan-menu"><span class="mi">🎨</span><span><b>Renk planı</b><small>Eksik renkler · makine önerisi · çalışılmayan günler</small></span></button>
+  <button type="button" class="mrow" data-act="cplan-menu"><span class="mi">🚫</span><span><b>Çalışılmayan günler</b><small>Tatil, elektrik kesintisi… bitiş tarihleri kayar</small></span></button>
   <button type="button" class="mrow" data-act="archive"><span class="mi">🗄</span><span><b>Arşiv</b><small>Kapanan siparişler · ara</small></span></button>
   <button type="button" class="mrow" data-act="backup"><span class="mi">💾</span><span><b>Yedek</b><small>Tüm veriyi indir / geri yükle</small></span></button>
   <a class="mrow" href="hat.html"><span class="mi">📈</span><span><b>Makine hattı</b><small>Her makinenin iş sırası · müşteri ipliği · bitiş tarihleri</small></span></a>
@@ -449,7 +450,7 @@ body *{visibility:hidden}
 <div class="svb" id="svb"></div>
 <div class="hov" id="hov"></div>
 
-<script src="shared.js?v=1"></script>
+<script src="shared.js?v=2"></script>
 <script>
 if (typeof FIXED_COLORS === "undefined") {   /* shared.js yüklenemediyse sessizce bozuk çalışmasın */
   document.body.innerHTML = '<div style="padding:24px;font:600 16px sans-serif;color:#f87171;background:#0d1014;min-height:100vh">shared.js yüklenemedi.<br><br>GitHub\'a <b>shared.js</b> dosyasını diğer sayfalarla AYNI klasöre yükleyin, sonra sayfayı yenileyin.</div>';
@@ -668,7 +669,7 @@ const rem = l => Math.max(0, (l.qty || 0) - (l.done || 0));
 const isBound = (l, m) => !!(l.bound && l.bound[m]) && rem(l) > 0;
 const boundOf = l => Object.keys(l.bound || {}).filter(m => isBound(l, m));
 /* ÇİFT satır (140 cm iki kanat): color + color2 TEK satırda, tek adet; iki kanat aynı anda çalışır */
-const colName = l => l.color2 ? `${l.color} + ${l.color2}` : l.color;
+const colName = l => l.color2 ? `${l.color} + ${l.color2}` : (l.color || "renk serbest");
 const pairBg = ([a, b]) => `linear-gradient(90deg,${hexOf(a)} 50%,${hexOf(b)} 50%)`;
 const dotBg = l => l.color2 ? pairBg([l.color, l.color2]) : hexOf(l.color);
 const pname = p => p.roll ? (p.ftype ? `Kumaş ${p.fw} cm ${p.name}` : "Rulo kumaş") : `${p.g} ${p.name}`;
@@ -678,7 +679,7 @@ const clone = x => JSON.parse(JSON.stringify(x));
 /* Kayıtlı siparişte değişiklikler TASLAK olarak S.order (kopya) üzerinde tutulur; Firebase'e SADECE "Kaydet" ile yazılır. */
 const persist = () => { if (S.order?.saved) { S.dirty = true; drawBar(); } };
 /* ---------- YENİ SİPARİŞ AKIŞI: ① Müşteri › ② Ürün › ③ Renk › ④ Özet › ⑤ Makine ---------- */
-const FLOW = [["cust", "Müşteri"], ["prod", "Ürün"], ["color", "Renk"], ["order", "Özet"]];   /* (2026-12-06) ⑤ Makine kaldırıldı: öneri kart penceresindeki 🗓 Plan'dan */
+const FLOW = [["cust", "Müşteri"], ["prod", "Ürün"], ["color", "Adet"], ["order", "Özet"]];   /* (2026-12-06) ⑤ Makine kaldırıldı: öneri kart penceresindeki 🗓 Plan'dan */
 const flowActive = (V, o) => V === "cust" || !!(o && !o.saved && ["prod", "color", "order", "res"].includes(V));
 function flowHtml(V, o) {
   const idx = FLOW.findIndex(x => x[0] === V);
@@ -689,7 +690,7 @@ function flowHtml(V, o) {
 function newBarHtml(V, o) {
   const n = o.lines.length;
   if (V === "prod") return `<button type="button" data-act="flow" data-v="cust"${n ? " disabled" : ""}>← Müşteri</button><button type="button" data-act="no-prod">💬 Ürünsüz kaydet</button>` + (n ? '<button type="button" class="vs" data-act="flow" data-v="order">Özet →</button>' : "");
-  if (V === "color") return '<button type="button" data-act="flow" data-v="prod">← Ürün</button><button type="button" class="vs" data-act="addline">Satırları ekle</button>';
+  if (V === "color") return '<button type="button" data-act="flow" data-v="prod">← Ürün</button><button type="button" class="vs" data-act="addline">Satırı ekle</button>';
   if (V === "order") return '<button type="button" data-act="addmore">➕ Ürün</button>' + (n ? '<button type="button" class="vs" data-act="save">💾 Kaydet</button>' : "");
   return '<button type="button" data-act="flow" data-v="order">← Özet</button><button type="button" class="vs" data-act="save">💾 Kaydet</button>';
 }
@@ -850,15 +851,15 @@ function reportHtml() {   /* yönetim raporu: kısa, tablo ağırlıklı, emoji 
     const dd = dueDays(o), ms = new Set();
     if (dd !== null && dd < 0) late.push(o);
     o.lines.filter(l => rem(l) > 0).forEach(l => {
-      const am = Object.keys(l.asg || {}).filter(m => looms[m]);
-      if (!am.length && !l.comp) unassigned++;
-      am.forEach(m => { ms.add(m); if (l.comp) return; const lm = looms[m], t = lineM(l, lm), e = load[m] = load[m] || { n: 0, m: 0 }; e.n++; e.m += t || 0; if (l.asg[m] !== wingSig(lm)) changed.push(m); });
+      if (l.comp) return; const bq = planBq(l), am = Object.keys(bq).filter(m => looms[m]);   /* (2026-12-06) yük = 🔗 bağlı adetler */
+      if (planOpen(l) > 0) unassigned++;
+      am.forEach(m => { ms.add(m); const lm = looms[m], e = load[m] = load[m] || { n: 0, m: 0 }; e.n++; e.m += bq[m] * planMpp(l, lm); });
     });
     const st = dd === null ? '<span class="mu">Tarihsiz</span>' : dd < 0 ? '<span class="tag bad">Gecikmede</span>' : dd <= 3 ? '<span class="tag warn">Yaklaşıyor</span>' : '<span class="tag ok">Planda</span>';
-    const p = prog(o), un = o.lines.some(l => !l.comp && rem(l) > 0 && !Object.keys(l.asg || {}).some(m => looms[m]));
+    const p = prog(o), un = o.lines.some(l => !l.comp && rem(l) > 0 && planOpen(l) > 0);
     return `<tr><td><b>${esc(o.cust)}</b>${o.no ? `<span class="mu"> #${esc(o.no)}</span>` : ""}</td><td>${fd(o.due)}</td><td>${dLeft(o.due)}</td>
       <td><span class="pb"><i style="width:${p}%"></i></span><span class="num">%${p}</span></td><td class="num">${remO(o)}</td>
-      <td>${[...ms].map(esc).join(", ") || ""}${un ? `${ms.size ? " " : ""}<span class="mu">+ planlanmamış</span>` : ""}</td><td>${st}</td></tr>`;
+      <td>${[...ms].map(esc).join(", ") || ""}${un ? `${ms.size ? " " : ""}<span class="mu">+ atanmamış</span>` : ""}</td><td>${st}</td></tr>`;
   }).join("");
   live().forEach(o => ordInfo(o).pend.filter(s => !s.ok && s.d && dueDays({ due: s.d }) <= 0).forEach(s => stepLate.push(o.cust)));
   const few = (arr, f) => { const u = [...new Set(arr.map(f))]; return u.slice(0, 3).map(esc).join(", ") + (u.length > 3 ? ` +${u.length - 3}` : ""); };
@@ -1138,15 +1139,11 @@ const toolsHtml = () => `<button type="button" class="tb pri" data-act="new">➕
   <select class="inp hst hs-sel2" id="hst"></select>
   <div class="tsr"><input class="inp" id="hq" type="search" placeholder="Müşteri / ülke ara…" value="${esc(S.hq)}"><select class="inp hs-sel" id="hs"><option value="due"${S.hs === "due" ? " selected" : ""}>Teslim tarihi</option><option value="new"${S.hs === "new" ? " selected" : ""}>En yeni</option><option value="name"${S.hs === "name" ? " selected" : ""}>Ad</option></select></div>`;
 const dateTxt = o => `Oluşturma: ${new Date(o.created).toLocaleDateString("tr-TR")}${o.due ? ` · Tahmini bitiş: ${fmtDue(o.due)}` : ""}`;
-/* Ürün satırının makinedeki TAHMİNİ süresi: atanmışsa atanan makine(ler)de (kalan metraj ÷ günlük üretim), atanmamışsa en uygun önerilen makinede */
-function lineTimeHtml(l, o, ml) {
+/* (2026-12-06) Ürün satırının makineleri: 🔗 bağlı makine · adet · bitiş (planCompute); atanmamış adet */
+function lineTimeHtml(l, o) {
   const p = prodOf(l.k); if (!p || l.comp || rem(l) === 0) return "";
-  const dt = (lm, m) => `≈ ${fmtDays(m / dailyRate(lm))}`, am = Object.keys(l.asg || {}).filter(m => looms[m]);
-  if (am.length) return am.map(m => { const t = lineM(ml, looms[m]); return esc(m) + (t != null ? ` · ${dt(looms[m], t)}` : ""); }).join("<br>");
-  const sg = suggest(l, o), best = sg.find(r => r.match > 0) || sg[0];
-  if (!best) return "";
-  const m = p.roll ? best.total : best.meters;
-  return m ? dt(best.l, m) : "";
+  const x = plan().R.get(lkey(o, l)); if (!x) return "";
+  return x.parts.map(q => `${esc(q.m)} · ${q.qty} · ${dmy(q.end)}`).join("<br>") + (x.open > 0 ? `${x.parts.length ? "<br>" : ""}<span class="warn">atanmamış ${x.open}</span>` : "");
 }
 function linesInfoHtml(o) {
   const src = o.lines.every(l => l.mt) ? o.lines : (() => { const c = clone(o); prep(c); return c.lines; })();   /* mt (makine başına metre) türetilmiş değilse geçici hesapla */
@@ -1157,54 +1154,22 @@ function linesInfoHtml(o) {
   }).join("");
   return ls || '<div class="hl">Ürün yok</div>';
 }
-/* 🗓 Plan içindeki 📌 öneri düğmeleri: rengi şu an uyan makineler (+ önerilmiş / bağlı olanlar), birebir aynı makineler tek düğme.
-   Durum TASLAKTAN (S.draft) okunur; 💾 Kaydet ile yazılır. 🔗 bağ makine sayfasında verilir/kaldırılır. */
-function propChips(dl) {
-  if (!dl || dl.comp || rem(dl) <= 0) return "";
-  const B = new Set(Object.keys(dl.bound || {}).filter(m => looms[m])), A = new Set(Object.keys(dl.asg || {}).filter(m => looms[m]));
-  const ms = Object.values(looms).filter(m => (dl.mt || {})[m.id] && (lineFits(dl, m) || A.has(m.id) || B.has(m.id))).map(m => m.id).sort((a, b) => ids.indexOf(a) - ids.indexOf(b));
-  if (!ms.length) return "";
-  const G = []; ms.forEach(id => { const k = mKey(looms[id]), g = G.find(x => x.k === k && !B.has(id) && !x.ms.some(y => B.has(y))); if (g && !A.has(id) === !A.has(g.ms[0])) g.ms.push(id); else G.push({ k, ms: [id] }); });
-  return `<div class="pchips"><small>📌 Öner:</small>${G.map(g => {
-    const bnd = g.ms.every(m => B.has(m)), on = g.ms.every(m => A.has(m)), m0 = looms[g.ms[0]], cu = (m0.currentCustomer || "").trim();
-    const st = g.ms.length > 1 ? `${g.ms.filter(m => (looms[m].currentCustomer || "").trim()).length}/${g.ms.length} dolu` : cu ? esc(cu.slice(0, 12)) : "boşta";
-    return `<button type="button" class="pch${bnd ? " bnd" : on ? " on" : ""}${!lineFits(dl, m0) ? " chg" : ""}" data-act="pl-prop" data-id="${esc(dl.id)}" data-ms="${esc(g.ms.join(","))}" title="${bnd ? "Bağlı — bağ makine sayfasında kaldırılır" : on ? "Önerildi — dokun: kaldır" : "Dokun: öner"}">${bnd ? "🔗" : on ? "📌" : "＋"} ${g.ms.map(esc).join(" · ")}<small>${st}${!lineFits(dl, m0) ? " · renk farklı" : ""}</small></button>`;
-  }).join("")}</div>`;
-}
+/* 🗓 PLAN özeti (v2): her satır → bağlandığı makineler, o makinedeki adet, başlangıç / bitiş; ATANMAMIŞ adet. Bağlama makine sayfasında yapılır. */
 function planSecHtml(o0) {
-  const o = orders.find(x => x.id === o0.id) || o0, P = plan(), op = orderPlan(o), dlOf = l => (o0.lines || []).find(x => x.id === l.id) || l;
+  const o = orders.find(x => x.id === o0.id) || o0, P = plan(), op = orderPlan(o);
   if (!op) return "";
   const due = o.due ? new Date(o.due + "T12:00:00") : null;
   const late = due && op.end ? Math.round((op.end - due) / 864e5) : null;
   const head = op.end ? `<div class="plsum"><b>Tahmini bitiş ≈ ${dmy(op.end)}</b>${due ? (late > 0 ? `<span class="bad">⚠ teslimden ~${late} gün sonra</span>` : `<span class="okc">✓ teslimden ${-late} gün önce</span>`) : ""}</div>`
-    : `<div class="plsum"><b>${op.n - op.open} / ${op.n} satırın planı var</b>${op.partEnd ? `<span>planlı kısım ≈ ${dmy(op.partEnd)}</span>` : ""}<span class="warn">${op.open} satır planlanmadı</span></div>`;
+    : `<div class="plsum"><b>${op.openQty} adet makineye atanmadı</b>${op.partEnd ? `<span>atanan kısım ≈ ${dmy(op.partEnd)}</span>` : ""}<span class="warn">Makine sayfasında 🔗 bağlayın</span></div>`;
   const row = l => {
-    const x = P.R.get(lkey(o, l)) || { st: "none" }, nm = `${esc(l.pn || l.k)} · ${esc(colName(l))}`, q = `${l.qty} ad.`;
-    let b = "", d = "", btn = "";
-    const adjB = (m, neg) => `<span class="padj">${neg ? `<button type="button" data-act="pl-adj" data-id="${esc(l.id)}" data-m="${esc(m)}" data-v="-1">−1</button>` : ""}<button type="button" data-act="pl-adj" data-id="${esc(l.id)}" data-m="${esc(m)}" data-v="1">+1</button><button type="button" data-act="pl-adj" data-id="${esc(l.id)}" data-m="${esc(m)}" data-v="3">+3 gün</button></span>`;
-    const partRow = p => p.qty <= 0 ? `<div class="ppt off"><b>${esc(p.m)}</b> · gerek yok — bu makine boşalana kadar diğerleri bitirir</div>`
-      : `<div class="ppt"><b>${esc(p.m)}</b> ${p.st === "run" ? `▶ başladı ${dmy(new Date(((o.run || {})[l.id] || {})[p.m] || p.start))} <button type="button" class="lk" data-act="pl-start" data-id="${esc(l.id)}" data-m="${esc(p.m)}">✏️</button>` : `🔗 başlar ≈ ${dmy(p.start)}`} · payı ≈ <b>${p.qty}</b> ad. · bitiş ≈ <b>${dmy(p.end)}</b>${p.st !== "run" && !lineFits(l, looms[p.m]) ? ' · <span class="warn">renk farklı</span>' : ""} ${adjB(p.m, p.st === "run")}</div>`;
-    const multi = (x.parts || []).length > 1;
-    if (x.st === "run") {
-      b = '<span class="pst run">▶ Çalışıyor</span>';
-      if (multi) { d = `${x.parts.filter(p => p.qty > 0).length} makineye bölündü · ≈ ${x.done}/${l.qty} · ${x.over ? "<b>muhtemelen bitti</b>" : `<b>bitiş ≈ ${dmy(x.end)}</b>`}` + x.parts.map(partRow).join(""); btn = `<div class="padj"><button type="button" class="ok" data-act="pl-done" data-id="${esc(l.id)}">✓ Bitti</button></div>`; }
-      else {
-        d = `${esc(x.m)} · başladı ${dmy(x.start)} <button type="button" class="lk" data-act="pl-start" data-id="${esc(l.id)}" data-m="${esc(x.m)}">✏️</button> · ≈ ${x.done}/${l.qty} · ${x.over ? "<b>muhtemelen bitti</b>" : `kalan ≈ ${fmtDays(x.days)} · <b>bitiş ≈ ${dmy(x.end)}</b>`}`;
-        btn = `<div class="padj"><button type="button" data-act="pl-adj" data-id="${esc(l.id)}" data-m="${esc(x.m)}" data-v="-1">−1 gün</button><button type="button" data-act="pl-adj" data-id="${esc(l.id)}" data-m="${esc(x.m)}" data-v="1">+1 gün</button><button type="button" data-act="pl-adj" data-id="${esc(l.id)}" data-m="${esc(x.m)}" data-v="3">+3 gün</button><button type="button" class="ok" data-act="pl-done" data-id="${esc(l.id)}">✓ Bitti</button></div>`;
-      }
-    } else if (x.st === "bound") {
-      b = '<span class="pst bnd">🔗 Bağlı</span>';
-      if (multi) d = `${x.parts.filter(p => p.qty > 0).length} makineye bölündü · başlar ≈ ${dmy(x.start)} · <b>bitiş ≈ ${dmy(x.end)}</b>` + x.parts.map(partRow).join("");
-      else { d = `${esc(x.m)} · sırada · başlar ≈ ${dmy(x.start)} · bitiş ≈ ${dmy(x.end)}${x.fits ? "" : " · <span class=\"warn\">makinenin rengi şu an farklı</span>"}`; btn = `<div class="padj"><button type="button" data-act="pl-adj" data-id="${esc(l.id)}" data-m="${esc(x.m)}" data-v="1">+1 gün</button><button type="button" data-act="pl-adj" data-id="${esc(l.id)}" data-m="${esc(x.m)}" data-v="3">+3 gün</button></div>`; }
-    }
-    else if (x.st === "plan") { b = '<span class="pst cpl">🎨 Renk planı</span>'; d = `${esc(x.m)} ${esc(x.color)} rengine geçince · başlar ≈ ${dmy(x.start)} · bitiş ≈ ${dmy(x.end)}`; }
-    else if (x.st === "prop") { b = '<span class="pst prp">📌 Önerildi</span>'; d = `${x.ms.map(esc).join(", ")} · bağ makine sayfasında verilir (sıra / tarih yok)`; }
-    else if (x.st === "can") { b = '<span class="pst can">🟡 Makine var</span>'; d = `Bu renk şu an ${x.ms.length} makinede · aşağıdan önerin`; }
-    else if (x.st === "none") { b = '<span class="pst non">❓ Plan yok</span>'; d = `${esc(colName(l))} hiçbir uygun makinede yok <button type="button" class="lk" data-act="cplan" data-c="${esc(l.color)}">🎨 Renk planı</button>`; }
-    else { b = '<span class="pst okd">✓ Bitti</span>'; }
-    return `<div class="plr2"><div class="plt2"><b>${nm}</b><small>${q}</small>${b}</div>${d ? `<div class="pld">${d}</div>` : ""}${btn}${x.st !== "done" ? propChips(dlOf(l)) : ""}</div>`;
+    const x = P.R.get(lkey(o, l)) || { st: "none", parts: [], open: rem(l) }, nm = `${esc(l.pn || l.k)}${l.color ? " · " + esc(colName(l)) : ""}`;
+    if (x.st === "done") return `<div class="plr2"><div class="plt2"><b>${nm}</b><small>${l.qty} ad.</small><span class="pst okd">✓ Bitti</span></div></div>`;
+    const ps = x.parts.map(p => `<div class="ppt${p.past ? " off" : ""}"><b>${esc(p.m)}</b> · <b>${p.qty}</b> ad. · ${dmy(p.start)} → <b>${dmy(p.end)}</b> <small>(≈ ${fmtDays(p.days)})</small>${p.past ? " · süresi doldu — bitti mi?" : p.start <= Date.now() ? " · ▶ sürüyor" : ""}</div>`).join("");
+    const b = x.st === "full" ? '<span class="pst run">🔗 Tamamı atandı</span>' : x.st === "part" ? '<span class="pst bnd">◐ Kısmen atandı</span>' : '<span class="pst non">Atanmadı</span>';
+    return `<div class="plr2"><div class="plt2"><b>${nm}</b><small>${l.qty} ad.${l.done ? ` · yapılan ${l.done}` : ""}</small>${b}</div>${ps}${x.open > 0 ? `<div class="pld"><span class="warn">Atanmamış: <b>${x.open}</b> adet</span></div>` : ""}</div>`;
   };
-  return head + o.lines.filter(l => !l.comp).map(row).join("") + `<small class="hint">Tahminidir: pazar ve çalışılmayan günler, makine duruşları sayılmaz; %${Math.round((SAFETY - 1) * 100)} güvenlik payı eklidir.</small>`;
+  return head + o.lines.filter(l => !l.comp).map(row).join("") + `<small class="hint">Bağlama ve adet: makine sayfası → makine → 📋 Siparişler. Tahminidir: pazar ve çalışılmayan günler sayılmaz; %${Math.round((PLAN_SAFETY - 1) * 100)} güvenlik payı eklidir.</small>`;
 }
 function openSheet(id) { const o = orders.find(x => x.id === id); if (!o) return; hideHov(); S.sheet = id; S.draft = mkDraft(o); S.draftBase = clone(o.lines); S.sdirty = false; secFor = null; S.shPl = ""; drawSheet(); }
 function drawSheet() {
@@ -1219,7 +1184,7 @@ function drawSheet() {
     <h2 class="shtitle">${esc(lbl(o))} <button type="button" class="pen" data-act="cust-ren" aria-label="Müşteri adını düzenle">✏️</button> <button type="button" class="edb" data-act="sheet-open">📝 Siparişi düzenle</button></h2>
     <div class="shc"><span class="bd" style="--uc:${I.uc}">${esc(I.txt)}</span><span>${esc(dateTxt(o))}</span></div>
     ${I.nl ? "" : `<div class="pbar"><i style="width:${I.pct}%"></i></div><div class="pnum" style="margin-top:4px"><span>${I.done} / ${I.qty}</span><span>%${I.pct}</span></div>`}
-    ${!o.arch && !I.nl ? (() => { const op = orderPlan(orders.find(x => x.id === o.id) || o); return op ? secHtml("plan", "🗓 Plan", op.end ? "bitiş ≈ " + dmy(op.end) : op.open + " satır plansız", true, planSecHtml(o)) : ""; })() : ""}
+    ${!o.arch && !I.nl ? (() => { const op = orderPlan(orders.find(x => x.id === o.id) || o); return op ? secHtml("plan", "🗓 Plan", op.end ? "bitiş ≈ " + dmy(op.end) : op.openQty + " adet atanmadı", true, planSecHtml(o)) : ""; })() : ""}
     <h3>📌 Durum (kartın etiketi)</h3>
     <div class="qk" style="margin-top:0">${chips}</div>
     <input class="inp ps-t" style="margin-top:8px" maxlength="140" placeholder="Durum notu (isteğe bağlı) — örn: Fiyat bekliyor, 15 gün" value="${esc(I.pst)}">
@@ -1232,7 +1197,7 @@ function drawSheet() {
     ${secHtml("note", "📝 Müşteri notu", o.cnote ? esc(String(o.cnote).slice(0, 34)) + (String(o.cnote).length > 34 ? "…" : "") : "—", !!o.cnote, `<textarea class="inp nt-t" rows="3" maxlength="600">${esc(o.cnote || "")}</textarea>`)}
     ${secHtml("price", "💲 Fiyat listesi (USD)", arr(o.cprices).length ? arr(o.cprices).length + " satır" + (plistsOf(o.cust).length ? ` · 🕘 ${plistsOf(o.cust).length}` : "") : "—", arr(o.cprices).length > 0 || !!o.newList, priceListHtml(o.cust, arr(o.cprices), { cls: ["pr-n", "pr-p"], act: { add: "pr-add", del: "pr-del", nl: "pr-nl", nlx: "pr-nlx", view: "pr-view" }, view: S.shPl || "", newList: !!o.newList }))}
     ${I.nl ? "" : secHtml("lines", "📦 Ürünler", o.lines.filter(l => !l.comp).length + " satır", true, linesInfoHtml(o))}
-    ${o.arch ? "" : I.nl ? '<button type="button" class="primary" data-act="pot-convert">➕ Ürün ekle</button><button type="button" class="second" data-act="pot-del" style="color:var(--stop)">🗑 Kaydı sil</button>' : '<button type="button" class="primary" data-act="sheet-open">📂 Ürün ekle / makine ata</button>'}
+    ${o.arch ? "" : I.nl ? '<button type="button" class="primary" data-act="pot-convert">➕ Ürün ekle</button><button type="button" class="second" data-act="pot-del" style="color:var(--stop)">🗑 Kaydı sil</button>' : '<button type="button" class="primary" data-act="sheet-open">📂 Ürün ekle / düzenle</button>'}
     ${o.arch ? `<button type="button" class="second" data-act="arch-out">↩ Arşivden çıkar</button>` : `<button type="button" class="second archb${archIssues(o).length ? "" : " rdy"}" data-act="arch-in">🗄 Arşivle${archIssues(o).length ? "" : " — açık iş yok ✓"}</button>`}`;
   $("shOv").classList.add("open");
 }
@@ -1247,6 +1212,7 @@ const SEC_KEY = "kale_sheet_secs";
 let secPref = {}; try { secPref = JSON.parse(localStorage.getItem(SEC_KEY) || "{}") || {}; } catch {}
 let secNow = {}, secFor = null;   /* aynı pencere yeniden çizilirken bölümler o anki açık/kapalı halinde kalır */
 const secHtml = (k, title, sum, def, body) => `<details class="fold" data-sec="${k}"${(k in secNow ? secNow[k] : k in secPref ? secPref[k] : def) ? " open" : ""}><summary><span class="fh">${title}</span><span class="fsum">${sum}</span></summary><div class="fb">${body}</div></details>`;
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "qv") { e.preventDefault(); const b = document.querySelector('#svb [data-act=addline], #app [data-act=addline]'); if (b) b.click(); } });
 document.addEventListener("click", e => {
   const sm = e.target.closest && e.target.closest("details.fold > summary"); if (!sm) return;
   const d = sm.parentElement; setTimeout(() => { secPref[d.dataset.sec] = d.open; try { localStorage.setItem(SEC_KEY, JSON.stringify(secPref)); } catch {} }, 0);
@@ -1411,9 +1377,8 @@ function showHov(card) {
   h.style.left = x + "px"; h.style.top = Math.max(8, Math.min(r.top, window.innerHeight - hh - 8)) + "px";
 }
 function lineHtml(l) {
-  const p = prodOf(l.k), r = rem(l);
-  const am = Object.keys(l.asg || {}), chg = am.filter(m => looms[m] && l.asg[m] !== wingSig(looms[m]));
-  const asgLine = am.length ? `<div class="lq"><span>📌 ${am.map(m => { const t = l.comp ? null : lineM(l, looms[m]); return (isBound(l, m) ? "🔗 " : "") + esc(m) + (t != null ? ` (≈${t} m · ${daysTxt(looms[m], t)})` : ""); }).join(", ")}</span>${chg.length ? `<span class="warn">⚠ renk değişti: ${chg.map(esc).join(", ")}</span>` : ""}</div>` : "";
+  const p = prodOf(l.k), r = rem(l), bq = planBq(l), bm = Object.keys(bq).filter(m => looms[m]), op = planOpen(l);
+  const asgLine = l.comp ? "" : `<div class="lq"><span>${bm.length ? "🔗 " + bm.map(m => `${esc(m)} · ${bq[m]} ad.`).join(", ") : "Makine bağlanmadı"}${r && op ? ` · <b class="warn">atanmamış ${op}</b>` : ""}</span></div>`;
   return `<div class="line${r ? "" : " dn"}"><div class="lh"><span class="dot" style="background:${dotBg(l)}"></span>
     <b>${esc(p ? pname(p) : l.k)} · ${esc(colName(l))}</b>${l.comp ? "" : `<button data-act="del-line" data-id="${l.id}" aria-label="Sil">✕</button>`}</div>${l.comp ? `<div class="lq"><span class="ok">↳ Eşlik eden satır (${esc(l.comp.m)} makinesinin diğer kanadı) · Yapılan asıl satırla birlikte değişir</span></div>` : ""}
     <div class="lq"><span>Sipariş: ${l.comp ? `<b>${l.qty}</b>` : `<input class="q-in" type="number" inputmode="numeric" min="1" value="${l.qty}" data-id="${l.id}">`}</span>
@@ -1468,29 +1433,21 @@ function render(keep) {
     app.innerHTML = `<h2>Ürün / Ebat${S.order ? ` <small class="pcu">· ${esc(S.order.cust)}</small>` : ""}</h2><input id="pq" class="inp" type="search" placeholder="🔍 Ara: 80, halı, simli…" value="${esc(S.pq || "")}" autocomplete="off"><div id="plist"></div>`;
     $("pq").oninput = e => { S.pq = e.target.value; drawProdList(); };
     drawProdList();
-  } else if (V === "color") {
-    const roll = prodOf(S.pk).roll;
-    const av = availColors(S.pk), avSet = new Set(av.flatMap(a => a.pair || [a.c])), hasPair = av.some(a => a.pair);
-    const btn = n => `<button class="cbtn${S.sel[n] ? " sel" : ""}" data-act="color" data-v="${esc(n)}"><span class="dot" style="background:${hexOf(n)}"></span><span>${esc(n)}</span></button>`;
-    app.innerHTML = `<h2>Renkler (birden fazla seçebilirsiniz)</h2>
-      <h3>Şu an makinelerde takılı renkler (${av.length})</h3>
-      ${hasPair ? '<p class="hint">İki kanatlı makinelerde iki kanat aynı anda çalışır; bu yüzden iki renk <b>çift (A + B)</b> olarak tek satırda seçilir.</p>' : ""}
-      ${av.length ? `<div class="avl-list">${av.map(a => `<button class="cbtn avl${S.sel[a.c] ? " sel" : ""}" data-act="color" data-v="${esc(a.c)}"><span class="dot" style="background:${a.pair ? pairBg(a.pair) : hexOf(a.c)}"></span><span class="an"><b>${a.pair ? a.pair.map(esc).join(" + ") : esc(a.c)}</b>${a.rs.length > 1 ? `<small class="same">${a.rs.length} aynı makine: ${a.rs.map(r => esc(r.l.id)).join(" · ")}</small>` : ""}${sigHtml(a.l, roll)}<span>${a.rs.map(chipHtml).join("")}</span></span></button>`).join("")}</div>`
-        : '<div class="hint">Bu ürün için uygun makinelerde şu an takılı renk yok.</div>'}
-      <h3>Diğer renkler (makinede takılı değil)</h3>
-      <div class="cgrid">${Object.keys(COLORS).filter(n => !avSet.has(n)).map(btn).join("")}</div>
-      <h3>${roll ? "Seçilen renkler ve rulo adedi" : "Seçilen renkler ve adetler"}</h3>
-      <div id="selbox"></div>
-      ${roll ? `<p class="hint">Rulo boyu: ${prodOf(S.pk).opts.map(o => `${o.mw} cm: ${o.len} m`).join(" · ")}</p>` : ""}
-      ${o && !o.saved ? "" : '<button class="primary" data-act="addline">Satırları ekle</button>'}`;
-    drawSel();
+  } else if (V === "color") {   /* (2026-12-06) RENK SEÇİMİ YOK: ürün + toplam adet. Makine eni üründen gelir; makine ve adet makine sayfasında bağlanır. */
+    const p = prodOf(S.pk), roll = p && p.roll, ws = p ? [...new Set(p.opts.map(x => x.mw))].join(" / ") : "";
+    app.innerHTML = `<h2>${roll ? "Rulo adedi" : "Adet"}</h2>
+      <div class="card qcard"><b>${esc(p ? pname(p) : S.pk)}</b><small>Makine eni: ${esc(ws)} cm · uygun makine: ${Object.values(looms).filter(m => eligible(p, m)).length}</small>
+      <label class="qlab">${roll ? "Toplam rulo" : "Toplam adet"}<input id="qv" class="inp" type="number" inputmode="numeric" min="1" placeholder="örn. 1200" autocomplete="off"></label>
+      ${roll ? `<p class="hint">Rulo boyu: ${p.opts.map(o => `${o.mw} cm: ${o.len} m`).join(" · ")}</p>` : ""}</div>
+      <p class="hint">Renkler burada seçilmez. Siparişi kaydettikten sonra makine sayfasında (makine → 📋 Siparişler) hangi makinede kaç adet yapılacağı bağlanır; süre ve bitiş tarihi kendiliğinden hesaplanır.</p>
+      ${o && !o.saved ? "" : '<button class="primary" data-act="addline">Satırı ekle</button>'}`;
+    setTimeout(() => { const q = $("qv"); if (q) q.focus(); }, 50);
   } else if (V === "order") {
     app.innerHTML = `<h2>${o.saved ? "Sipariş: " + esc(lbl(o)) : "Özet"}</h2>` + (o.saved ? `<div class="fg"><small class="hint">Sipariş no</small><input class="inp no-in" maxlength="12" value="${esc(o.no || "")}"></div>` : "") +
       `<div class="dates"><div><small>Oluşturulma</small><b>${new Date(o.created).toLocaleDateString("tr-TR")}</b></div>` +
       `<div><small>Tahmini bitiş</small><input type="date" class="inp due-in" value="${esc(o.due || "")}"></div></div>` +
       (o.lines.length ? o.lines.map(lineHtml).join("") : '<div class="empty">Henüz ürün eklenmedi.</div>') +
       (o.saved ? `<button class="second" data-act="addmore">➕ Ürün / renk ekle</button>` : "") +
-      (o.saved && o.lines.length ? '<button class="primary" data-act="show">🔍 Makineleri göster</button>' : "") +
       (o.saved ? '<button class="second" data-act="delord" style="color:var(--stop)">🗑 Siparişi sil</button>' : "");
   } else {
     const open = o.lines.filter(l => rem(l) > 0 && prodOf(l.k) && !l.comp);
@@ -1555,7 +1512,7 @@ function chipHtml(r) {
   return `<span class="mch${r.busy ? "" : " free"}" title="Çözgü 1: ${esc(w || "-")}">${esc(r.l.id)}${r.maint ? " ⚠" : ""}${r.match < 2 ? " ◐" : ""} · ${r.busy ? esc(cur.slice(0, 14)) : "boşta"}${wp}</span>`;
 }
 function drawSel() {
-  const b = $("selbox"); if (!b) return;
+  const b = document.querySelector("#selbox"); if (!b) return;
   const k = Object.keys(S.sel);
   b.innerHTML = k.length ? k.map(n => { const ps = n.split("|"); return `<div class="qrow selrow"><span class="dot s" style="background:${ps.length > 1 ? pairBg(ps) : hexOf(n)}"></span><b>${ps.map(esc).join(" + ")}</b><button type="button" class="qb" data-act="q-m" data-c="${esc(n)}" aria-label="Azalt">−</button><input class="inp sq" type="number" inputmode="numeric" min="1" value="${S.sel[n]}" data-c="${esc(n)}"><button type="button" class="qb" data-act="q-p" data-c="${esc(n)}" aria-label="Arttır">+</button></div>`; }).join("")
     : '<span class="hint">Henüz renk seçilmedi.</span>';
@@ -1786,164 +1743,17 @@ function addTask() {
   saveTask(x); logAct(`${k === "proj" ? "🚀 Proje" : "📝 Görev"} eklendi: ${x.t}${d ? " (" + fmtDue(d) + ")" : ""}`);
   toast(d ? `Eklendi ✓ · ${fmtDue(d)}` : "Eklendi ✓"); render(true); const n = $("tkt"); if (n) n.focus();
 }
-/* ===================== PLAN MOTORU (2026-12-02) =====================
-   Günlük "yapılan" girişi GEREKMEZ: makinede (index.html) müşteri adı yazılıp renkleri satıra uyunca satır "▶ çalışıyor" sayılır,
-   başlangıç = makinenin custSince'i (yoksa ilk görüldüğü an). Üretim = çalışılan gün × günlük üretim ÷ GÜVENLİK PAYI.
-   Pazar günleri, "çalışılmayan günler" (kale_siparis_v1/off_days) ve makinenin duruş aralıkları (looms[m].pz, index yazar) sayılmaz.
-   Siparişte: run[lineId][m] = başlangıç (ms), est[lineId] = makineden ayrılınca donmuş tahmini adet, adj[lineId][m] = elle ± gün.
-   Renk değişimi planı: kale_siparis_v1/color_plans/<makine> = {color, wing, at, by}. Hepsi TAHMİNİDİR. */
-const SAFETY = 1.10;
+/* ===================== PLAN (v2, 2026-12-06) =====================
+   Hesap motoru shared.js'tedir (planCompute / planOrder / planBq / planOpen): satır makine sayfasında 🔗 bağlanır ve o makinedeki ADET yazılır
+   (ln.bound[m] = zaman, ln.bq[m] = adet); süre otomatik, iş bağlandığı an (ya da makinenin önceki işi bitince) başlar. Renk ve "önerİ" artık hesaba girmez.
+   Eski motor (renk eşleşmesi, ▶ çalışıyor tespiti, run/est yazımı, renk planı) 2026-12-06'da kaldırıldı; eski veriler (run, est, asg, color_plans) okunmaz, silinmez. */
 let offDays = {}, offRef = null, colorPlans = {}, cplanRef = null, PLAN = null;
-try { offDays = JSON.parse(localStorage.getItem("kale_off_days_cache") || "{}") || {}; colorPlans = JSON.parse(localStorage.getItem("kale_color_plans_cache") || "{}") || {}; } catch {}
+try { offDays = JSON.parse(localStorage.getItem("kale_off_days_cache") || "{}") || {}; } catch {}
 const invalidatePlan = () => { PLAN = null; };
-const effRate = m => dailyRate(m) / SAFETY;
-const isWork = d => d.getDay() !== 0 && !offDays[isoOf(d)];
-function workDaysBetween(a, b, pz) {   /* a..b (ms) arası çalışılan gün (kesirli) */
-  if (!(b > a)) return 0; let t = 0, d = new Date(a); d.setHours(0, 0, 0, 0);
-  for (let g = 0; g < 4000 && d.getTime() < b; g++) {
-    const nd = new Date(d); nd.setDate(nd.getDate() + 1);
-    const s0 = Math.max(a, d.getTime()), e0 = Math.min(b, nd.getTime());
-    if (e0 > s0 && isWork(d)) { let ms = e0 - s0; arr(pz).forEach(p => { const f = +(p && p[0]) || 0, to = +(p && p[1]) || Date.now(), pf = Math.max(s0, f), pt = Math.min(e0, to); if (pt > pf) ms -= pt - pf; }); t += Math.max(0, ms); }
-    d = nd;
-  }
-  return t / 864e5;
-}
-function addWorkDays(from, days) {   /* from (ms) + çalışılan gün → bitiş Date */
-  let d = new Date(from), left = Math.max(0, days);
-  for (let g = 0; g < 4000; g++) {
-    const nd = new Date(d); nd.setHours(24, 0, 0, 0);
-    if (isWork(d)) { const av = (nd - d) / 864e5; if (av >= left) return new Date(d.getTime() + left * 864e5); left -= av; }
-    d = nd;
-  }
-  return d;
-}
-function mPerPiece(ln, m) {   /* bir adedin bu makinedeki tezgah metresi */
-  const e = (ln.mt || {})[m.id]; if (!e) return null; let [ac, len] = e;
-  if (!ac) return len;
-  const hit = (m.width === 140 ? [m.colors[0], m.colors[3]] : [m.colors[0]]).filter(c => c === ln.color).length;
-  if (m.width === 140 && ac === 2 && (ln.color2 || hit === 1)) ac = 1;
-  return len / ac;
-}
-const lineFits = (ln, m) => { if (!(ln.mt || {})[m.id]) return false; const w = wingsOf(m); return ln.color2 ? (w.includes(ln.color) && w.includes(ln.color2)) : w.includes(ln.color); };
 const lkey = (o, l) => o.id + "|" + l.id;
-const dmy = d => d ? d.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" }) : "—";
-function runningOn(m) {   /* makinede şu an çalışan satır(lar): müşteri adı + renk uyumu; kanat rengi başına bir satır */
-  const cu = lc(String(m.currentCustomer || "").trim()); if (!cu || cu === "-") return [];
-  const C = []; live().forEach(o => { if (lc(o.cust || "") !== cu) return; o.lines.forEach(l => { if (!l.comp && rem(l) > 0 && lineFits(l, m)) C.push({ o, l }); }); });
-  const score = x => ((x.o.run || {})[x.l.id] || {})[m.id] ? 0 : (x.l.bound || {})[m.id] ? 1 : (x.l.asg || {})[m.id] !== undefined ? 2 : 3;
-  C.sort((a, b) => score(a) - score(b) || (a.o.created || 0) - (b.o.created || 0));
-  const seen = new Set(), out = [];
-  C.forEach(x => { const k = x.l.color2 ? "pair" : x.l.color; if (!seen.has(k)) { seen.add(k); out.push(x); } });
-  return out;
-}
-/* ---- yazma: çalışmaya başlayan satıra başlangıç; makineden ayrılan satırın tahmini adedini dondur; gerçekleşen renk planını kapat ---- */
-const closePlan = mid => { if (cplanRef) cplanRef.child(mid).remove().catch(() => {}); };   /* yalnızca kale_siparis_v1/color_plans */
-let syncBusy = false;
-function syncRuns() {
-  if (!ordRef || syncBusy) return; syncBusy = true;
-  try {
-    const now = Date.now(), act = new Set();
-    Object.values(looms).forEach(m => runningOn(m).forEach(({ o, l }) => {
-      act.add(lkey(o, l) + "|" + m.id);
-      if (((o.run || {})[l.id] || {})[m.id]) return;
-      const at = Math.max(+m.custSince || 0, o.created || 0) || now;
-      o.run = o.run || {}; o.run[l.id] = { ...(o.run[l.id] || {}), [m.id]: at };
-      ordRef.child(o.id).child("run/" + l.id + "/" + m.id).set(at).catch(() => {});
-      logAct(`${lbl(o)}: ▶ ${l.pn || l.k} · ${l.color} ${m.id} makinesinde başladı`);
-    }));
-    live().forEach(o => Object.entries(o.run || {}).forEach(([lid, ms]) => Object.entries(ms || {}).forEach(([mid, at]) => {
-      if (act.has(o.id + "|" + lid + "|" + mid)) return;
-      const l = o.lines.find(x => x.id === lid), m = looms[mid];
-      let add = 0;
-      if (l && m) { const end = Math.max(+m.custSince || 0, +m.colSince || 0) > at ? Math.max(+m.custSince || 0, +m.colSince || 0) : now, mp = mPerPiece(l, m); if (mp) add = Math.floor(workDaysBetween(at, end, m.pz) * effRate(m) / mp); }
-      delete o.run[lid][mid]; if (!Object.keys(o.run[lid]).length) delete o.run[lid];
-      ordRef.child(o.id).child("run/" + lid + "/" + mid).transaction(cur => cur ? null : undefined).then(r => {
-        if (r && r.committed === false) return;
-        if (add > 0) ordRef.child(o.id).child("est/" + lid).transaction(cur => (+cur || 0) + add).catch(() => {});
-      }).catch(() => {});
-      if (l && add > 0) { o.est = o.est || {}; o.est[lid] = (+o.est[lid] || 0) + add; }
-    })));
-    const doneP = Object.entries(colorPlans).filter(([mid, p]) => p && looms[mid] && wingsOf(looms[mid]).includes(p.color));   /* renk makinede gerçekten değişti */
-    doneP.forEach(([mid, p]) => { delete colorPlans[mid]; closePlan(mid); logAct(`🎨 ${mid}: ${p.color} rengine geçildi — plan tamamlandı`); });
-  } finally { syncBusy = false; invalidatePlan(); }
-}
-/* ---- hesap ---- */
-function estDone(o, l) {   /* tahmini yapılan adet (gerçek "yapılan" daha büyükse o) */
-  let n = +((o.est || {})[l.id]) || 0;
-  Object.entries((o.run || {})[l.id] || {}).forEach(([mid, at]) => { const m = looms[mid], mp = m && mPerPiece(l, m); if (mp) n += workDaysBetween(at, Date.now(), m.pz) * effRate(m) / mp; });
-  return Math.min(l.qty || 0, Math.max(l.done || 0, Math.floor(n)));
-}
-/* PAYLAŞTIRMA (2026-12-06): bir satır birden fazla makinede çalışıyor / bağlıysa KALAN adet makinelere, hepsi AYNI GÜN bitecek şekilde bölünür
-   (erken başlayan / hızlı makine daha çok alır). Gs = [{m, start (ms), st}] → { T (ms), parts: [{m, st, start, end, qty, days}] } */
-function splitLine(o, l, Gs, left, adjOf) {
-  const G = Gs.map(g => ({ ...g, mp: mPerPiece(l, looms[g.m]) || ((l.mt || {})[g.m] ? l.mt[g.m][1] / Math.max(1, l.mt[g.m][0] || 1) : 0) })).filter(g => g.mp > 0);
-  if (!G.length) return { T: Math.min(...Gs.map(g => g.start)), parts: Gs.map(g => ({ m: g.m, st: g.st, start: g.start, end: g.start, qty: 0, days: 0 })) };
-  const made = (g, T) => workDaysBetween(g.start, T, null) * effRate(looms[g.m]) / g.mp;
-  let lo = Math.min(...G.map(g => g.start)), hi = lo;
-  if (left > 0) { hi = lo + 864e5; for (let k = 0; k < 14 && G.reduce((s, g) => s + made(g, hi), 0) < left; k++) hi = lo + (hi - lo) * 2;
-    for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (G.reduce((s, g) => s + made(g, mid), 0) >= left) hi = mid; else lo = mid; } }
-  const T = hi, parts = []; let given = 0;
-  G.forEach((g, i) => {
-    let q = left > 0 ? Math.max(0, Math.round(made(g, T))) : 0; if (i === G.length - 1 && left > 0) q = Math.max(0, left - given); given += q;
-    const base = q > 0 ? workDaysBetween(g.start, T, null) : 0, d = q > 0 ? Math.max(0, base + adjOf(o, l, g.m)) : 0;
-    parts.push({ m: g.m, st: g.st, start: g.start, end: q > 0 ? addWorkDays(g.start, d).getTime() : g.start, qty: q, days: d });
-  });
-  Gs.filter(g => !G.includes(G.find(x => x.m === g.m))).forEach(g => parts.push({ m: g.m, st: g.st, start: g.start, end: g.start, qty: 0, days: 0 }));
-  return { T, parts };
-}
-function computePlan() {
-  const now = Date.now(), R = new Map(), free = {}, queue = {};
-  const adjOf = (o, l, mid) => +(((o.adj || {})[l.id] || {})[mid]) || 0;
-  const L = live().filter(o => !TENT.includes(stOf(o)));
-  ids.forEach(id => { free[id] = now; queue[id] = []; }); Object.keys(looms).forEach(id => { if (!(id in free)) { free[id] = now; queue[id] = []; } });
-  /* hangi satır hangi makinede ▶ çalışıyor */
-  const runs = new Map();   /* lkey → {o, l, ms:[]} */
-  Object.values(looms).forEach(m => runningOn(m).forEach(({ o, l }) => { const k = lkey(o, l); if (!runs.has(k)) runs.set(k, { o, l, ms: [] }); runs.get(k).ms.push(m.id); }));
-  const boundMs = l => Object.keys(l.bound || {}).filter(mid => looms[mid] && isBound(l, mid));
-  const put = (o, l, sp, extra) => {
-    const ps = sp.parts, live0 = ps.filter(p => p.qty > 0), any = live0.length ? live0 : ps;
-    const end = new Date(Math.max(...any.map(p => p.end))), start = new Date(Math.min(...any.map(p => p.start))), first = any[0];
-    any.forEach(p => { free[p.m] = Math.max(free[p.m], p.end); queue[p.m].push({ o, l, st: p.st, start: new Date(p.start), end: new Date(p.end), qty: p.qty, n: live0.length || 1 }); });   /* kalan 0 ise (muhtemelen bitti) yine görünsün */
-    R.set(lkey(o, l), { m: first.m, start, end, days: Math.max(...any.map(p => p.days)), parts: ps.map(p => ({ ...p, start: new Date(p.start), end: new Date(p.end) })), ...extra });
-  };
-  /* 1) çalışan satırlar: yalnızca çalıştığı makinelerde (bağlı ama henüz başlamamış ek makine varsa satır 2. adımda birlikte bölünür) */
-  const later = [];
-  runs.forEach(({ o, l, ms }) => {
-    const extra = boundMs(l).filter(mid => !ms.includes(mid));
-    if (extra.length) { later.push({ o, l, ms, at: Math.min(...extra.map(mid => l.bound[mid])) }); return; }
-    const left = Math.max(0, (l.qty || 0) - estDone(o, l)), sp = splitLine(o, l, ms.map(mid => ({ m: mid, start: now, st: "run" })), left, adjOf);
-    put(o, l, sp, { st: "run", done: estDone(o, l), over: left <= 0, fits: true });
-  });
-  /* 2) 🔗 bağlı satırlar (bağlanma sırasına göre); her makine kendi sırası boşalınca katılır */
-  const bnd = [...later];
-  L.forEach(o => o.lines.forEach(l => { if (l.comp || rem(l) <= 0 || R.has(lkey(o, l)) || runs.has(lkey(o, l))) return; const ms = boundMs(l); if (ms.length) bnd.push({ o, l, ms: [], at: Math.min(...ms.map(mid => l.bound[mid])) }); }));
-  bnd.sort((a, b) => (b.ms.length > 0) - (a.ms.length > 0) || a.at - b.at).forEach(({ o, l, ms }) => {
-    const left = Math.max(0, (l.qty || 0) - estDone(o, l)), G = ms.map(mid => ({ m: mid, start: now, st: "run" })).concat(boundMs(l).filter(mid => !ms.includes(mid)).map(mid => ({ m: mid, start: free[mid], st: "bound" })));
-    const sp = splitLine(o, l, G, left, adjOf);
-    put(o, l, sp, ms.length ? { st: "run", done: estDone(o, l), over: left <= 0, fits: true } : { st: "bound", fits: sp.parts.every(p => p.qty <= 0 || lineFits(l, looms[p.m])) });
-  });
-  /* renk planı: planlanan makinede mevcut işler bitince sıradaki (teslim tarihine göre) */
-  const cp = []; L.forEach(o => o.lines.forEach(l => { if (l.comp || rem(l) <= 0 || R.has(lkey(o, l))) return; const ms = Object.entries(colorPlans).filter(([mid, p]) => looms[mid] && p && p.color === l.color && (l.mt || {})[mid]).map(x => x[0]); if (ms.length) cp.push({ o, l, ms }); }));
-  cp.sort((a, b) => (a.o.due || "9999").localeCompare(b.o.due || "9999") || (a.o.created || 0) - (b.o.created || 0)).forEach(({ o, l, ms }) => {
-    const mid = ms.sort((a, b) => free[a] - free[b])[0], m = looms[mid], mp = mPerPiece({ ...l }, { ...m, colors: m.colors }) || ((l.mt || {})[mid] ? l.mt[mid][1] / Math.max(1, l.mt[mid][0] || 1) : 0);
-    const left = Math.max(0, (l.qty || 0) - estDone(o, l)), d = mp ? left * mp / effRate(m) : 0, start = new Date(free[mid]), end = addWorkDays(free[mid], d);
-    R.set(lkey(o, l), { st: "plan", m: mid, start, end, days: d, color: colorPlans[mid].color, parts: [{ m: mid, st: "plan", start, end, qty: left, days: d }] }); free[mid] = end.getTime(); queue[mid].push({ o, l, st: "plan", start, end, qty: left, n: 1 });
-  });
-  L.forEach(o => o.lines.forEach(l => {
-    if (l.comp || R.has(lkey(o, l))) return;
-    if (rem(l) <= 0) { R.set(lkey(o, l), { st: "done" }); return; }
-    const pr = Object.keys(l.asg || {}).filter(mid => looms[mid]), can = Object.values(looms).filter(m => lineFits(l, m)).map(m => m.id);
-    R.set(lkey(o, l), pr.length ? { st: "prop", ms: pr } : can.length ? { st: "can", ms: can } : { st: "none" });
-  }));
-  return { R, free, queue };
-}
-const plan = () => PLAN || (PLAN = computePlan());
-function orderPlan(o) {   /* siparişin genel durumu: tahmini bitiş, plansız satır sayısı */
-  const P = plan(), L = o.lines.filter(l => !l.comp && rem(l) > 0); if (!L.length) return null;
-  const xs = L.map(l => P.R.get(lkey(o, l)) || { st: "none" }), dated = xs.filter(x => x.end), open = xs.length - dated.length;
-  const end = dated.length ? new Date(Math.max(...dated.map(x => x.end.getTime()))) : null;
-  return { end: open ? null : end, partEnd: end, open, n: xs.length, xs };
-}
+const dmy = d => d ? new Date(d).toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" }) : "—";
+const plan = () => PLAN || (PLAN = planCompute(looms, live().filter(o => !TENT.includes(stOf(o))), offDays, Date.now()));
+const orderPlan = o => planOrder(plan(), o);
 setInterval(() => { invalidatePlan(); if (S.view === "home" && $("olist") && !S.sheet) drawOrders(); }, 10 * 60000);
 /* ===================== ARŞİV (2026-12-02): o.arch = {at, by} → kart ana sayfadan, panodan, tarayıcılardan, rapordan, Bugün'den ve makine sayfasından düşer; SİLİNMEZ.
    o.doneAt = tamamlandığı an (sayfa kendisi işaretler) → 15 gün sonra hiçbir eksik yoksa "🗄 Arşive hazır" önerilir. */
@@ -1987,42 +1797,14 @@ function archRowHtml(o) {
   const I = ordInfo(o), pr = I.names.length ? esc(I.names[0]) + (I.names.length > 1 ? ` +${I.names.length - 1}` : "") : "Ürünsüz";
   return `<button type="button" class="arow" data-act="arch-open" data-id="${esc(o.id)}" style="--uc:${I.uc}"><b>${esc(o.cust)}${o.no ? ` <small>#${esc(o.no)}</small>` : ""}</b><span>${pr}${archQty(o) ? ` · ${archQty(o)} adet` : ""}</span><small>🗄 ${new Date(o.arch.at).toLocaleDateString("tr-TR")}</small></button>`;
 }
-/* ---- 🎨 RENK PLANI ekranı: makinesi olmayan renk ihtiyacı + öneri + planlar + çalışılmayan günler ---- */
+/* ---- 🚫 ÇALIŞILMAYAN GÜNLER ekranı (2026-12-06: renk planı bölümü kaldırıldı; görünüm adı "cplan" aynı kaldı) ---- */
 function cplanHtml() {
-  const P = plan(), need = new Map();
-  live().forEach(o => o.lines.forEach(l => {
-    if (l.comp || rem(l) <= 0) return; const x = P.R.get(lkey(o, l)); if (!x || !["none", "plan"].includes(x.st)) return;
-    const elig = Object.values(looms).filter(m => (l.mt || {})[m.id]); if (!elig.length) return;
-    const W = [...new Set(elig.map(m => m.width))].sort().join("/"), k = l.color + "|" + W;
-    if (!need.has(k)) need.set(k, { color: l.color, W, lines: [], m: 0, ms: new Set() });
-    const g = need.get(k), mp = mPerPiece(l, elig[0]) || 0, left = Math.max(0, (l.qty || 0) - estDone(o, l));
-    g.lines.push({ o, l, left }); g.m += left * mp; elig.forEach(m => g.ms.add(m.id));
-  }));
-  const G = [...need.values()].map(g => { const any = looms[[...g.ms][0]]; g.days = g.m / effRate(any); return g; }).sort((a, b) => b.days - a.days);
-  const twins = {}; Object.values(looms).forEach(m => { const k = simKeyS(m); twins[k] = (twins[k] || 0) + 1; });
-  const cand = g => [...g.ms].map(id => looms[id]).filter(m => m.status !== "maint" || true).map(m => {
-    const tw = twins[simKeyS(m)] - 1, fr = P.free[m.id] || Date.now(), dl = workDaysBetween(Date.now(), fr, null), q = (P.queue[m.id] || []).length, pl = colorPlans[m.id];
-    const sc = dl * 2 + q - tw * 3 + (pl ? 50 : 0) + (m.status !== "running" ? 1 : 0);
-    const why = [tw > 0 ? `aynı ayarda ${tw} makine daha var` : "", q ? `${q} iş · ≈ ${dmy(new Date(fr))} boşalır` : "şu an planlı işi yok", pl ? `⚠ zaten ${pl.color} planı var` : ""].filter(Boolean).join(" · ");
-    return { m, sc, why };
-  }).sort((a, b) => a.sc - b.sc).slice(0, 3);
-  const val = d => d >= 3 ? '<span class="pv hi">✔ değer</span>' : d >= 1 ? '<span class="pv md">orta</span>' : '<span class="pv lo">az — diğer siparişleri bekleyin</span>';
-  const PL = Object.entries(colorPlans).filter(([mid]) => looms[mid]);
-  const OD = Object.entries(offDays).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 12);
-  return `<h2>🎨 Renk planı</h2>
-    <p class="hint">Makinesi olmayan renkler, toplam ihtiyaç ve dönüştürmeye en uygun makineler. Plan, atölyede makine sayfasında görünür; renk makinede gerçekten değişince plan kendiliğinden kapanır.</p>
-    ${PL.length ? `<h3>Planlanan renk değişimleri (${PL.length})</h3>` + PL.map(([mid, p]) => { const fr = P.free[mid]; return `<div class="cpr"><b>${esc(mid)} → ${esc(p.color)}</b>${looms[mid].width === 140 ? `<small>${(+p.wing || 0) + 1}. kanat</small>` : ""}<span>mevcut işler bitince · ≈ ${dmy(new Date(fr || Date.now()))}</span><button type="button" class="lk" data-act="cp-del" data-m="${esc(mid)}">İptal</button></div>`; }).join("") : ""}
-    <h3>Makinesi olmayan renkler (${G.filter(g => !g.lines.every(x => (P.R.get(lkey(x.o, x.l)) || {}).st === "plan")).length})</h3>
-    ${G.length ? G.map(g => { const planned = g.lines.every(x => (P.R.get(lkey(x.o, x.l)) || {}).st === "plan");
-      return `<div class="cpg${S.cpC && S.cpC === g.color ? " hl" : ""}"><div class="cpgh"><span class="cd" style="background:${COLORS[g.color] || "#888"}"></span><b>${esc(g.color)}</b><small>${esc(g.W)} cm</small>${planned ? '<span class="pv hi">🎨 planlandı</span>' : val(g.days)}</div>
-        <div class="cpgm">${[...new Set(g.lines.map(x => x.o.cust))].length} müşteri · ${g.lines.reduce((t, x) => t + x.left, 0)} adet · ≈ ${Math.round(g.m)} m · ≈ ${fmtDays(g.days)}</div>
-        <div class="cpgl">${g.lines.slice(0, 6).map(x => `<span>${esc(x.o.cust)} · ${esc(x.l.pn || x.l.k)} · ${x.left}</span>`).join("")}${g.lines.length > 6 ? `<span>+${g.lines.length - 6}</span>` : ""}</div>
-        ${planned ? "" : `<div class="cpc2"><small>Önerilen makineler:</small>${cand(g).map(c => `<div class="cpm"><b>${esc(c.m.id)}</b><span>${esc(c.why)}</span>${c.m.width === 140 ? `<button type="button" data-act="cp-make" data-m="${esc(c.m.id)}" data-c="${esc(g.color)}" data-w="0">🎨 1. kanat</button><button type="button" data-act="cp-make" data-m="${esc(c.m.id)}" data-c="${esc(g.color)}" data-w="1">🎨 2. kanat</button>` : `<button type="button" data-act="cp-make" data-m="${esc(c.m.id)}" data-c="${esc(g.color)}" data-w="0">🎨 Planla</button>`}</div>`).join("")}</div>`}</div>`; }).join("") : '<div class="empty">Bütün siparişlerin renkleri makinelerde mevcut 🎉</div>'}
-    <h3>🚫 Çalışılmayan günler</h3>
-    <p class="hint">Elektrik kesintisi, tatil, arıza… Eklenen gün bütün planları 1 iş günü kaydırır. Pazar zaten sayılmaz.</p>
+  const OD = Object.entries(offDays).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 20);
+  return `<h2>🚫 Çalışılmayan günler</h2>
+    <p class="hint">Elektrik kesintisi, tatil, arıza… Eklenen gün bütün makinelerin bitiş tarihlerini 1 iş günü kaydırır. Pazar zaten sayılmaz.</p>
     <div class="offr"><button type="button" class="second" data-act="off-add" data-v="today">🚫 Bugün çalışılmadı</button></div>
     <div class="offr"><input type="date" id="offd" class="inp"><input id="offn" class="inp" maxlength="60" placeholder="Not (örn. elektrik)"><button type="button" class="second" data-act="off-add">Ekle</button></div>
-    ${OD.map(([d, v]) => `<div class="cpr"><b>${esc(fmtDue(d))}</b><span>${esc((v && v.note) || "")}</span><button type="button" class="lk" data-act="off-del" data-v="${esc(d)}">Sil</button></div>`).join("")}`;
+    ${OD.map(([d, v]) => `<div class="cpr"><b>${esc(fmtDue(d))}</b><span>${esc((v && v.note) || "")}</span><button type="button" class="lk" data-act="off-del" data-v="${esc(d)}">Sil</button></div>`).join("") || '<div class="hint">Kayıt yok.</div>'}`;
 }
 const simKeyS = l => [l.width, l.width === 200 ? "" : (l.extra || ""), l.colors.filter(c => c && c !== "0").slice().sort().join("+"), arr(l.warps).slice().sort().join("+")].join("|");
 function archiveHtml() {
@@ -2253,8 +2035,8 @@ document.addEventListener("click", e => {
   else if (a === "prod") { S.pk = b.dataset.k; S.sel = {}; go("color"); }
   else if (a === "color") { const n = b.dataset.v; if (S.sel[n]) delete S.sel[n]; else S.sel[n] = 1; b.classList.toggle("sel", !!S.sel[n]); drawSel(); }
   else if (a === "addline") {
-    const cs = Object.keys(S.sel); if (!cs.length) return toast("En az bir renk seçin");
-    cs.forEach(c => { const ps = c.split("|"); o.lines.push({ id: uid(), k: S.pk, color: ps[0], ...(ps[1] ? { color2: ps[1] } : {}), qty: S.sel[c], done: 0, asg: {} }); });
+    const q = parseInt(($("qv") || {}).value, 10); if (!(q > 0)) { toast("Adet yazın"); const e = $("qv"); if (e) e.focus(); return; }
+    o.lines.push({ id: uid(), k: S.pk, color: "", qty: q, done: 0, asg: {} });
     persist(); go("order");
   }
   else if (a === "sheet") openSheet(b.dataset.id)
@@ -2268,14 +2050,6 @@ document.addEventListener("click", e => {
   else if (a === "hc") { S.hc = b.dataset.v === S.hc ? "all" : b.dataset.v; drawOrders(); }
   else if (a === "hv") { S.hv = b.dataset.v; try { localStorage.setItem("kale_home_view", S.hv); } catch {} drawOrders(); }
   else if (a === "hf") { S.hf = S.hf === b.dataset.v ? "all" : b.dataset.v; drawOrders(); }
-  else if (a === "pl-prop") {
-    const id = b.dataset.id, ms = String(b.dataset.ms || "").split(",").filter(m => looms[m]);
-    const d0 = S.draft && S.draft.lines.find(x => x.id === id); if (!d0 || !ms.length) return;
-    if (ms.every(m => (d0.bound || {})[m])) return toast("🔗 Bağlı — bağı makine sayfasından kaldırın");
-    const free = ms.filter(m => !(d0.bound || {})[m]), on = !free.every(m => (d0.asg || {})[m] !== undefined);
-    withOrd(d => { const ln = d.lines.find(x => x.id === id); if (ln) free.forEach(m => setAsg(d, ln, m, on)); }); drawSheet();
-    toast(on ? `📌 Önerildi: ${free.join(", ")} — Kaydet'e basın` : `Öneri kaldırıldı: ${free.join(", ")} — Kaydet'e basın`);
-  }
   else if (a === "pl-adj") { const o = orders.find(x => x.id === S.sheet); if (!o) return; const id = b.dataset.id, m = b.dataset.m, v = +b.dataset.v;
     o.adj = o.adj || {}; o.adj[id] = o.adj[id] || {}; o.adj[id][m] = Math.round(((+o.adj[id][m] || 0) + v) * 10) / 10; cache();
     if (ordRef) ordRef.child(o.id).child("adj/" + id + "/" + m).set(o.adj[id][m]).catch(() => {});
@@ -2345,7 +2119,7 @@ document.addEventListener("click", e => {
   else if (a === "addmore") go("prod");
   else if (a === "show") go("res");
   else if (a === "more") { S.all[b.dataset.id] = true; render(true); }
-  else if (a === "save") { if (!o || o.saved || !o.lines.length) return; const st = commitNew(); S.order = null; S.dirty = false; S.retSheet = null; go("home"); openSheet(st.id); secNow.plan = true; drawSheet(); toast("Sipariş kaydedildi ✓ — makine önerisi: 🗓 Plan" + dupMsg(st)); }   /* (2026-12-06) yeni sipariş Özet'te biter; kart penceresi 🗓 Plan açık gelir, öneri oradan */
+  else if (a === "save") { if (!o || o.saved || !o.lines.length) return; const st = commitNew(); S.order = null; S.dirty = false; S.retSheet = null; go("home"); openSheet(st.id); secNow.plan = true; drawSheet(); toast("Sipariş kaydedildi ✓ — makineyi makine sayfasında bağlayın" + dupMsg(st)); }   /* (2026-12-06) yeni sipariş Özet'te biter; kart penceresi 🗓 Plan açık gelir, öneri oradan */
   else if (a === "delord") { if (confirm("Bu sipariş silinsin mi?")) { S.retSheet = null; logAct(`Silindi: ${lbl(o)}`); orders = orders.filter(x => x.id !== o.id); cache(); ordRef?.child(o.id).remove().catch(() => toast("Firebase'den silinemedi")); S.order = null; S.dirty = false; go("home"); } }
   else if (a === "del-line") { o.lines = o.lines.filter(l => l.id !== b.dataset.id && !(l.comp && l.comp.of === b.dataset.id)); persist(); render(true); }
   else if (a === "pay-tg") { withOrd(x => { if (x.pay) delete x.pay; else x.pay = { amt: "", paid: "" }; }); drawSheet(); }
@@ -2511,7 +2285,7 @@ function startData() {
       const sig = o => JSON.stringify(o.lines.map(l => [l.ok, l.pn, l.full, Object.keys(l.mt || {}).sort().map(k => [k, l.mt[k]])]));
       orders.forEach(o => { const b = sig(o); prep(o); if (localOnly.includes(o) || sig(o) !== b) pushOrder(o); });
     } else orders = remote;
-    cache(); stampDone(); syncRuns(); invalidatePlan();
+    cache(); stampDone(); invalidatePlan();
     if (S.order?.saved && !S.dirty) {
       const fnd = orders.find(o => o.id === S.order.id);
       if (fnd) S.order = clone(fnd); else { S.order = null; if (["order","res","color","prod"].includes(S.view)) S.view = "home"; }
@@ -2522,7 +2296,7 @@ function startData() {
   db.ref("kale_dokuma_live_v2").on("value", s => {
     const r = s.val() || {};
     ids.forEach(id => { if (r[id]) { rawColors[id] = r[id].colors; looms[id] = norm(r[id], id); } });
-    setSync(true, "Canlı veri ✓"); if (!firstOrd) syncRuns(); invalidatePlan(); if (S.view === "home" && $("olist")) drawOrders(); else if (S.view === "cplan") render(true);
+    setSync(true, "Canlı veri ✓"); invalidatePlan(); if (S.view === "home" && $("olist")) drawOrders(); else if (S.view === "cplan") render(true);
     if (S.view === "res" || S.view === "report") render(true); else drawChips();
   }, e => { setSync(false, "Yerel veri"); denied(e); });
   db.ref("kale_colors_v2").on("value", s => {

@@ -151,19 +151,18 @@ svg.thr{position:absolute;z-index:5;pointer-events:none;overflow:visible}
 </div>
 <div id="toast"></div>
 
-<script src="shared.js?v=1"></script>
+<script src="shared.js?v=2"></script>
 <script>
 if (typeof FIXED_COLORS === "undefined") {
   document.body.innerHTML = '<div style="padding:24px;font:600 16px sans-serif;color:#f87171;background:#0d1014;min-height:100vh">shared.js yüklenemedi.<br><br>GitHub\'a <b>shared.js</b> dosyasını diğer sayfalarla AYNI klasöre yükleyin, sonra sayfayı yenileyin.</div>';
 }
 /* =====================================================================
    hat.html — MAKİNE HATTI (2026-12-06).  SADECE OKUR, HİÇBİR ŞEY YAZMAZ.
-   Okur: kale_siparis_v1/orders, kale_siparis_v1/off_days, kale_siparis_v1/color_plans, kale_dokuma_live_v2, kale_colors_v2
+   Okur: kale_siparis_v1/orders, kale_siparis_v1/off_days, kale_dokuma_live_v2, kale_colors_v2
    Her satır bir makine: solda ana renk (kalın blok) + iç renkler (küçük, 3 satır); sağda zaman ekseninde
-   makinedeki işler (▶ çalışan → 🔗 bağlı → 🎨 renk planı) müşteri renginde. Bir müşteriye dokununca bütün
+   makinedeki 🔗 bağlı işler (bağlanma sırasıyla) müşteri renginde. Bir müşteriye dokununca bütün
    makinelerdeki parçaları öne çıkar, bir "iplik" bunları birbirine bağlar ve her kesişimde o makinedeki bitiş tarihi yazar.
-   PLAN MOTORU siparis.html'deki ile BİREBİR AYNIDIR (aşağıdaki "MOTOR" bölümü oradan kopyalanır; check.py aynılığı denetler).
-   Fark: bu sayfa syncRuns() çalıştırmaz (yazmaz) — başlangıç damgalarını siparis.html atar.
+   Hesap shared.js'teki planCompute ile yapılır (üç sayfada aynı): makine sırası = 🔗 bağlanma sırası, adet = ln.bq[m].
    ===================================================================== */
 const COLORS = { ...FIXED_COLORS };
 const hexOf = n => COLORS[n] || NO_COLOR_HEX;
@@ -219,129 +218,12 @@ const live = () => orders.filter(o => !o.arch);
 try { applyExtraColors(JSON.parse(localStorage.getItem(CCOL_KEY) || "[]")); } catch {}
 try { const c = JSON.parse(localStorage.getItem("kale_dokuma_local_v3") || "null"); ids.forEach(id => looms[id] = norm(c?.[id], id)); } catch { ids.forEach(id => looms[id] = norm(null, id)); }
 try { orders = JSON.parse(localStorage.getItem("kale_siparis_local_v1") || "[]").map(normOrder); } catch { orders = []; }
-/* ===================== MOTOR (siparis.html'den birebir) ===================== */
-const SAFETY = 1.10;
-let offDays = {}, offRef = null, colorPlans = {}, cplanRef = null, PLAN = null;
-try { offDays = JSON.parse(localStorage.getItem("kale_off_days_cache") || "{}") || {}; colorPlans = JSON.parse(localStorage.getItem("kale_color_plans_cache") || "{}") || {}; } catch {}
+/* ===================== PLAN: motor shared.js'te (planCompute, v2 2026-12-06) — siparis.html ve index.html ile AYNI hesap ===================== */
+let offDays = {}, PLAN = null;
 const invalidatePlan = () => { PLAN = null; };
-const effRate = m => dailyRate(m) / SAFETY;
-const isWork = d => d.getDay() !== 0 && !offDays[isoOf(d)];
-function workDaysBetween(a, b, pz) {   /* a..b (ms) arası çalışılan gün (kesirli) */
-  if (!(b > a)) return 0; let t = 0, d = new Date(a); d.setHours(0, 0, 0, 0);
-  for (let g = 0; g < 4000 && d.getTime() < b; g++) {
-    const nd = new Date(d); nd.setDate(nd.getDate() + 1);
-    const s0 = Math.max(a, d.getTime()), e0 = Math.min(b, nd.getTime());
-    if (e0 > s0 && isWork(d)) { let ms = e0 - s0; arr(pz).forEach(p => { const f = +(p && p[0]) || 0, to = +(p && p[1]) || Date.now(), pf = Math.max(s0, f), pt = Math.min(e0, to); if (pt > pf) ms -= pt - pf; }); t += Math.max(0, ms); }
-    d = nd;
-  }
-  return t / 864e5;
-}
-function addWorkDays(from, days) {   /* from (ms) + çalışılan gün → bitiş Date */
-  let d = new Date(from), left = Math.max(0, days);
-  for (let g = 0; g < 4000; g++) {
-    const nd = new Date(d); nd.setHours(24, 0, 0, 0);
-    if (isWork(d)) { const av = (nd - d) / 864e5; if (av >= left) return new Date(d.getTime() + left * 864e5); left -= av; }
-    d = nd;
-  }
-  return d;
-}
-function mPerPiece(ln, m) {   /* bir adedin bu makinedeki tezgah metresi */
-  const e = (ln.mt || {})[m.id]; if (!e) return null; let [ac, len] = e;
-  if (!ac) return len;
-  const hit = (m.width === 140 ? [m.colors[0], m.colors[3]] : [m.colors[0]]).filter(c => c === ln.color).length;
-  if (m.width === 140 && ac === 2 && (ln.color2 || hit === 1)) ac = 1;
-  return len / ac;
-}
-const lineFits = (ln, m) => { if (!(ln.mt || {})[m.id]) return false; const w = wingsOf(m); return ln.color2 ? (w.includes(ln.color) && w.includes(ln.color2)) : w.includes(ln.color); };
 const lkey = (o, l) => o.id + "|" + l.id;
-const dmy = d => d ? d.toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" }) : "—";
-function runningOn(m) {   /* makinede şu an çalışan satır(lar): müşteri adı + renk uyumu; kanat rengi başına bir satır */
-  const cu = lc(String(m.currentCustomer || "").trim()); if (!cu || cu === "-") return [];
-  const C = []; live().forEach(o => { if (lc(o.cust || "") !== cu) return; o.lines.forEach(l => { if (!l.comp && rem(l) > 0 && lineFits(l, m)) C.push({ o, l }); }); });
-  const score = x => ((x.o.run || {})[x.l.id] || {})[m.id] ? 0 : (x.l.bound || {})[m.id] ? 1 : (x.l.asg || {})[m.id] !== undefined ? 2 : 3;
-  C.sort((a, b) => score(a) - score(b) || (a.o.created || 0) - (b.o.created || 0));
-  const seen = new Set(), out = [];
-  C.forEach(x => { const k = x.l.color2 ? "pair" : x.l.color; if (!seen.has(k)) { seen.add(k); out.push(x); } });
-  return out;
-}
-/* ---- hesap ---- */
-function estDone(o, l) {   /* tahmini yapılan adet (gerçek "yapılan" daha büyükse o) */
-  let n = +((o.est || {})[l.id]) || 0;
-  Object.entries((o.run || {})[l.id] || {}).forEach(([mid, at]) => { const m = looms[mid], mp = m && mPerPiece(l, m); if (mp) n += workDaysBetween(at, Date.now(), m.pz) * effRate(m) / mp; });
-  return Math.min(l.qty || 0, Math.max(l.done || 0, Math.floor(n)));
-}
-/* PAYLAŞTIRMA (2026-12-06): bir satır birden fazla makinede çalışıyor / bağlıysa KALAN adet makinelere, hepsi AYNI GÜN bitecek şekilde bölünür
-   (erken başlayan / hızlı makine daha çok alır). Gs = [{m, start (ms), st}] → { T (ms), parts: [{m, st, start, end, qty, days}] } */
-function splitLine(o, l, Gs, left, adjOf) {
-  const G = Gs.map(g => ({ ...g, mp: mPerPiece(l, looms[g.m]) || ((l.mt || {})[g.m] ? l.mt[g.m][1] / Math.max(1, l.mt[g.m][0] || 1) : 0) })).filter(g => g.mp > 0);
-  if (!G.length) return { T: Math.min(...Gs.map(g => g.start)), parts: Gs.map(g => ({ m: g.m, st: g.st, start: g.start, end: g.start, qty: 0, days: 0 })) };
-  const made = (g, T) => workDaysBetween(g.start, T, null) * effRate(looms[g.m]) / g.mp;
-  let lo = Math.min(...G.map(g => g.start)), hi = lo;
-  if (left > 0) { hi = lo + 864e5; for (let k = 0; k < 14 && G.reduce((s, g) => s + made(g, hi), 0) < left; k++) hi = lo + (hi - lo) * 2;
-    for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (G.reduce((s, g) => s + made(g, mid), 0) >= left) hi = mid; else lo = mid; } }
-  const T = hi, parts = []; let given = 0;
-  G.forEach((g, i) => {
-    let q = left > 0 ? Math.max(0, Math.round(made(g, T))) : 0; if (i === G.length - 1 && left > 0) q = Math.max(0, left - given); given += q;
-    const base = q > 0 ? workDaysBetween(g.start, T, null) : 0, d = q > 0 ? Math.max(0, base + adjOf(o, l, g.m)) : 0;
-    parts.push({ m: g.m, st: g.st, start: g.start, end: q > 0 ? addWorkDays(g.start, d).getTime() : g.start, qty: q, days: d });
-  });
-  Gs.filter(g => !G.includes(G.find(x => x.m === g.m))).forEach(g => parts.push({ m: g.m, st: g.st, start: g.start, end: g.start, qty: 0, days: 0 }));
-  return { T, parts };
-}
-function computePlan() {
-  const now = Date.now(), R = new Map(), free = {}, queue = {};
-  const adjOf = (o, l, mid) => +(((o.adj || {})[l.id] || {})[mid]) || 0;
-  const L = live().filter(o => !TENT.includes(stOf(o)));
-  ids.forEach(id => { free[id] = now; queue[id] = []; }); Object.keys(looms).forEach(id => { if (!(id in free)) { free[id] = now; queue[id] = []; } });
-  /* hangi satır hangi makinede ▶ çalışıyor */
-  const runs = new Map();   /* lkey → {o, l, ms:[]} */
-  Object.values(looms).forEach(m => runningOn(m).forEach(({ o, l }) => { const k = lkey(o, l); if (!runs.has(k)) runs.set(k, { o, l, ms: [] }); runs.get(k).ms.push(m.id); }));
-  const boundMs = l => Object.keys(l.bound || {}).filter(mid => looms[mid] && isBound(l, mid));
-  const put = (o, l, sp, extra) => {
-    const ps = sp.parts, live0 = ps.filter(p => p.qty > 0), any = live0.length ? live0 : ps;
-    const end = new Date(Math.max(...any.map(p => p.end))), start = new Date(Math.min(...any.map(p => p.start))), first = any[0];
-    any.forEach(p => { free[p.m] = Math.max(free[p.m], p.end); queue[p.m].push({ o, l, st: p.st, start: new Date(p.start), end: new Date(p.end), qty: p.qty, n: live0.length || 1 }); });   /* kalan 0 ise (muhtemelen bitti) yine görünsün */
-    R.set(lkey(o, l), { m: first.m, start, end, days: Math.max(...any.map(p => p.days)), parts: ps.map(p => ({ ...p, start: new Date(p.start), end: new Date(p.end) })), ...extra });
-  };
-  /* 1) çalışan satırlar: yalnızca çalıştığı makinelerde (bağlı ama henüz başlamamış ek makine varsa satır 2. adımda birlikte bölünür) */
-  const later = [];
-  runs.forEach(({ o, l, ms }) => {
-    const extra = boundMs(l).filter(mid => !ms.includes(mid));
-    if (extra.length) { later.push({ o, l, ms, at: Math.min(...extra.map(mid => l.bound[mid])) }); return; }
-    const left = Math.max(0, (l.qty || 0) - estDone(o, l)), sp = splitLine(o, l, ms.map(mid => ({ m: mid, start: now, st: "run" })), left, adjOf);
-    put(o, l, sp, { st: "run", done: estDone(o, l), over: left <= 0, fits: true });
-  });
-  /* 2) 🔗 bağlı satırlar (bağlanma sırasına göre); her makine kendi sırası boşalınca katılır */
-  const bnd = [...later];
-  L.forEach(o => o.lines.forEach(l => { if (l.comp || rem(l) <= 0 || R.has(lkey(o, l)) || runs.has(lkey(o, l))) return; const ms = boundMs(l); if (ms.length) bnd.push({ o, l, ms: [], at: Math.min(...ms.map(mid => l.bound[mid])) }); }));
-  bnd.sort((a, b) => (b.ms.length > 0) - (a.ms.length > 0) || a.at - b.at).forEach(({ o, l, ms }) => {
-    const left = Math.max(0, (l.qty || 0) - estDone(o, l)), G = ms.map(mid => ({ m: mid, start: now, st: "run" })).concat(boundMs(l).filter(mid => !ms.includes(mid)).map(mid => ({ m: mid, start: free[mid], st: "bound" })));
-    const sp = splitLine(o, l, G, left, adjOf);
-    put(o, l, sp, ms.length ? { st: "run", done: estDone(o, l), over: left <= 0, fits: true } : { st: "bound", fits: sp.parts.every(p => p.qty <= 0 || lineFits(l, looms[p.m])) });
-  });
-  /* renk planı: planlanan makinede mevcut işler bitince sıradaki (teslim tarihine göre) */
-  const cp = []; L.forEach(o => o.lines.forEach(l => { if (l.comp || rem(l) <= 0 || R.has(lkey(o, l))) return; const ms = Object.entries(colorPlans).filter(([mid, p]) => looms[mid] && p && p.color === l.color && (l.mt || {})[mid]).map(x => x[0]); if (ms.length) cp.push({ o, l, ms }); }));
-  cp.sort((a, b) => (a.o.due || "9999").localeCompare(b.o.due || "9999") || (a.o.created || 0) - (b.o.created || 0)).forEach(({ o, l, ms }) => {
-    const mid = ms.sort((a, b) => free[a] - free[b])[0], m = looms[mid], mp = mPerPiece({ ...l }, { ...m, colors: m.colors }) || ((l.mt || {})[mid] ? l.mt[mid][1] / Math.max(1, l.mt[mid][0] || 1) : 0);
-    const left = Math.max(0, (l.qty || 0) - estDone(o, l)), d = mp ? left * mp / effRate(m) : 0, start = new Date(free[mid]), end = addWorkDays(free[mid], d);
-    R.set(lkey(o, l), { st: "plan", m: mid, start, end, days: d, color: colorPlans[mid].color, parts: [{ m: mid, st: "plan", start, end, qty: left, days: d }] }); free[mid] = end.getTime(); queue[mid].push({ o, l, st: "plan", start, end, qty: left, n: 1 });
-  });
-  L.forEach(o => o.lines.forEach(l => {
-    if (l.comp || R.has(lkey(o, l))) return;
-    if (rem(l) <= 0) { R.set(lkey(o, l), { st: "done" }); return; }
-    const pr = Object.keys(l.asg || {}).filter(mid => looms[mid]), can = Object.values(looms).filter(m => lineFits(l, m)).map(m => m.id);
-    R.set(lkey(o, l), pr.length ? { st: "prop", ms: pr } : can.length ? { st: "can", ms: can } : { st: "none" });
-  }));
-  return { R, free, queue };
-}
-const plan = () => PLAN || (PLAN = computePlan());
-function orderPlan(o) {   /* siparişin genel durumu: tahmini bitiş, plansız satır sayısı */
-  const P = plan(), L = o.lines.filter(l => !l.comp && rem(l) > 0); if (!L.length) return null;
-  const xs = L.map(l => P.R.get(lkey(o, l)) || { st: "none" }), dated = xs.filter(x => x.end), open = xs.length - dated.length;
-  const end = dated.length ? new Date(Math.max(...dated.map(x => x.end.getTime()))) : null;
-  return { end: open ? null : end, partEnd: end, open, n: xs.length, xs };
-}
-/* ===================== /MOTOR ===================== */
+const plan = () => PLAN || (PLAN = planCompute(looms, live().filter(o => !TENT.includes(stOf(o))), offDays, Date.now()));
+const orderPlan = o => planOrder(plan(), o);
 
 /* ---------- görünüm ---------- */
 const PREF = "kale_hat_prefs";
@@ -364,7 +246,7 @@ function custColors(names) {
   u.forEach((k, i) => { CUSTC[k] = `hsl(${Math.round((i * 137.508 + 18) % 360)},${i % 2 ? 62 : 74}%,${i % 3 === 2 ? 66 : 60}%)`; });
 }
 const cc = n => CUSTC[key(n)] || "hsl(0,0%,70%)";
-const STL = { run: "▶ Çalışıyor", bound: "🔗 Bağlı (sırada)", plan: "🎨 Renk planı ile" };
+const STL = { run: "▶ Sürüyor", bound: "🔗 Sırada" };
 
 let ROWS = [], VIEW = null;
 function build() {
@@ -372,11 +254,12 @@ function build() {
   ROWS = ids.map(id => {
     const m = looms[id], segs = [];
     (P.queue[id] || []).forEach(q => {
-      const r = P.R.get(lkey(q.o, q.l)) || {}, s = q.st === "run" ? now : Math.max(now, q.start ? q.start.getTime() : now);
-      segs.push({ m: id, o: q.o, l: q.l, st: q.st, s, e: Math.max(s, q.end.getTime()), r, cust: q.o.cust, qty: q.qty, n: q.n || 1 });
+      if (q.past) return;   /* süresi dolmuş iş: makine boş sayılır */
+      const r = P.R.get(lkey(q.o, q.l)) || {}, s = Math.max(now, q.start), st = q.start <= now ? "run" : "bound";
+      segs.push({ m: id, o: q.o, l: q.l, st, s, e: Math.max(s, q.end), r, cust: q.o.cust, qty: q.qty, n: (r.parts || []).length || 1, days: q.days });
     });
     const cu = String(m.currentCustomer || "").trim();
-    const gh = cu && cu !== "-" && !segs.some(x => x.st === "run" && key(x.cust) === key(cu)) ? { m: id, ghost: true, cust: cu, s: now, e: now + 3 * DAY } : null;
+    const gh = cu && cu !== "-" && !segs.some(x => key(x.cust) === key(cu)) ? { m: id, ghost: true, cust: cu, s: now, e: now + 3 * DAY } : null;
     return { m, segs, gh };
   });
   const names = []; ROWS.forEach(r => { r.segs.forEach(x => names.push(x.cust)); if (r.gh) names.push(r.gh.cust); });
@@ -399,11 +282,11 @@ function lcHtml(m) {
 }
 function segHtml(x, i) {
   const l0 = Math.max(0, xOf(x.s)), r0 = Math.min(xOf(x.e), HORIZON * S.dw), w = Math.max(x.ghost ? 30 : 16, r0 - l0);
-  if (x.ghost) return `<div class="sg gh" data-c="${esc(x.cust)}" data-k="${i}" style="left:${l0}px;width:${w}px;background:${cc(x.cust)}" title="Makinede yazılı müşteri — siparişte uygun satır yok"><em>▶ ${esc(x.cust)} · siparişte yok</em></div>`;
-  const m = looms[x.m], diff = !wingsOf(m).includes(x.l.color) || (x.l.color2 && !wingsOf(m).includes(x.l.color2));
-  const q1 = (x.l.qty || 0) <= 1 ? `<b class="q" title="Adet 1 — miktar girilmemiş olabilir">⚠</b>` : "";
+  if (x.ghost) return `<div class="sg gh" data-c="${esc(x.cust)}" data-k="${i}" style="left:${l0}px;width:${w}px;background:${cc(x.cust)}" title="Makinede yazılı müşteri — bu makineye bağlı işi yok"><em>▶ ${esc(x.cust)} · bağlı iş yok</em></div>`;
+  const m = looms[x.m], diff = !!x.l.color && (!wingsOf(m).includes(x.l.color) || (x.l.color2 && !wingsOf(m).includes(x.l.color2)));
+  const q1 = (x.qty || 0) <= 1 ? `<b class="q" title="Adet 1 — miktar girilmemiş olabilir">⚠</b>` : "";
   return `<div class="sg ${x.st}" data-c="${esc(x.cust)}" data-k="${i}" style="left:${l0}px;width:${w}px;background:${cc(x.cust)}" title="${esc(x.cust)} · ${esc(x.l.pn || x.l.k)} · ${esc(x.l.color)} · bitiş ${dd(x.e)}">` +
-    `${diff ? `<i class="lcol" style="background:${hexOf(x.l.color)}" title="Renk değişimi: ${esc(x.l.color)}"></i>` : ""}${q1}<em>${esc(x.cust)}${x.n > 1 ? ` · ${x.qty}` : ""}</em></div>`;
+    `${diff ? `<i class="lcol" style="background:${hexOf(x.l.color)}" title="Renk değişimi: ${esc(x.l.color)}"></i>` : ""}${q1}<em>${esc(x.cust)} · ${x.qty}</em></div>`;
 }
 function render() {
   const B = $("board"), sl = B.scrollLeft, stp = B.scrollTop, rows = visRows(), t0 = day0();
@@ -482,13 +365,13 @@ function drawInfo() {
     const ms = [...new Set(segs.map(x => x.m))], last = segs.length ? Math.max(...segs.map(x => x.e)) : null;
     const ol = os.map(o => {
       const op = orderPlan(o), due = dueMs(o.due), end = op && op.partEnd ? op.partEnd.getTime() : null, late = due && end && end > due;
-      const L = o.lines.filter(l => !l.comp && rem(l) > 0), nm = L.filter(l => ["can", "prop", "none"].includes((P.R.get(lkey(o, l)) || {}).st)).length, q1 = L.filter(l => (l.qty || 0) <= 1).length;
-      return `<div>${o.no ? `<b>#${esc(o.no)}</b> · ` : ""}${L.length} açık satır · teslim <b>${o.due ? fmtDue(o.due) : "—"}</b> · tahmini <b class="${late ? "late" : end ? "okc" : ""}">${end ? dd(end) : "—"}</b>${op && op.open ? ` · <span class="late">${op.open} satır makinesiz</span>` : ""}${q1 ? ` · ⚠ ${q1} satırda adet 1` : ""}${!L.length ? " · üretim tamam" : ""}</div>`;
+      const L = o.lines.filter(l => !l.comp && rem(l) > 0), q1 = L.filter(l => (l.qty || 0) <= 1).length;
+      return `<div>${o.no ? `<b>#${esc(o.no)}</b> · ` : ""}${L.length} açık satır · teslim <b>${o.due ? fmtDue(o.due) : "—"}</b> · tahmini <b class="${late ? "late" : end ? "okc" : ""}">${end ? dd(end) : "—"}</b>${op && op.openQty ? ` · <span class="late">${op.openQty} adet atanmadı</span>` : ""}${q1 ? ` · ⚠ ${q1} satırda adet 1` : ""}${!L.length ? " · üretim tamam" : ""}</div>`;
     }).join("");
     let pc = "";
     if (S.pick) { const r = ROWS.find(z => z.m.id === S.pick.m), x = r && (S.pick.k < 0 ? r.gh : r.segs[S.pick.k]); if (x && key(x.cust) === S.sel) pc = pickHtml(x); }
     I.innerHTML = `<div class="ih"><i class="sw" style="background:${cc(name)}"></i><b>${esc(name)}</b><button type="button" class="x" data-act="clr">✕</button></div>` +
-      `<div class="kv"><span>Makine: <b>${ms.length ? ms.join(", ") : "—"}</b></span><span>Son bitiş: <b>${last ? dd(last) : "—"}</b></span>${gh.length ? `<span class="late">▶ ${gh.join(", ")}: makinede yazılı ama siparişte uygun satır yok</span>` : ""}</div>` +
+      `<div class="kv"><span>Makine: <b>${ms.length ? ms.join(", ") : "—"}</b></span><span>Son bitiş: <b>${last ? dd(last) : "—"}</b></span>${gh.length ? `<span class="late">▶ ${gh.join(", ")}: makinede yazılı ama bağlı işi yok</span>` : ""}</div>` +
       (ol ? `<div class="ol">${ol}</div>` : "") + pc;
     I.classList.add("show");
   } else if (S.col) {
@@ -500,24 +383,23 @@ function drawInfo() {
   } else { I.classList.remove("show"); I.innerHTML = ""; }
 }
 function pickHtml(x) {
-  if (x.ghost) return `<div class="pc">▶ <b>${x.m}</b> makinesinde "${esc(x.cust)}" yazılı, ama bu makinenin rengine uyan açık sipariş satırı yok. Bitiş bilinmiyor.</div>`;
-  const left = Math.max(0, (x.l.qty || 0) - estDone(x.o, x.l)), pt = (x.r.parts || []).find(p => p.m === x.m) || {};
-  return `<div class="pc"><b>${x.m}</b> · ${STL[x.st] || x.st} · ${esc(x.l.pn || x.l.k)} · ${esc(x.l.color)}${x.l.color2 ? " + " + esc(x.l.color2) : ""}<br>` +
-    `${x.l.qty || 0} adet · kalan ≈ ${left}${x.n > 1 ? ` · <b>${x.n} makineye bölündü</b>, bu makinenin payı ≈ <b>${x.qty}</b>` : ""} · ${x.st === "run" ? "çalışıyor" : "başlangıç " + dd(x.s)} → bitiş <b>${dd(x.e)}</b> (≈ ${Math.max(0, Math.round((pt.days ?? x.r.days ?? 0) * 10) / 10)} iş günü)` +
-    `${(x.r.parts || []).some(p => p.qty <= 0) ? `<br>Gerek yok: ${(x.r.parts || []).filter(p => p.qty <= 0).map(p => p.m).join(", ")} (o boşalana kadar diğerleri bitirir)` : ""}` +
-    `${(x.l.qty || 0) <= 1 ? `<br><span class="late">⚠ Adet 1 — gerçek miktar girilmemiş olabilir; süre yanlış görünür.</span>` : ""}${x.st === "bound" && x.r.fits === false ? `<br>🎨 Makine bu renge geçmeli (${esc(x.l.color)})` : ""}</div>`;
+  if (x.ghost) return `<div class="pc">▶ <b>${x.m}</b> makinesinde "${esc(x.cust)}" yazılı, ama bu makineye bağlı işi yok. Makine sayfasından 🔗 bağlayın.</div>`;
+  const ps = x.r.parts || [];
+  return `<div class="pc"><b>${x.m}</b> · ${STL[x.st] || x.st} · ${esc(x.l.pn || x.l.k)}${x.l.color ? " · " + esc(x.l.color) : ""}<br>` +
+    `Bu makinede <b>${x.qty}</b> adet · ${dd(x.s)} → bitiş <b>${dd(x.e)}</b> (≈ ${Math.round((x.days || 0) * 10) / 10} iş günü)` +
+    `${ps.length > 1 ? `<br>Satır ${ps.length} makinede: ${ps.map(p => `${p.m} ${p.qty}`).join(" · ")}` : ""}${x.r.open > 0 ? `<br><span class="late">Atanmamış: ${x.r.open} adet</span>` : ""}` +
+    `${(x.qty || 0) <= 1 ? `<br><span class="late">⚠ Adet 1 — gerçek miktar girilmemiş olabilir.</span>` : ""}</div>`;
 }
 /* ---------- makinesi olmayan işler ---------- */
 function drawNop() {
   const P = VIEW, g = new Map();
   live().filter(o => !TENT.includes(stOf(o))).forEach(o => o.lines.forEach(l => {
-    if (l.comp || rem(l) <= 0) return; const st = (P.R.get(lkey(o, l)) || {}).st;
-    if (!["can", "prop", "none"].includes(st)) return;
-    const k = key(o.cust), v = g.get(k) || { n: o.cust, c: 0, q: 0, none: 0 }; v.c++; v.q += rem(l); if (st === "none") v.none++; g.set(k, v);
+    if (l.comp || rem(l) <= 0) return; const x = P.R.get(lkey(o, l)); if (!x || !(x.open > 0)) return;
+    const k = key(o.cust), v = g.get(k) || { n: o.cust, c: 0, q: 0, none: 0 }; v.c++; v.q += x.open; if (x.st === "none") v.none++; g.set(k, v);
   }));
   const L = [...g.values()].sort((a, b) => b.c - a.c), open = $("nop").open;
-  $("nop").innerHTML = `<summary>⚠ Makinesi olmayan işler: ${L.reduce((s, x) => s + x.c, 0)} satır · ${L.length} müşteri ▾</summary>` +
-    L.map(x => `<div class="it" data-c="${esc(x.n)}"><i style="background:${cc(x.n)}"></i><span><b>${esc(x.n)}</b></span>${x.c} satır · ${x.q.toLocaleString("tr-TR")} adet${x.none ? ` · <span class="late">${x.none} uygun makine yok</span>` : ""}</div>`).join("");
+  $("nop").innerHTML = `<summary>⚠ Makineye atanmamış: ${L.reduce((s, x) => s + x.q, 0).toLocaleString("tr-TR")} adet · ${L.length} müşteri ▾</summary>` +
+    L.map(x => `<div class="it" data-c="${esc(x.n)}"><i style="background:${cc(x.n)}"></i><span><b>${esc(x.n)}</b></span>${x.c} satır · ${x.q.toLocaleString("tr-TR")} adet atanmadı</div>`).join("");
   $("nop").open = open; $("nop").style.display = L.length ? "" : "none";
 }
 function fillList() {
@@ -577,7 +459,6 @@ function startData() {
   db.ref("kale_dokuma_live_v2").on("value", s => { const r = s.val() || {}; ids.forEach(id => { if (r[id]) { rawColors[id] = r[id].colors; looms[id] = norm(r[id], id); } }); gotLoom = true; setLive(gotOrd, gotOrd ? "Canlı" : "Yükleniyor"); refresh(); }, e => { setLive(false, "Bağlantı yok"); denied(e); });
   db.ref("kale_colors_v2").on("value", s => { const v = s.val(); if (v === null) return; applyExtraColors(v.list); ids.forEach(id => { if (rawColors[id]) looms[id].colors = norm({ ...looms[id], colors: rawColors[id] }, id).colors; }); refresh(); }, denied);
   db.ref("kale_siparis_v1/off_days").on("value", s => { offDays = s.val() || {}; refresh(); }, denied);
-  db.ref("kale_siparis_v1/color_plans").on("value", s => { colorPlans = s.val() || {}; refresh(); }, denied);
 }
 function init() {
   $("outBtn").onclick = signOut;
