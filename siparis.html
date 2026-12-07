@@ -139,6 +139,42 @@ details.fold[open] .fb{animation:kFade .2s ease}
 .oc{transition:transform .15s ease,box-shadow .15s ease,border-color .15s}.oc:active{transform:scale(.985)}
 .tb,.primary,.second,.nb{transition:transform .1s ease,filter .15s}.tb:active,.primary:active,.second:active,.nb:active{transform:scale(.97)}
 @media (prefers-reduced-motion:reduce){.ovl.open,.ovl.open>.shs,details.fold .fb{animation:none}.oc,.hc,.tb,.primary,.second,.nb{transition:none}}
+/* ===== HAREKET / GÖRSEL ETKİLER (2026-12-06; "Sevkiyat Görüntüleyici" tasarımından uyarlandı) =====
+   Yalnızca sayfa ilk açılınca ya da filtre / sıralama / görünüm değişince oynar (canlı veri güncellemesinde tekrar OYNAMAZ). */
+@keyframes fxUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fxGrowX{from{transform:scaleX(0)}}
+@keyframes fxGrowY{from{transform:scaleY(0)}}
+@keyframes fxPulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}100%{box-shadow:0 0 0 8px rgba(52,211,153,0)}}
+@keyframes fxSail{from{left:0}}
+@keyframes fxGlow{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,0)}50%{box-shadow:0 0 0 3px rgba(248,113,113,.28)}}
+.sync.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--run);margin-right:6px;vertical-align:1px;animation:fxPulse 1.8s ease-out infinite}
+.fx .oc,.fx .bcol{animation:fxUp .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 45ms)}
+.fx .oc .pbar i{transform-origin:left;animation:fxGrowX 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 45ms + .25s)}
+.fx .ins{animation:fxUp .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 80ms)}
+.oc.hot{animation:fxGlow 2.6s ease-in-out infinite}
+.fx .oc.hot{animation:fxUp .55s cubic-bezier(.2,.8,.2,1) both,fxGlow 2.6s ease-in-out 1s infinite;animation-delay:calc(var(--i,0) * 45ms),1s}
+/* Bugün dikkat edilecekler */
+.insr{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;margin-bottom:6px}
+.insr::-webkit-scrollbar{display:none}
+.ins{flex:0 0 min(250px,78vw);display:flex;flex-direction:column;gap:5px;text-align:left;font-family:inherit;color:var(--tx);cursor:pointer;padding:12px 14px;border-radius:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 12%,var(--card2)),var(--card));border:1px solid color-mix(in srgb,var(--tc) 35%,var(--bd));box-shadow:0 6px 18px rgba(0,0,0,.22);transition:transform .15s}
+.ins:hover{transform:translateY(-2px)}
+.ins .tag{align-self:flex-start;font-size:.62rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:99px;color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,transparent);border:1px solid color-mix(in srgb,var(--tc) 40%,transparent)}
+.ins b{font-size:.98rem;font-weight:800;line-height:1.25}
+.ins small{font-size:.72rem;font-weight:600;color:var(--mu);line-height:1.35}
+.ins.on{outline:2px solid var(--tc);outline-offset:1px}
+@media(min-width:900px){.insr{flex-wrap:wrap;overflow:visible}.ins{flex:1 1 220px}}
+/* Teslim yolculuğu (kart penceresi) */
+.tj{margin:10px 0 2px;padding:10px 12px 8px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid var(--bd)}
+.tj .tjh{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;font-weight:800;color:var(--mu)}
+.tj .tjh b{color:var(--tx)}
+.tj .trk2{position:relative;height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin:12px 10px 10px}
+.tj .tf{position:absolute;left:0;top:0;bottom:0;border-radius:99px;transform-origin:left}
+.tj .tn{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;color:#1a1405;box-shadow:0 0 0 4px var(--card)}
+.tj.fx .tf{animation:fxGrowX 1.3s cubic-bezier(.2,.8,.2,1) both}
+.tj.fx .tn{animation:fxSail 1.3s cubic-bezier(.2,.8,.2,1) both}
+.tj .tp{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;border-radius:2px;background:var(--tx);opacity:.55}
+.tj .tjs{font-size:.74rem;font-weight:700}
+@media (prefers-reduced-motion:reduce){.fx .oc,.fx .bcol,.fx .oc .pbar i,.fx .ins,.oc.hot,.tj .tf,.tj .tn,.sync.on::before,.rbar i{animation:none!important}}
 .tools{display:none;flex-wrap:wrap;align-items:center;gap:8px}
 body.hm .tools{display:flex}
 .tb{background:var(--card2);border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:8px 12px;font-size:.8rem;font-weight:800;cursor:pointer;font-family:inherit}
@@ -392,6 +428,15 @@ textarea.inp{font-size:.8rem;margin-top:6px}
 .rep h2 span{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#111827;color:#fff;font-size:.66rem}.rep h2 em{font-style:normal;color:#6b7280;font-weight:700}
 .rep p{margin:2px 0;color:#374151}
 .rpt{width:100%;border-collapse:collapse;margin:4px 0 4px}
+.rbars{display:flex;align-items:flex-end;gap:10px;height:190px;padding:10px 2px 0}
+.rbc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
+.rbn{font-size:13px;font-weight:800}
+.rbar{display:flex;align-items:flex-end;width:100%;max-width:52px}
+.rbar i{display:block;width:100%;border-radius:6px 6px 2px 2px;transform-origin:bottom;animation:fxGrowY .9s cubic-bezier(.2,.8,.2,1) both}
+.rbl{font-size:11px;font-weight:700;white-space:nowrap}
+.rbp{font-size:10px;opacity:.7;white-space:nowrap;min-height:12px}
+.rnote{font-size:12px;margin:8px 0 0;padding:8px 10px;border-radius:8px;background:#f3f5f8}
+@media print{.rbar i{animation:none!important}}
 .rpt th,.rpt td{border-bottom:1px solid #e5e7eb;padding:6px 8px;text-align:left;font-size:.76rem;vertical-align:middle}
 .rpt th{background:#f3f4f6;color:#4b5563;font-size:.66rem;text-transform:uppercase;letter-spacing:.04em;font-weight:800;border-bottom:1px solid #d1d5db}
 .rpt tbody tr:nth-child(even) td{background:#fafafa}.rpt tr.tot td{font-weight:800;border-top:2px solid #111827;background:#fff}
@@ -849,6 +894,18 @@ function renameCustomer(oldName, raw) {
 /* ---------- Rapor ---------- */
 const todayMid = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const dueDays = o => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(o.due || ""); return m ? Math.round((new Date(+m[1], +m[2] - 1, +m[3]) - todayMid()) / 864e5) : null; };
+/* rapor: önümüzdeki 6 haftanın teslimleri (sipariş sayısı + kalan adet), sütunlar yükselerek; geçmiş teslimler "Gecikmiş" sütununda */
+function weeksHtml(open) {
+  const remO = o => o.lines.filter(l => !l.comp).reduce((s, l) => s + rem(l), 0);
+  const t0 = todayMid().getTime(), wd = (new Date(t0).getDay() + 6) % 7, mon = t0 - wd * 864e5, W = [];
+  const late = open.filter(o => o.due && dueDays(o) < 0);
+  W.push({ l: "Gecikmiş", os: late, late: true });
+  for (let i = 0; i < 6; i++) { const a = mon + i * 7 * 864e5, b = a + 7 * 864e5; W.push({ l: fmtDue(isoOf(new Date(a))).slice(0, 5), os: open.filter(o => { if (!o.due) return false; const t = new Date(o.due + "T12:00:00").getTime(); return t >= Math.max(a, t0) && t < b; }) }); }
+  if (!W.some(w => w.os.length)) return "";
+  const mx = Math.max(1, ...W.map(w => w.os.length)), pcs = w => w.os.reduce((s, o) => s + remO(o), 0), busy = W.slice(1).reduce((a, w) => w.os.length > a.os.length ? w : a, W[1]);
+  return `<div class="rbars">${W.map((w, i) => `<div class="rbc"><span class="rbn">${w.os.length || "—"}</span><span class="rbar"><i style="height:${Math.max(3, Math.round(w.os.length / mx * 120))}px;animation-delay:${i * 70}ms;background:${w.late ? "#b42318" : i === 1 ? "#9a6b12" : "#1f5fc4"}"></i></span><span class="rbl">${w.late ? "Gecikmiş" : (i === 1 ? "Bu hafta" : w.l)}</span><span class="rbp">${pcs(w) ? pcs(w).toLocaleString("tr-TR") + " ad." : ""}</span></div>`).join("")}</div>` +
+    (busy && busy.os.length ? `<p class="rnote">En yoğun hafta: <b>${busy === W[1] ? "bu hafta" : busy.l + " haftası"}</b> · ${busy.os.length} sipariş (${busy.os.slice(0, 4).map(o => esc(o.cust)).join(", ")}${busy.os.length > 4 ? "…" : ""}).</p>` : "");
+}
 function reportHtml() {   /* yönetim raporu: kısa, tablo ağırlıklı, emoji yok; sipariş başına TEK satır */
   const now = new Date(), date = now.toLocaleDateString("tr-TR") + " · " + now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
   const remO = o => o.lines.reduce((s, l) => s + rem(l), 0);
@@ -890,6 +947,7 @@ function reportHtml() {   /* yönetim raporu: kısa, tablo ağırlıklı, emoji 
     <div class="kpis">${kpi(open.length, "Açık sipariş")}${kpi(open.reduce((s, o) => s + remO(o), 0).toLocaleString("tr-TR"), "Kalan adet")}${kpi(late.length, "Geciken sipariş", late.length ? "bad" : "")}${kpi(unassigned, "Planlanmamış satır", unassigned ? "warn" : "")}${kpi(money(payTotal), "Bekleyen tahsilat")}${kpi(logi.length, "Sevkiyat / konteyner")}</div>
     ${sec(++n, "Uyarılar", warn ? `<ul class="alist">${warn}</ul>` : '<p class="okc">Uyarı yok.</p>')}
     ${sec(++n, `Açık siparişler <em>${open.length}</em>`, open.length ? `<table class="rpt"><thead><tr><th>Müşteri</th><th>Teslim</th><th>Kalan süre</th><th>İlerleme</th><th class="num">Kalan adet</th><th>Makine</th><th>Durum</th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="mu">Açık sipariş yok.</p>')}
+    ${weeksHtml(open) ? sec(++n, "Önümüzdeki 6 hafta — teslimler", weeksHtml(open)) : ""}
     ${logi.length ? sec(++n, `Lojistik <em>${logi.length}</em>`, `<table class="rpt"><thead><tr><th>Tür</th><th>Müşteri</th><th>Referans</th><th>Tarih</th><th>Kalan</th></tr></thead><tbody>${logi.map(x => `<tr><td>${x.t}</td><td><b>${esc(x.o.cust)}</b></td><td>${esc(x.ref || "—")}</td><td>${fd(x.d)}</td><td>${dLeft(x.d)}</td></tr>`).join("")}</tbody></table>`) : ""}
     ${payO.length ? sec(++n, `Tahsilat <em>${payO.length}</em>`, `<table class="rpt"><thead><tr><th>Müşteri</th><th class="num">Tutar</th><th class="num">Alınan</th><th class="num">Kalan</th></tr></thead><tbody>${payO.map(o => { const p = payOf(o); return `<tr><td><b>${esc(o.cust)}</b>${o.no ? `<span class="mu"> #${esc(o.no)}</span>` : ""}</td><td class="num">${num(p.amt) ? money(p.amt) : "—"}</td><td class="num">${money(p.paid)}</td><td class="num"><b>${payRest(o) != null ? money(payRest(o)) : "—"}</b></td></tr>`; }).join("")}<tr class="tot"><td>Toplam</td><td></td><td></td><td class="num">${money(payTotal)}</td></tr></tbody></table>`) : ""}
     ${potO.length ? sec(++n, `Satış süreci <em>${potO.length}</em>`, `<table class="rpt"><thead><tr><th>Müşteri</th><th>Aşama</th><th>Numune</th><th>Sonraki adım</th></tr></thead><tbody>${potO.map(o => { const I = ordInfo(o), f = I.pend[0], sm = smpOf(o); return `<tr><td><b>${esc(o.cust)}</b></td><td>${esc(STT[I.stt].t)}</td><td>${sm ? esc(sm.t || "Bekleniyor") + (sm.d ? ` · ${fd(sm.d)}` : "") : '<span class="mu">—</span>'}</td><td>${f ? esc(f.t) + (f.d ? ` · ${fd(f.d)}` : "") : '<span class="mu">—</span>'}</td></tr>`; }).join("")}</tbody></table>`) : ""}
@@ -1090,13 +1148,14 @@ const ICON_T = o => {   /* kartta tek satır simgeler (ayrıntı title'da) */
   const pn = [...new Set(o.lines.flatMap(boundOf))]; if (pn.length) x.push(`<span class="ic bnd" title="Bağlı makine">🔗 ${pn.map(esc).join(", ")}</span>`);
   return x.length ? `<span class="icr">${x.join("")}</span>` : "";
 };
-function ocard(o, mini) {
+function ocard(o, mini, idx) {
   const I = ordInfo(o), f = I.pend[0];
   const prod = I.nl ? "" : (I.names.length ? esc(I.names[0]) + (I.names.length > 1 ? ` +${I.names.length - 1}` : "") + ` · ${I.colors} renk` : "Ürün yok");
   const ps = [prod, I.pst ? `“${esc(I.pst)}”` : ""].filter(Boolean).join("<br>") || (I.nl ? "Ürün belirlenmedi" : "");
   const nx = f ? `<div class="nxb${I.stLate ? " late" : ""}">${I.stLate ? "⏰" : "➡"} ${esc(f.t)}${f.d ? ` · ${fmtDue(f.d)}` : ""}${I.pend.length > 1 ? ` <b>+${I.pend.length - 1}</b>` : ""}</div>` : (mini ? "" : '<div class="nxb add">+ Sonraki adım ekle</div>');
   const prog = I.nl ? "" : `<span class="pbar"><i style="width:${I.pct}%"></i></span><span class="pnum"><span>${I.done} / ${I.qty}</span>${mini ? `<span>%${I.pct}</span>` : ""}</span>`;
-  return `<button type="button" class="oc${mini ? " mini" : ""}${I.isDone ? " done" : ""}" style="--uc:${I.uc}" data-act="sheet" data-id="${esc(o.id)}"${mini ? ` draggable="true" data-drag="${esc(o.id)}"` : ""}>
+  const hot = !mini && !I.isDone && (I.late || I.stLate);   /* geciken ya da adımı bugün/geçmiş: kenar hafifçe nabız atar */
+  return `<button type="button" class="oc${mini ? " mini" : ""}${I.isDone ? " done" : ""}${hot ? " hot" : ""}" style="--uc:${I.uc};--i:${Math.min(idx || 0, 14)}" data-act="sheet" data-id="${esc(o.id)}"${mini ? ` draggable="true" data-drag="${esc(o.id)}"` : ""}>
     <span class="cn">${esc(o.cust)}${o.no ? ` <small class="no">#${esc(o.no)}</small>` : ""}</span><span class="bd">${esc(I.txt)}</span>${ICON_T(o)}${ps ? `<span class="ps">${ps}</span>` : ""}${prog}${nx}</button>`;
 }
 /* PANO (kanban): durum sütunları; masaüstünde kart sürüklenerek durum değiştirilir (telefonda kartın penceresinden) */
@@ -1126,12 +1185,48 @@ function sortOrders(list, mode) {
   const f = mode === "new" ? (a, b) => b.created - a.created : mode === "name" ? (a, b) => a.cust.localeCompare(b.cust, "tr") : (a, b) => k(a) - k(b) || b.created - a.created;
   return [...list].sort(f);
 }
+/* sayılar 0'dan değerine sayar (yalnızca ana sayfa ilk açıldığında) */
+function countUp(root) {
+  if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  root.querySelectorAll(".hc b").forEach(b => {
+    const tn = b.firstChild; if (!tn || tn.nodeType !== 3) return; const n = parseInt(tn.nodeValue, 10); if (!(n > 0)) return;
+    const t0 = performance.now(), D = 900, ease = x => 1 - Math.pow(1 - x, 3);
+    const step = t => { const p = Math.min(1, (t - t0) / D); tn.nodeValue = String(Math.round(n * ease(p))); if (p < 1) requestAnimationFrame(step); };
+    tn.nodeValue = "0"; requestAnimationFrame(step);
+  });
+}
+/* "BUGÜN DİKKAT EDİLECEKLER": en önemli 4-6 başlık; dokununca ilgili filtre açılır (Filtreyi temizle ile kapanır) */
+function insightsHtml() {
+  const L = live(), act = L.filter(o => !TENT.includes(stOf(o)) && !ordInfo(o).isDone), few = a => { const u = [...new Set(a.map(o => o.cust))]; return u.slice(0, 3).map(esc).join(", ") + (u.length > 3 ? ` +${u.length - 3}` : ""); };
+  const out = [], add = (k, tag, c, text, sub) => out.push({ k, tag, c, text, sub });
+  const late = act.filter(o => ordInfo(o).late); if (late.length) add("late", "Gecikti", "#f87171", `${late.length} sipariş teslim tarihini geçti`, few(late));
+  const una = act.map(o => [o, orderPlan(o)]).filter(([, p]) => p && p.openQty > 0); if (una.length) add("una", "Makine", "#c4a3ff", `${una.reduce((s, [, p]) => s + p.openQty, 0).toLocaleString("tr-TR")} adet makineye atanmadı`, `${una.length} siparişte · ${few(una.map(x => x[0]))}`);
+  const wk = act.filter(o => o.due && dueDays(o) >= 0 && dueDays(o) <= 7); if (wk.length) add("wk", "Bu hafta", "#7dd3fc", `${wk.length} siparişin teslimi 7 gün içinde`, wk.sort((a, b) => a.due.localeCompare(b.due)).slice(0, 3).map(o => `${esc(o.cust)} ${fmtDue(o.due).slice(0, 5)}`).join(" · "));
+  const pf = L.filter(o => prfOf(o)), fm = L.filter(o => frmOf(o)); if (pf.length || fm.length) add(pf.length ? "prf" : "frm", "Evrak", "#fda4af", [pf.length ? `${pf.length} proforma` : "", fm.length ? `${fm.length} sipariş formu` : ""].filter(Boolean).join(" · ") + " hazırlanacak", few([...pf, ...fm]));
+  const pw = L.filter(o => payWait(o)), ps = pw.reduce((t, o) => t + (payRest(o) || 0), 0); if (pw.length) add("pay", "Tahsilat", "#fbbf24", ps ? `${money(ps)} tahsilat bekleniyor` : `${pw.length} siparişte ödeme bekleniyor`, few(pw));
+  const sh = L.filter(o => { const s = shpOf(o), c = ctnOf(o), in7 = d => d && dueDays({ due: d }) >= 0 && dueDays({ due: d }) <= 7; return (s && in7(s.d)) || (c && in7(c.eta)); }); if (sh.length) add("shp", "Lojistik", "#5eead4", `${sh.length} sevkiyat / konteyner bu hafta`, few(sh));
+  if (!out.length) return "";
+  return out.slice(0, 6).map((x, i) => `<button type="button" class="ins${S.hf === x.k ? " on" : ""}" style="--tc:${x.c};--i:${i}" data-act="hf" data-v="${x.k}"><span class="tag">${x.tag}</span><b>${x.text}</b><small>${x.sub}</small></button>`).join("");
+}
+/* TESLİM YOLCULUĞU (kart penceresi): oluşturma → teslim; ● bugün, dolgu = üretim, 🏁 = tahmini bitiş */
+function journeyHtml(o, I) {
+  if (!o.due || !o.created || I.nl) return "";
+  const t0 = o.created, t1 = new Date(o.due + "T23:59:59").getTime(), now = Date.now(); if (!(t1 > t0)) return "";
+  const pos = t => Math.max(0, Math.min(100, (t - t0) / (t1 - t0) * 100)), tp = pos(now), op = orderPlan(orders.find(x => x.id === o.id) || o);
+  const over = now > t1 && !I.isDone, behind = !I.isDone && !over && I.pct + 15 < tp;
+  const col = I.isDone ? "var(--run)" : over ? "var(--stop)" : behind ? "var(--yarn)" : "var(--run)";
+  const msg = I.isDone ? "✓ Üretim tamam" : over ? `⚠ Teslim tarihi ${Math.ceil((now - t1) / 864e5)} gün geçti · üretim %${I.pct}` : behind ? `Sürenin %${Math.round(tp)}'i geçti, üretim %${I.pct} — geride` : `Sürenin %${Math.round(tp)}'i geçti · üretim %${I.pct}`;
+  const fin = op && op.end ? `<i class="tp" style="left:${pos(op.end.getTime())}%;background:${op.end.getTime() > t1 ? "var(--stop)" : "var(--ac)"}" title="Tahmini bitiş ${dmy(op.end)}"></i>` : "";
+  return `<div class="tj${sheetFirst ? " fx" : ""}"><div class="tjh"><span>Oluşturma <b>${fmtDue(isoOf(new Date(t0))).slice(0, 5)}</b></span>${op && op.end ? `<span>🏁 tahmini <b style="color:${op.end.getTime() > t1 ? "var(--stop)" : "var(--ac)"}">${dmy(op.end)}</b></span>` : ""}<span>Teslim <b>${fmtDue(o.due).slice(0, 5)}</b></span></div>
+    <div class="trk2"><i class="tf" style="width:${I.pct}%;background:${col}"></i>${fin}<span class="tn" style="left:${tp}%;background:${over ? "var(--stop)" : "var(--ac)"}" title="Bugün">●</span></div>
+    <div class="tjs" style="color:${col}">${msg}</div></div>`;
+}
 function drawOrders() {
   invalidatePlan();
   const box = $("olist"); if (!box) return;
   const q = lc(S.hq.trim()), base = live().filter(o => !q || lc(o.cust || "").includes(q) || lc(String(o.no || "")).includes(q) || (q.length > 1 && foldTr(countryOf(o.cust)).includes(foldTr(q)))), info = new Map(base.map(o => [o.id, ordInfo(o)]));
   const byStt = base.filter(o => S.hst === "all" || info.get(o.id).stt === S.hst);
-  const F = { arch: (i, o) => archReady(o), all: () => true, late: i => i.late, next: i => !i.isDone && i.pend.length > 0, pay: (i, o) => payWait(o), ctn: (i, o) => !!ctnOf(o), shp: (i, o) => !!shpOf(o), smp: (i, o) => !!smpOf(o), frm: (i, o) => !!frmOf(o), prf: (i, o) => !!prfOf(o) };
+  const F = { arch: (i, o) => archReady(o), all: () => true, late: i => i.late, next: i => !i.isDone && i.pend.length > 0, pay: (i, o) => payWait(o), ctn: (i, o) => !!ctnOf(o), shp: (i, o) => !!shpOf(o), smp: (i, o) => !!smpOf(o), frm: (i, o) => !!frmOf(o), prf: (i, o) => !!prfOf(o), una: (i, o) => { const op = !o.arch && !TENT.includes(i.stt) ? orderPlan(o) : null; return !!(op && op.openQty > 0); }, wk: (i, o) => !i.isDone && !!o.due && dueDays(o) >= 0 && dueDays(o) <= 7 };
   const cnt = k => byStt.filter(o => F[k](info.get(o.id), o)).length;
   const fc = $("fclr"); if (fc) fc.classList.toggle("on", !!(S.hq.trim() || S.hf !== "all" || S.hst !== "all" || (S.hc && S.hc !== "all")));
   const paySum = byStt.filter(o => payWait(o)).reduce((t, o) => t + (payRest(o) || 0), 0);
@@ -1154,7 +1249,10 @@ function drawOrders() {
   }
   document.querySelectorAll('[data-act="hv"]').forEach(x => x.classList.toggle("on", x.dataset.v === S.hv));
   const archBar = S.hf === "arch" && shown.length ? `<div class="archbar">🗄 Bu ${shown.length} sipariş ${ARCH_DAYS}+ gündür tamam ve açık işi yok.<button type="button" class="primary" data-act="arch-all">🗄 Hepsini arşivle</button></div>` : "";
-  box.innerHTML = archBar + (shown.length ? (S.hv === "board" ? boardHtml(shown, info) : `<div class="ogrid">${sortOrders(shown, S.hs).map(o => ocard(o)).join("")}</div>`) : `<div class="empty">${orders.length ? "Sonuç bulunamadı." : "Henüz kayıtlı sipariş yok."}</div>`);
+  const vk = [S.hf, S.hst, S.hc, S.hq.trim(), S.hs, S.hv].join("|"), first = !box.dataset.vk, anim = first || box.dataset.vk !== vk || !box.querySelector(".oc,.bcol"); box.dataset.vk = vk;
+  box.classList.toggle("fx", anim); const ib = $("oins"); if (ib) { ib.classList.toggle("fx", first); ib.innerHTML = insightsHtml(); }
+  if (first) countUp($("ocnt"));
+  box.innerHTML = archBar + (shown.length ? (S.hv === "board" ? boardHtml(shown, info) : `<div class="ogrid">${sortOrders(shown, S.hs).map((o, i) => ocard(o, false, i)).join("")}</div>`) : `<div class="empty">${orders.length ? "Sonuç bulunamadı." : "Henüz kayıtlı sipariş yok."}</div>`);
 }
 const toolsHtml = () => `<button type="button" class="tb pri" data-act="new">➕ Yeni</button><button type="button" class="tb" data-act="today" aria-label="Bugün">📅<b id="tdn"></b></button><button type="button" class="tb" data-act="tasks" aria-label="Görevler">📝<b id="tkn"></b></button><span class="seg"><button type="button" data-act="hv" data-v="grid" title="Kartlar">▦ Kartlar</button><button type="button" data-act="hv" data-v="board" title="Pano">▥ Pano</button></span>
   <div class="hbar" id="ocnt"></div>
@@ -1197,6 +1295,7 @@ function planSecHtml(o0) {
 function openSheet(id) { const o = orders.find(x => x.id === id); if (!o) return; hideHov(); S.sheet = id; S.draft = mkDraft(o); S.draftBase = clone(o.lines); S.sdirty = false; secFor = null; S.shPl = ""; drawSheet(); }
 function drawSheet() {
   const o = S.draft, bx = $("shBox");
+  sheetFirst = !(secFor === S.sheet && bx);   /* yolculuk animasyonu yalnızca pencere açılışında */
   if (secFor === S.sheet && bx) bx.querySelectorAll("details.fold").forEach(d => { secNow[d.dataset.sec] = d.open; }); else { secNow = {}; secFor = S.sheet; }
   if (!o) { $("shOv").classList.remove("open"); return; }
   const I = ordInfo(o);
@@ -1207,6 +1306,7 @@ function drawSheet() {
     <h2 class="shtitle">${esc(lbl(o))} <button type="button" class="pen" data-act="cust-ren" aria-label="Müşteri adını düzenle">✏️</button> <button type="button" class="edb" data-act="sheet-open">📝 Siparişi düzenle</button></h2>
     <div class="shc"><span class="bd" style="--uc:${I.uc}">${esc(I.txt)}</span><span>${esc(dateTxt(o))}</span></div>
     ${I.nl ? "" : `<div class="pbar"><i style="width:${I.pct}%"></i></div><div class="pnum" style="margin-top:4px"><span>${I.done} / ${I.qty}</span><span>%${I.pct}</span></div>`}
+    ${o.arch ? "" : journeyHtml(o, I)}
     ${!o.arch && !I.nl ? (() => { const op = orderPlan(orders.find(x => x.id === o.id) || o); return op ? secHtml("plan", "🗓 Plan", op.end ? "bitiş ≈ " + dmy(op.end) : op.openQty + " adet atanmadı", false, planSecHtml(o)) : ""; })() : ""}
     <h3>📌 Durum (kartın etiketi)</h3>
     <div class="qk" style="margin-top:0">${chips}</div>
@@ -1232,7 +1332,7 @@ function setLineNum(o, id, f, n) {
 }
 /* (2026-12-06, sahibin isteği) Pencere her açılışta: Durum, Sonraki adımlar, Takip işaretleri AÇIK (katlanmaz); Plan, Sipariş no, Müşteri notu, Fiyat listesi, Ürünler KAPALI.
    Açılan bölüm yalnızca o pencere açık kaldıkça açık kalır; başka karta / sonraki açılışa TAŞINMAZ (eski "kale_sheet_secs" hafızası kaldırıldı). */
-let secNow = {}, secFor = null;   /* aynı pencere yeniden çizilirken bölümler o anki açık/kapalı halinde kalır */
+let secNow = {}, secFor = null, sheetFirst = true;   /* aynı pencere yeniden çizilirken bölümler o anki açık/kapalı halinde kalır */
 const secHtml = (k, title, sum, def, body) => `<details class="fold" data-sec="${k}"${(k in secNow ? secNow[k] : def) ? " open" : ""}><summary><span class="fh">${title}</span><span class="fsum">${sum}</span></summary><div class="fb">${body}</div></details>`;
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "qv") { e.preventDefault(); const b = document.querySelector('#svb [data-act=addline], #app [data-act=addline]'); if (b) b.click(); } });
 document.addEventListener("click", e => {
@@ -1426,7 +1526,7 @@ function render(keep) {
   document.body.classList.toggle("wide", V === "custmgr");
   if (V !== "home") $("tools").innerHTML = ""; else if (!$("hq")) $("tools").innerHTML = toolsHtml();
   if (V === "home") {
-    app.innerHTML = `<div class="hshown" id="oshown" style="display:none"></div><div id="olist"></div>` +
+    app.innerHTML = `<div class="insr" id="oins"></div><div class="hshown" id="oshown" style="display:none"></div><div id="olist"></div>` +
       "";
     drawOrders();
   } else if (V === "cplan") {
