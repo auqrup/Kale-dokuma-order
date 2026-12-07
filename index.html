@@ -41,9 +41,33 @@ h1{font-size:1.05rem;font-weight:800;letter-spacing:.01em}
 .pdf-btn{background:var(--card2);color:var(--tx);border:1px solid var(--bd);padding:6px 11px;border-radius:9px;font-size:.78rem;font-weight:700;cursor:pointer}
 .sync{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:600;color:var(--run);background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.28);padding:4px 9px;border-radius:999px}
 .sync.off{color:var(--yarn);background:rgba(255,154,77,.12);border-color:rgba(255,154,77,.3)}
-.pulse{width:6px;height:6px;border-radius:50%;background:currentColor;animation:p 1.5s infinite}
-@keyframes p{50%{opacity:.3}}
+.pulse{width:7px;height:7px;border-radius:50%;background:currentColor;animation:p 1.8s ease-out infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 color-mix(in srgb,currentColor 60%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
 @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+/* ===== ETKİLER (2026-12-08, telefon öncelikli, sahibin isteği) =====
+   intro: sayfa açılınca İLK 8 kart sırayla kayarak belirir + durum renginde bir kez parlayıp söner (toplam < 1,2 sn; kartlar hemen tıklanabilir)
+   chg: başka biri makineyi değiştirince kart BİR kez altın renkte parlar · ok: kendi kaydınızdan sonra BİR kez yeşil parlar (+ kısa titreşim)
+   Hepsi zaman damgalı: kartlar yeniden çizilse de animasyon baştan başlamaz (negatif gecikme). */
+@keyframes cIn{0%{opacity:0;transform:translateY(14px);box-shadow:0 0 0 0 var(--gl)}45%{opacity:1;transform:none;box-shadow:0 0 22px 3px var(--gl)}100%{box-shadow:0 8px 22px rgba(0,0,0,.35)}}
+@keyframes cFlash{0%,100%{box-shadow:0 8px 22px rgba(0,0,0,.35)}25%,60%{box-shadow:0 0 0 3px var(--fl),0 0 24px 4px var(--fl)}}
+@keyframes jGrow{from{transform:scaleX(0)}}
+.card{--gl:rgba(52,211,153,.55)}
+.card.s-stopped{--gl:rgba(248,113,113,.6)}.card.s-yarn{--gl:rgba(251,146,60,.6)}.card.s-maint{--gl:rgba(196,163,255,.6)}
+.card.intro{animation:cIn 1s cubic-bezier(.2,.8,.2,1) both}
+.card.fx-chg{--fl:rgba(240,198,116,.85);animation:cFlash 1.6s ease-in-out both}
+.card.fx-ok{--fl:rgba(52,211,153,.85);animation:cFlash 1.4s ease-in-out both}
+.job{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.66rem;font-weight:700;color:var(--muted,#93a0ae);margin-top:6px;white-space:nowrap;overflow:hidden}
+.job span:first-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.job b{color:var(--tx,#f3efe6)}
+.job.none{opacity:.6}
+.job.late{color:#f87171}.job.late b{color:#f87171}
+.jbar{height:4px;border-radius:99px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:3px}
+.jbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#34d399,#6ee7b7);transform-origin:left}
+.jbar.late i{background:#f87171}
+.card.intro .jbar i{animation:jGrow 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + 250ms)}
+.sdur{font-size:.62rem;font-weight:800;color:#f87171;white-space:nowrap}
+.s-yarn .sdur{color:#fb923c}.s-maint .sdur{color:#c4a3ff}
+@media (prefers-reduced-motion:reduce){.card.intro,.card.fx-chg,.card.fx-ok,.card.intro .jbar i{animation:none!important}}
 .branch-bar{display:flex;gap:6px}
 .branch-btn,.filter-btn{background:var(--card);border:1px solid var(--bd);color:var(--mu);border-radius:8px;cursor:pointer;white-space:nowrap}
 .branch-btn{flex:0 0 auto;min-height:42px;padding:10px 14px;font-size:.82rem;font-weight:700}
@@ -584,6 +608,30 @@ function colorsHtml(l) {
   const body = l.width === 140 ? wingHtml("1. KANAT", c[0], [c[1], c[2]]) + wingHtml("2. KANAT", c[3], [c[4], c[5]]) : wingHtml("", c[0], [c[1], c[2], c[3]]);
   return `<div class="cbox">${body}<div class="wp"><small>ÇÖZGÜ</small>${l.warps.map(w => `<span class="ci">${`<span class="cd" style="background:${warpHex(w)}"></span>`}${esc(w)}</span>`).join("")}</div></div>`;
 }
+/* duruş süresi (stSince, saveLoom yazar): "⏸ 3 sa" / "⏸ 2 gün" */
+function stopDur(l) {
+  if ((l.status || "running") === "running" || !(+l.stSince > 0)) return "";
+  const h = (Date.now() - l.stSince) / 36e5; return `<span class="sdur" title="Bu durumda">⏸ ${h < 24 ? Math.max(1, Math.round(h)) + " sa" : Math.floor(h / 24) + " gün"}</span>`;
+}
+/* kartın altında: şu anki 🔗 işin ilerlemesi (zamana göre) + makinenin boşalacağı gün (shared.js planCompute) */
+function jobHtml(l) {
+  const now = Date.now(), Q = planNow().queue[l.id] || [], act = Q.filter(q => !q.past), past = Q.filter(q => q.past);
+  if (!act.length) {
+    if (past.length) { const q = past[past.length - 1]; return `<div class="job late"><span>⏹ <b>${esc(q.o.cust)}</b> · süresi doldu — bitti mi?</span></div><div class="jbar late"><i style="width:100%"></i></div>`; }
+    return `<div class="job none"><span>Bağlı iş yok</span></div>`;
+  }
+  const q = act[0], free = planNow().free[l.id], started = q.start <= now;
+  const pct = started ? Math.max(1, Math.min(99, Math.round((now - q.start) / Math.max(1, q.end - q.start) * 100))) : 0;
+  return `<div class="job"><span>${started ? "▶" : "⏳"} <b>${esc(q.o.cust)}</b>${act.length > 1 ? ` +${act.length - 1}` : ""} · ${started ? "boşalır" : "başlar " + ddm(q.start) + " · boşalır"} ${ddm(free)}</span><span>${started ? "%" + pct : ""}</span></div><div class="jbar"><i style="width:${pct}%"></i></div>`;
+}
+/* zaman damgalı efektler: aynı efekt yeniden çizimde kaldığı yerden devam eder */
+const FX = { t0: 0, mark: {}, own: {} };
+function fxFor(id, i) {
+  const now = Date.now(), m = FX.mark[id]; let cls = "", delay = 0;
+  if (m && now - m.t < 1600) { cls = " fx-" + m.k; delay = -(now - m.t); }
+  else if (FX.t0 && i < 8 && now - FX.t0 < 1300) { cls = " intro"; delay = i * 55 - (now - FX.t0); }
+  return { cls, style: cls ? `animation-delay:${delay}ms;--d:${delay}ms` : "" };
+}
 function cardHtml(l) {
   const c = l.colors;
   const cur = l.currentCustomer?.trim() || "-";
@@ -594,11 +642,12 @@ function cardHtml(l) {
     <div class="badge full" title="${esc(cur)}">${esc(cur)}</div>
     <div class="top">
       <span class="id">${esc(l.id)}</span>
-      <span class="st ${esc(l.status in STATUS_PILL ? l.status : "running")}">${STATUS_PILL[l.status] || STATUS_PILL.running}</span>
+      <span class="st ${esc(l.status in STATUS_PILL ? l.status : "running")}">${STATUS_PILL[l.status] || STATUS_PILL.running}</span>${stopDur(l)}
       <span class="w w${esc(l.width)}">${esc(l.width)}${l.extra === "simli" ? " · S" : l.extra === "spingel" ? " · Ş" : ""}</span>
     </div>
     ${colorsHtml(l)}
     <button type="button" class="obtn">📋 Siparişler${ordCount(l) ? ` (${ordCount(l)})` : ""}${boundCount(l) ? ` 🔗${boundCount(l)}` : ""}${boundDays(l) ? ` · ⏱ ≈ ${boundDays(l)}` : ""}</button>
+    ${jobHtml(l)}
   </div>
   <div class="stripe bot" style="background:${warpHex(l.warps[0])}"></div>`;
 }
@@ -632,7 +681,7 @@ const invalidatePlan = () => { PLANX = null; };
 const ordList = () => Object.entries(ordersData || {}).filter(([, o]) => o && !o.arch && !TENT_ST.includes(o.stt))
   .map(([oid, o]) => ({ ...o, id: o.id || oid, _oid: oid, lines: Object.entries(o.lines || {}).map(([lk, ln]) => ({ ...ln, _lk: lk })) }));
 const planNow = () => PLANX || (PLANX = planCompute(looms, ordList(), offDays, Date.now()));
-const ddm = t => new Date(t).toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" });
+const ddm = t => { const d = new Date(t), p = n => String(n).padStart(2, "0"); return p(d.getDate()) + "." + p(d.getMonth() + 1); };
 const remOf = ln => Math.max(0, (ln.qty || 0) - (ln.done || 0));
 function ordItems(l) {   /* bnd: bu makinedeki işler (sırayla) · pos: bu makineye uygun, atanmamış adedi olan satırlar */
   const P = planNow(), bnd = (P.queue[l.id] || []).map(q => ({ ...q, oid: q.o._oid, lk: q.l._lk }));
@@ -736,9 +785,10 @@ function renderLooms() {
   }
   if (!list.length) { grid.innerHTML = '<div class="empty">Sonuç bulunamadı. Aramayı veya filtreleri değiştirin.</div>'; return; }
   const frag = document.createDocumentFragment();
-  list.forEach(l => {
-    const b = document.createElement("div");
-    b.setAttribute("role", "button"); b.tabIndex = 0; b.className = "card" + (STATUS_LABEL[l.status] ? " s-" + l.status : ""); b.innerHTML = cardHtml(l);
+  if (!FX.t0) FX.t0 = Date.now();   /* ilk çizim = açılış animasyonunun başlangıcı */
+  list.forEach((l, i) => {
+    const b = document.createElement("div"), fx = fxFor(l.id, i);
+    b.setAttribute("role", "button"); b.tabIndex = 0; b.className = "card" + (STATUS_LABEL[l.status] ? " s-" + l.status : "") + fx.cls; if (fx.style) b.style.cssText = fx.style; b.innerHTML = cardHtml(l);
     b.onclick = e => e.target.closest(".obtn") ? openOrd(l.id) : openLoom(l.id);
     b.onkeydown = e => { if (e.key === "Enter" && e.target === b) openLoom(l.id); };
     frag.appendChild(b);
@@ -1164,6 +1214,7 @@ function saveLoom() {
     else if (!run(old.status) && run(data.status)) { const last = pz[pz.length - 1]; if (last && !last[1]) last[1] = now; else pz.push([+old.stSince || now, now]); }
     data.pz = pz; if ((old.status || "running") !== data.status) data.stSince = now; }
   const evs = loomEvents(looms[selectedId], data);   /* eski ve yeni halin farkı → bildirimler */
+  FX.own[selectedId] = Date.now(); FX.mark[selectedId] = { k: "ok", t: Date.now() }; try { navigator.vibrate && navigator.vibrate(35); } catch {}
   looms[selectedId] = data; rawColors[selectedId] = data.colors; store.set(CACHE_KEY, looms); refresh();
   $("editModal").classList.remove("open");
   if (loomsRef) loomsRef.child(selectedId).set(data).then(() => { toast("Kaydedildi ✓"); emitEvents(evs); }).catch(() => toast("Kaydedilemedi: yetkiniz yok veya bağlantı yok"));
@@ -1290,7 +1341,7 @@ function startData() {
       rawColors[s.key] = s.val()?.colors; looms[s.key] = normalize(s.val(), s.key);
       store.set(CACHE_KEY, looms); invalidatePlan(); refresh();
     };
-    loomsRef.on("child_changed", onLoom);
+    loomsRef.on("child_changed", s => { if (s.key in looms && Date.now() - (FX.own[s.key] || 0) > 5000) FX.mark[s.key] = { k: "chg", t: Date.now() }; onLoom(s); });   /* başkasının değişikliği → altın parlama */
     loomsRef.on("child_added", onLoom);
     colorsRef.on("value", sn => { const v = sn.val(); if (v === null) return; applyExtraColors(v.list); renormColors(); afterColorsChanged(); }, denied);
   }).catch(e => { setSync(false, "Bağlantı yok"); denied(e); });
