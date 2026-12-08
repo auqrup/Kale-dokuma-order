@@ -192,6 +192,19 @@ button.stat{color:inherit;cursor:pointer;font:inherit}
 .oi small{color:var(--mu);font-size:.76rem;font-weight:600}
 .oi .os{font-size:.8rem;font-weight:700}
 .oi .ok{color:var(--run)}.oi .mid{color:var(--yarn)}.oi .bad{color:var(--mu)}.oi .warn{color:var(--stop)}
+.bq-it .oh{display:flex;align-items:center;gap:6px}.bq-it .oh small{margin-left:auto}
+.grip{cursor:grab;touch-action:none;user-select:none;font-size:1rem;color:var(--muted,#93a0ae);padding:4px 6px;margin-left:-6px;border-radius:6px}
+.grip:active{cursor:grabbing;background:rgba(255,255,255,.08)}
+.mv{display:inline-flex;gap:3px}.b-mv{font-family:inherit;font-size:.7rem;color:var(--tx,#f3efe6);background:rgba(255,255,255,.06);border:1px solid var(--bd,#27303a);border-radius:6px;padding:3px 7px;cursor:pointer}.b-mv:disabled{opacity:.3;cursor:default}
+.bq-it.drag{position:relative;z-index:5;box-shadow:0 10px 26px rgba(0,0,0,.55);outline:2px solid var(--ac,#f0c674);transition:none}
+.bq-it.dropa{box-shadow:inset 0 3px 0 var(--ac,#f0c674)}
+.bq-it.ask{border-color:rgba(251,146,60,.6)}
+.bdr{margin:6px 0 2px;font-size:.95rem}.bdr small{color:var(--muted,#93a0ae);font-weight:700}.bdr .jbar{margin-top:5px}
+.askb{display:flex;flex-direction:column;gap:6px;margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(251,146,60,.12);border:1px solid rgba(251,146,60,.45);font-size:.78rem;font-weight:700;color:#fb923c}
+.b-bind.fin{align-self:flex-start;background:#34d399;color:#06281a;border-color:#34d399;font-weight:800}
+.bmore{margin-top:6px}.bmore summary{cursor:pointer;font-size:.74rem;font-weight:800;color:var(--muted,#93a0ae);list-style:none;padding:4px 0}.bmore summary::-webkit-details-marker{display:none}
+.bmore.fin{margin-top:12px;padding:8px 10px;border-radius:10px;background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.25)}
+.fr{display:flex;align-items:center;gap:6px;font-size:.76rem;padding:5px 0;border-top:1px solid rgba(255,255,255,.05)}.fr .b-bind{margin-left:auto}
 .oi .bq{display:flex;align-items:flex-end;gap:8px;margin:6px 0 2px}.oi .bq label{display:flex;flex-direction:column;gap:3px;font-size:.7rem;font-weight:800;color:var(--muted,#93a0ae)}.oi .bq .inp{width:110px;padding:8px 10px;font-size:1rem;font-weight:800}.oi .qn{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--ac);color:#1a1405;font-size:.7rem;font-weight:800;margin-right:6px}.oi.past{opacity:.6}
 .b-apply{background:var(--ac);color:var(--ac-d);border:0;border-radius:9px;padding:8px 12px;font-weight:800;cursor:pointer;font-family:inherit;align-self:flex-start;margin-top:4px}.b-bind{background:var(--card2);color:var(--tx);border:1px solid var(--ac);border-radius:9px;padding:7px 12px;font-weight:800;cursor:pointer;font-family:inherit;align-self:flex-start;margin-top:4px}.bbtns{display:flex;gap:6px;flex-wrap:wrap}.b-bind.ok{background:var(--ac);color:var(--ac-d)}.pinl{color:var(--ac)!important;font-weight:700}
 .osec{font-size:.8rem;font-weight:800;color:var(--ac);margin:12px 0 7px}
@@ -446,7 +459,7 @@ body{background:radial-gradient(900px 420px at 12% -8%,rgba(52,211,153,.13),tran
   </div>
 </div>
 
-<script src="shared.js?v=2"></script>
+<script src="shared.js?v=3"></script>
 <script>
 if (typeof FIXED_COLORS === "undefined") {   /* shared.js yüklenemediyse sessizce bozuk çalışmasın */
   document.body.innerHTML = '<div style="padding:24px;font:600 16px sans-serif;color:#f87171;background:#0d1014;min-height:100vh">shared.js yüklenemedi.<br><br>GitHub\'a <b>shared.js</b> dosyasını diğer sayfalarla AYNI klasöre yükleyin, sonra sayfayı yenileyin.</div>';
@@ -615,14 +628,12 @@ function stopDur(l) {
 }
 /* kartın altında: şu anki 🔗 işin ilerlemesi (zamana göre) + makinenin boşalacağı gün (shared.js planCompute) */
 function jobHtml(l) {
-  const now = Date.now(), Q = planNow().queue[l.id] || [], act = Q.filter(q => !q.past), past = Q.filter(q => q.past);
-  if (!act.length) {
-    if (past.length) { const q = past[past.length - 1]; return `<div class="job late"><span>⏹ <b>${esc(q.o.cust)}</b> · süresi doldu — bitti mi?</span></div><div class="jbar late"><i style="width:100%"></i></div>`; }
-    return `<div class="job none"><span>Bağlı iş yok</span></div>`;
-  }
-  const q = act[0], free = planNow().free[l.id], started = q.start <= now;
-  const pct = started ? Math.max(1, Math.min(99, Math.round((now - q.start) / Math.max(1, q.end - q.start) * 100))) : 0;
-  return `<div class="job"><span>${started ? "▶" : "⏳"} <b>${esc(q.o.cust)}</b>${act.length > 1 ? ` +${act.length - 1}` : ""} · ${started ? "boşalır" : "başlar " + ddm(q.start) + " · boşalır"} ${ddm(free)}</span><span>${started ? "%" + pct : ""}</span></div><div class="jbar"><i style="width:${pct}%"></i></div>`;
+  const now = Date.now(), Q = planNow().queue[l.id] || [];
+  if (!Q.length) return `<div class="job none"><span>Bağlı iş yok</span></div>`;
+  const q = Q[0], free = planNow().free[l.id], started = q.start <= now;
+  if (q.ask) return `<div class="job late"><span>⚠ <b>${esc(q.o.cust)}</b>${Q.length > 1 ? ` +${Q.length - 1}` : ""} · bitti mi? onaylayın</span><span>${q.done || 0}/${q.qty}</span></div><div class="jbar late"><i style="width:100%"></i></div>`;
+  const pct = q.counted ? Math.round(q.done / Math.max(1, q.qty) * 100) : started ? Math.max(1, Math.min(99, Math.round((now - q.start) / Math.max(1, q.end - q.start) * 100))) : 0;
+  return `<div class="job"><span>${started ? "▶" : "⏳"} <b>${esc(q.o.cust)}</b>${Q.length > 1 ? ` +${Q.length - 1}` : ""} · ${q.counted ? `${q.done}/${q.qty} · ` : ""}${started ? "boşalır" : "başlar " + ddm(q.start) + " · boşalır"} ${ddm(free)}</span><span>${started || q.counted ? "%" + pct : ""}</span></div><div class="jbar"><i style="width:${pct}%"></i></div>`;
 }
 /* zaman damgalı efektler: aynı efekt yeniden çizimde kaldığı yerden devam eder */
 const FX = { t0: 0, mark: {}, own: {} };
@@ -682,7 +693,7 @@ const ordList = () => Object.entries(ordersData || {}).filter(([, o]) => o && !o
   .map(([oid, o]) => ({ ...o, id: o.id || oid, _oid: oid, lines: Object.entries(o.lines || {}).map(([lk, ln]) => ({ ...ln, _lk: lk })) }));
 const planNow = () => PLANX || (PLANX = planCompute(looms, ordList(), offDays, Date.now()));
 const ddm = t => { const d = new Date(t), p = n => String(n).padStart(2, "0"); return p(d.getDate()) + "." + p(d.getMonth() + 1); };
-const remOf = ln => Math.max(0, (ln.qty || 0) - (ln.done || 0));
+const remOf = ln => Math.max(0, (ln.qty || 0) - planDone(ln));
 function ordItems(l) {   /* bnd: bu makinedeki işler (sırayla) · pos: bu makineye uygun, atanmamış adedi olan satırlar */
   const P = planNow(), bnd = (P.queue[l.id] || []).map(q => ({ ...q, oid: q.o._oid, lk: q.l._lk }));
   const pos = [];
@@ -694,35 +705,63 @@ function ordItems(l) {   /* bnd: bu makinedeki işler (sırayla) · pos: bu maki
   return { bnd, pos };
 }
 const ordCount = l => ordItems(l).pos.length;
-const boundCount = l => ordItems(l).bnd.filter(q => !q.past).length;
+const boundCount = l => ordItems(l).bnd.length;
 const boundDays = l => { const f = planNow().free[l.id] || 0, d = planWorkDays(Date.now(), f, offDays); return d > 0.05 ? fmtDays(d) : ""; };
 const qtyDays = (ln, l, q) => q * planMpp(ln, l) / planRate(l);
 /* bağla / adet / kaldır — SADECE ln.bound[m], ln.bq[m] (+ eski ln.asg[m] ve eski eşlik eden satırlar temizlenir) */
 function bindLine(oid, lk, mode, qty) {
   const o = ordersData[oid], l = looms[ordId]; if (!o || !l || !ordRef) return;
   const lines = Object.entries(o.lines || {}), ln = (o.lines || {})[lk]; if (!ln) return;
-  const up = {}, base = `lines/${lk}`, t = Date.now();
+  const up = {}, base = `lines/${lk}`, t = Date.now(), m = l.id, bd = planBd(ln, m), bq = Math.round(+((ln.bq || {})[m]) || 0) || (planBq(ln)[m] || 0);
+  let msg = "";
   if (mode === "bind" || mode === "qty") {
     const q = Math.round(+qty || 0); if (!(q > 0)) return toast("Adet yazın");
-    if (mode === "bind") up[`${base}/bound/${l.id}`] = t;
-    up[`${base}/bq/${l.id}`] = q;
+    if (mode === "bind") up[`${base}/bound/${m}`] = t;
+    up[`${base}/bq/${m}`] = q; msg = mode === "bind" ? `🔗 Bağlandı: ${m} · ${q} adet` : "Adet güncellendi ✓";
+  } else if (mode === "add" || mode === "total") {   /* (2026-12-08) bu makinede YAPILAN — sipariş birimiyle */
+    const n = Math.round(+qty || 0), nv = mode === "add" ? bd + n : n;
+    if (mode === "add" && !(n > 0)) return toast("Yapılan adedi yazın");
+    if (!(nv >= 0)) return toast("Geçersiz sayı");
+    up[`${base}/bd/${m}`] = nv; up[`${base}/bdt/${m}`] = t;
+    msg = `${m}: ${nv} / ${bq} kaydedildi${nv >= bq ? " — adet tamam, onaylayıp sıradan çıkarın" : ""}`;
+  } else if (mode === "fin") {   /* ✓ Bitti: sıradan çıkar (geçmişte kalır); sayım eksikse makinedeki adede tamamlanır */
+    if (!confirm(`${m}: ${o.cust} — bu makinedeki iş BİTTİ olarak işaretlensin ve sıradan çıkarılsın mı?${bd < bq ? `\n\nYapılan ${bd} / ${bq} → ${bq} olarak kaydedilecek.` : ""}`)) return;
+    up[`${base}/fin/${m}`] = t; if (bd < bq) { up[`${base}/bd/${m}`] = bq; up[`${base}/bdt/${m}`] = t; } up[`${base}/qo/${m}`] = null;
+    msg = `✓ ${m}: iş bitti, sıradan çıkarıldı`;
+  } else if (mode === "unfin") {
+    up[`${base}/fin/${m}`] = null; msg = "İş tekrar sıraya alındı";
   } else {
-    up[`${base}/bound/${l.id}`] = null; up[`${base}/bq/${l.id}`] = null; up[`${base}/asg/${l.id}`] = null;
-    lines.filter(([, x]) => x.comp && x.comp.of === ln.id && x.comp.m === l.id).forEach(([k]) => { up[`lines/${k}`] = null; });
+    up[`${base}/bound/${m}`] = null; up[`${base}/bq/${m}`] = null; up[`${base}/asg/${m}`] = null; up[`${base}/bd/${m}`] = null; up[`${base}/bdt/${m}`] = null; up[`${base}/qo/${m}`] = null; up[`${base}/fin/${m}`] = null;
+    lines.filter(([, x]) => x.comp && x.comp.of === ln.id && x.comp.m === m).forEach(([k]) => { up[`lines/${k}`] = null; });
+    msg = "Bağ kaldırıldı";
   }
-  ordRef.child(oid).update(up).then(() => toast(mode === "bind" ? `🔗 Bağlandı: ${l.id} · ${up[`${base}/bq/${l.id}`]} adet` : mode === "qty" ? "Adet güncellendi ✓" : "Bağ kaldırıldı")).catch(() => toast("Yazılamadı: yetkiniz yok veya bağlantı yok"));
+  ordRef.child(oid).update(up).then(() => toast(msg)).catch(() => toast("Yazılamadı: yetkiniz yok veya bağlantı yok"));
+}
+/* makinedeki SIRA (1, 2, 3…): yeni sıraya göre bütün aktif işlerin ln.qo[m] değeri tek seferde yazılır */
+function saveOrderQ(list) {
+  const l = looms[ordId]; if (!l || !ordRef) return;
+  const up = {}; list.forEach((q, i) => { up[`${q.oid}/lines/${q.lk}/qo/${l.id}`] = i + 1; });
+  ordRef.update(up).then(() => toast("Sıra güncellendi ✓")).catch(() => toast("Yazılamadı: yetkiniz yok veya bağlantı yok"));
 }
 const cmpName = v => String(v || "").trim().toLowerCase();
 const lnName = ln => `${esc(ln.pn || ln.k)}${ln.color ? " · " + esc(ln.color) + (ln.color2 ? " + " + esc(ln.color2) : "") : ""}`;
-function bndHtml(q, l, i) {
-  const ln = q.l, o = q.o, now = Date.now(), run = q.start <= now && !q.past, others = Object.entries(planBq(ln)).filter(([m]) => m !== l.id);
-  return `<div class="oi${q.past ? " past" : ""}"><div class="oh"><span class="qn">${i + 1}</span><b>${esc(o.cust)}</b><small>${q.past ? "⏹ süresi doldu" : run ? "▶ sürüyor" : "sırada"}</small></div>
-    <small>${lnName(ln)} · toplam ${ln.qty}${ln.done ? ` · yapılan ${ln.done}` : ""}</small>
-    <div class="bq"><label>Bu makinede<input class="inp bqi" type="number" inputmode="numeric" min="1" value="${q.qty}"></label><button type="button" class="b-bind" data-oid="${esc(q.oid)}" data-lk="${esc(q.lk)}" data-mode="qty">✓ Adet</button></div>
-    <small class="pinl">${ddm(q.start)} → <b>${ddm(q.end)}</b> · ≈ ${fmtDays(q.days)}${q.past ? " — bitti mi? (siparişte Yapılan'ı güncelleyin)" : ""}</small>
-    ${others.length ? `<small>Diğer makinelerde: ${others.map(([m, n]) => `${esc(m)} ${n}`).join(" · ")}</small>` : ""}${planOpen(ln) > 0 ? `<small class="os warn">Atanmamış: ${planOpen(ln)} adet</small>` : ""}
+function bndHtml(q, l, i, n) {
+  const ln = q.l, o = q.o, now = Date.now(), run = i === 0 && q.start <= now, others = Object.entries(planBq(ln)).filter(([m]) => m !== l.id);
+  const pct = Math.min(100, Math.round((q.done || 0) / Math.max(1, q.qty) * 100)), a = `data-oid="${esc(q.oid)}" data-lk="${esc(q.lk)}"`;
+  return `<div class="oi bq-it${q.ask ? " ask" : ""}" data-i="${i}">
+    <div class="oh"><span class="grip" title="Sürükleyerek sırayı değiştirin">☰</span><span class="qn">${i + 1}</span><b>${esc(o.cust)}</b><small>${q.ask ? "⚠ bitti mi?" : run ? "▶ çalışıyor" : "sırada"}</small>
+      <span class="mv"><button type="button" class="b-mv" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Yukarı">▲</button><button type="button" class="b-mv" data-d="1" ${i === n - 1 ? "disabled" : ""} aria-label="Aşağı">▼</button></span></div>
+    <small>${lnName(ln)} · sipariş toplamı ${ln.qty}</small>
+    <div class="bdr"><b>${q.done || 0}</b> / ${q.qty} <small>yapıldı · %${pct}</small><div class="jbar"><i style="width:${pct}%"></i></div></div>
+    <div class="bq"><label>Bugün yapılan<input class="inp bdi" type="number" inputmode="numeric" min="1" placeholder="+ adet"></label><button type="button" class="b-bind ok" ${a} data-mode="add">＋ Ekle</button><button type="button" class="b-bind lk" ${a} data-mode="total" title="Toplamı düzelt">✏️ Toplam</button></div>
+    <small class="pinl">${ddm(q.start)} → <b>${ddm(q.end)}</b> · kalan ≈ ${fmtDays(q.days)}${q.counted ? " (son sayımdan)" : " (tahmini)"}</small>
+    ${q.ask ? `<div class="askb">${q.left <= 0 ? "Adet tamamlandı." : "Hesaplanan süre doldu."} Gerçekten bittiyse onaylayın:<button type="button" class="b-bind fin" ${a} data-mode="fin">✓ Bitti, sıradan çıkar</button></div>` : ""}
+    ${others.length ? `<small>Diğer makinelerde: ${others.map(([m, x]) => `${esc(m)} ${x}`).join(" · ")}</small>` : ""}${planOpen(ln) > 0 ? `<small class="os warn">Atanmamış: ${planOpen(ln)} adet</small>` : ""}
     ${run && cmpName(o.cust) !== cmpName(l.currentCustomer) ? `<small class="os warn">⚠ Makinede şu an yazılı: ${esc((l.currentCustomer || "").trim() || "—")}</small>` : ""}
-    <div class="bbtns"><button type="button" class="b-bind" data-oid="${esc(q.oid)}" data-lk="${esc(q.lk)}" data-mode="unbind">✕ Bağı kaldır</button><button type="button" class="b-apply" data-cust="${esc(o.cust)}">▶ Makineye uygula</button></div></div>`;
+    <details class="bmore"><summary>⋯ Diğer işlemler</summary>
+      <div class="bq"><label>Bu makinedeki adet<input class="inp bqi" type="number" inputmode="numeric" min="1" value="${q.qty}"></label><button type="button" class="b-bind" ${a} data-mode="qty">✓ Adet</button></div>
+      <div class="bbtns">${q.ask ? "" : `<button type="button" class="b-bind" ${a} data-mode="fin">✓ Bitti, sıradan çıkar</button>`}<button type="button" class="b-bind" ${a} data-mode="unbind">✕ Bağı kaldır</button><button type="button" class="b-apply" data-cust="${esc(o.cust)}">▶ Makineye uygula</button></div>
+    </details></div>`;
 }
 function posHtml(it, l) {
   const { o, ln, open } = it, others = Object.entries(planBq(ln));
@@ -732,14 +771,19 @@ function posHtml(it, l) {
     <div class="bq"><label>Bu makinede<input class="inp bqi" type="number" inputmode="numeric" min="1" value="${open}" data-mpp="${planMpp(ln, l)}"></label><button type="button" class="b-bind ok" data-oid="${esc(it.oid)}" data-lk="${esc(it.lk)}" data-mode="bind">🔗 Bağla</button></div>
     <small class="pinl bqd">≈ ${fmtDays(qtyDays(ln, l, open))} sürer</small></div>`;
 }
+function finList(l) {   /* bu makinede onaylanıp sıradan çıkan son işler */
+  const out = []; ordList().forEach(o => o.lines.forEach(ln => { const t = +((ln.fin || {})[l.id]); if (t) out.push({ o, ln, t, q: planBq(ln)[l.id] || 0, oid: o._oid, lk: ln._lk }); }));
+  return out.sort((a, b) => b.t - a.t).slice(0, 10);
+}
+let ordQ = [];
 function renderOrd() {
   const l = looms[ordId]; if (!l) return;
   $("ordTitle").textContent = `${l.id} Siparişleri`;
-  const { bnd, pos } = ordItems(l), act = bnd.filter(q => !q.past), past = bnd.filter(q => q.past), f = planNow().free[l.id];
-  $("ordBody").innerHTML = (act.length ? `<div class="osec">🔗 Bu makinede — sırayla (${act.length}) · boşalır ≈ ${ddm(f)}</div>` + act.map((q, i) => bndHtml(q, l, i)).join("") : '<div class="empty">Bu makineye bağlı iş yok.</div>')
-    + (past.length ? `<div class="osec">⏹ Süresi dolanlar (${past.length})</div>` + past.map((q, i) => bndHtml(q, l, i)).join("") : "")
+  const { bnd, pos } = ordItems(l), f = planNow().free[l.id], fin = finList(l); ordQ = bnd;
+  $("ordBody").innerHTML = (bnd.length ? `<div class="osec">🔗 Bu makinede — sırayla (${bnd.length}) · boşalır ≈ ${ddm(f)}</div><div id="qlist">` + bnd.map((q, i) => bndHtml(q, l, i, bnd.length)).join("") + "</div>" : '<div class="empty">Bu makineye bağlı iş yok.</div>')
     + `<div class="osec">Bu makineye uygun siparişler — ${l.width} cm${l.width !== 200 ? (l.extra === "simli" ? " · SİMLİ" : " · ŞPİNGEL") : ""} (${pos.length})</div>`
-    + (pos.length ? pos.map(it => posHtml(it, l)).join("") : '<div class="empty">Atanmamış adedi olan uygun sipariş yok.</div>');
+    + (pos.length ? pos.map(it => posHtml(it, l)).join("") : '<div class="empty">Atanmamış adedi olan uygun sipariş yok.</div>')
+    + (fin.length ? `<details class="bmore fin"><summary>✓ Bu makinede bitenler (${fin.length})</summary>${fin.map(x => `<div class="fr"><b>${esc(x.o.cust)}</b> · ${lnName(x.ln)} · ${x.q} ad. · ${ddm(x.t)}<button type="button" class="b-bind lk" data-oid="${esc(x.oid)}" data-lk="${esc(x.lk)}" data-mode="unfin" title="Yanlışlıkla bitirildiyse sıraya geri al">↩</button></div>`).join("")}</details>` : "");
 }
 function applyPinned(cust) {
   const id = ordId; $("ordModal").classList.remove("open"); openModal(id);
@@ -1147,7 +1191,35 @@ function initUi() {
   $("menuClose").onclick = () => $("menuModal").classList.remove("open");
   ["bkBtn", "actBtn", "colBtn", "pdfBtn", "outBtn"].forEach(id => $(id).addEventListener("click", () => $("menuModal").classList.remove("open")));
   $("saveBtn").onclick = saveLoom;
-  $("ordBody").addEventListener("click", e => { const b = e.target.closest(".b-apply"); if (b) applyPinned(b.dataset.cust); const g = e.target.closest(".b-bind"); if (g) { const q = g.closest(".oi")?.querySelector(".bqi"); bindLine(g.dataset.oid, g.dataset.lk, g.dataset.mode, q ? q.value : 0); } });
+  $("ordBody").addEventListener("click", e => {
+    const b = e.target.closest(".b-apply"); if (b) applyPinned(b.dataset.cust);
+    const mv = e.target.closest(".b-mv"); if (mv) { const i = +mv.closest(".bq-it").dataset.i, j = i + (+mv.dataset.d); if (j < 0 || j >= ordQ.length) return; const L = ordQ.slice(); [L[i], L[j]] = [L[j], L[i]]; saveOrderQ(L); return; }
+    const g = e.target.closest(".b-bind"); if (!g) return; const it = g.closest(".oi, .fr"), md = g.dataset.mode;
+    let v = 0;
+    if (md === "add") v = it?.querySelector(".bdi")?.value;
+    else if (md === "total") { const cur = it?.querySelector(".bdr b")?.textContent || "0", s = prompt("Bu makinede yapılan TOPLAM adet:", cur); if (s === null) return; v = s; }
+    else v = it?.querySelector(".bqi")?.value || 0;
+    bindLine(g.dataset.oid, g.dataset.lk, md, v);
+  });
+  $("ordBody").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList.contains("bdi")) { e.preventDefault(); e.target.closest(".oi")?.querySelector('[data-mode="add"]')?.click(); } });
+  /* sürükle-bırak (yalnızca ☰ tutamağından; telefonda sayfa kaydırmasıyla karışmaz) */
+  { let drag = null;
+    $("ordBody").addEventListener("pointerdown", e => {
+      const h = e.target.closest(".grip"); if (!h) return; const it = h.closest(".bq-it"), list = $("qlist"); if (!it || !list) return;
+      e.preventDefault(); h.setPointerCapture(e.pointerId);
+      drag = { it, list, y0: e.clientY, i: +it.dataset.i, rows: [...list.children], to: +it.dataset.i }; it.classList.add("drag");
+    });
+    $("ordBody").addEventListener("pointermove", e => {
+      if (!drag) return; const dy = e.clientY - drag.y0; drag.it.style.transform = `translateY(${dy}px)`;
+      const mid = drag.it.getBoundingClientRect().top + drag.it.offsetHeight / 2; let to = 0;
+      drag.rows.forEach((r, k) => { if (r === drag.it) return; const b = r.getBoundingClientRect(); if (mid > b.top + b.height / 2) to = k < drag.i ? k + 1 : k; });
+      if (mid < drag.rows[0].getBoundingClientRect().top + 10) to = 0; drag.to = Math.max(0, Math.min(drag.rows.length - 1, to));
+      drag.rows.forEach((r, k) => r.classList.toggle("dropa", k === drag.to && k !== drag.i));
+    });
+    const end = () => { if (!drag) return; const { it, i, to, rows } = drag; drag = null; it.classList.remove("drag"); it.style.transform = ""; rows.forEach(r => r.classList.remove("dropa"));
+      if (to !== i) { const L = ordQ.slice(), [x] = L.splice(i, 1); L.splice(to, 0, x); saveOrderQ(L); } };
+    $("ordBody").addEventListener("pointerup", end); $("ordBody").addEventListener("pointercancel", end);
+  }
   $("ordBody").addEventListener("input", e => { const q = e.target.closest(".bqi"); if (!q || !q.dataset.mpp) return; const d = q.closest(".oi")?.querySelector(".bqd"), l = looms[ordId], n = +q.value || 0; if (d && l) d.textContent = n > 0 ? `≈ ${fmtDays(n * (+q.dataset.mpp) / planRate(l))} sürer` : ""; });
   $("grpBtn").onclick = () => { groupMode = !groupMode; $("grpBtn").classList.toggle("active", groupMode); try { localStorage.setItem("kale_loom_groups", groupMode ? "1" : ""); } catch {} refresh(); };
   try { if (localStorage.getItem("kale_loom_groups")) { groupMode = true; $("grpBtn").classList.add("active"); } } catch {}

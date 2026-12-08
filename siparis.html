@@ -385,6 +385,7 @@ body.dirty main{padding-bottom:90px}
 .qcard{display:flex;flex-direction:column;gap:8px;padding:14px}.qcard>b{font-size:1.05rem}.qcard>small{color:var(--mu);font-weight:700}.qlab{display:flex;flex-direction:column;gap:6px;font-size:.8rem;font-weight:800;color:var(--mu)}.qlab .inp{font-size:1.3rem;font-weight:800;padding:12px}
 .pchips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px}.pchips>small{font-size:.68rem;font-weight:800;color:var(--mu)}.pch{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;font-family:inherit;font-size:.74rem;font-weight:800;color:var(--tx);background:var(--card2);border:1px dashed var(--bd);border-radius:9px;padding:4px 9px;cursor:pointer}.pch small{font-size:.6rem;color:var(--mu);font-weight:700}.pch.on{border:1px solid var(--ac);background:rgba(240,198,116,.14);color:var(--ac)}.pch.bnd{border:1px solid rgba(52,211,153,.55);background:rgba(52,211,153,.12);color:var(--run)}.pch.chg small{color:var(--yarn)}
 .avl .same{display:block;font-size:.66rem;font-weight:800;color:var(--ac);margin:1px 0 2px}
+.ppt.fin{border-left-color:var(--run);opacity:.75}
 .ppt{margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.04);border-left:3px solid var(--ac)}.ppt.off{border-left-color:var(--bd);opacity:.7}.ppt .padj{display:inline-flex;margin:4px 0 0}.ppt .padj button{padding:3px 8px}
 .lk{background:transparent;border:0;color:var(--ac);font-weight:800;cursor:pointer;font-family:inherit;font-size:.76rem;padding:0 2px}
 .padj{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.padj button{background:var(--card2);border:1px solid var(--bd);color:var(--tx);border-radius:8px;padding:5px 10px;font-size:.74rem;font-weight:800;cursor:pointer;font-family:inherit}.padj button.ok{border-color:rgba(52,211,153,.5);color:var(--run);margin-left:auto}
@@ -508,7 +509,7 @@ body *{visibility:hidden}
 <div class="svb" id="svb"></div>
 <div class="hov" id="hov"></div>
 
-<script src="shared.js?v=2"></script>
+<script src="shared.js?v=3"></script>
 <script>
 if (typeof FIXED_COLORS === "undefined") {   /* shared.js yüklenemediyse sessizce bozuk çalışmasın */
   document.body.innerHTML = '<div style="padding:24px;font:600 16px sans-serif;color:#f87171;background:#0d1014;min-height:100vh">shared.js yüklenemedi.<br><br>GitHub\'a <b>shared.js</b> dosyasını diğer sayfalarla AYNI klasöre yükleyin, sonra sayfayı yenileyin.</div>';
@@ -707,7 +708,7 @@ function pushOrder(o) {
   if (ordRef) ordRef.child(o.id).set(JSON.parse(JSON.stringify(o))).catch(() => toast("Firebase'e yazılamadı (yerelde saklandı)"));
 }
 const arr = x => Array.isArray(x) ? x : Object.values(x || {});
-const normOrder = x => ({ ...x, ...(x.stt === "sample" ? { smp: x.smp || { t: "", d: "" } } : {}), saved: true, todos: undefined, stt: x.stt === "pot" ? "talk" : x.stt === "sample" ? (arr(x.lines).length ? undefined : "talk") : (x.stt || (x.pot ? "talk" : undefined)), pot: undefined, steps: x.steps ? arr(x.steps) : (x.next && (x.next.t || x.next.d) ? [{ id: "n0", t: x.next.t || "Hatırlatma", d: x.next.d || "", ok: false }] : []), next: undefined, lines: arr(x.lines).map(l => ({ ...l, ok: arr(l.ok), asg: l.asg || {} })) });
+const normOrder = x => ({ ...x, ...(x.stt === "sample" ? { smp: x.smp || { t: "", d: "" } } : {}), saved: true, todos: undefined, stt: x.stt === "pot" ? "talk" : x.stt === "sample" ? (arr(x.lines).length ? undefined : "talk") : (x.stt || (x.pot ? "talk" : undefined)), pot: undefined, steps: x.steps ? arr(x.steps) : (x.next && (x.next.t || x.next.d) ? [{ id: "n0", t: x.next.t || "Hatırlatma", d: x.next.d || "", ok: false }] : []), next: undefined, lines: arr(x.lines).map(l => ({ ...l, done: planDone(l), ok: arr(l.ok), asg: l.asg || {} })) });
 
 function allCust() {
   const m = new Map();
@@ -1286,7 +1287,8 @@ function planSecHtml(o0) {
   const row = l => {
     const x = P.R.get(lkey(o, l)) || { st: "none", parts: [], open: rem(l) }, nm = `${esc(l.pn || l.k)}${l.color ? " · " + esc(colName(l)) : ""}`;
     if (x.st === "done") return `<div class="plr2"><div class="plt2"><b>${nm}</b><small>${l.qty} ad.</small><span class="pst okd">✓ Bitti</span></div></div>`;
-    const ps = x.parts.map(p => `<div class="ppt${p.past ? " off" : ""}"><b>${esc(p.m)}</b> · <b>${p.qty}</b> ad. · ${dmy(p.start)} → <b>${dmy(p.end)}</b> <small>(≈ ${fmtDays(p.days)})</small>${p.past ? " · süresi doldu — bitti mi?" : p.start <= Date.now() ? " · ▶ sürüyor" : ""}</div>`).join("");
+    const ps = x.parts.map(p => `<div class="ppt${p.ask ? " off" : ""}"><b>${esc(p.m)}</b> · <b>${p.done ? p.done + " / " : ""}${p.qty}</b> ad. · ${dmy(p.start)} → <b>${dmy(p.end)}</b> <small>(≈ ${fmtDays(p.days)})</small>${p.ask ? ' · <span class="warn">bitti mi? (makine sayfasında onaylanır)</span>' : p.start <= Date.now() ? " · ▶ sürüyor" : " · sırada"}</div>`).join("")
+      + (x.fin || []).map(f => `<div class="ppt fin"><b>${esc(f.m)}</b> · ${f.qty} ad. · ✓ bitti ${dmy(f.at)}</div>`).join("");
     const b = x.st === "full" ? '<span class="pst run">🔗 Tamamı atandı</span>' : x.st === "part" ? '<span class="pst bnd">◐ Kısmen atandı</span>' : '<span class="pst non">Atanmadı</span>';
     return `<div class="plr2"><div class="plt2"><b>${nm}</b><small>${l.qty} ad.${l.done ? ` · yapılan ${l.done}` : ""}</small>${b}</div>${ps}${x.open > 0 ? `<div class="pld"><span class="warn">Atanmamış: <b>${x.open}</b> adet</span></div>` : ""}</div>`;
   };

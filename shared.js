@@ -8,7 +8,7 @@
    - Bu dosyada herhangi bir şeyi değiştirirseniz SHARED_VERSION'ı artırın VE 3 sayfadaki "shared.js?v=N" sayısını aynı yapın
      (python3 check.py bunu kontrol eder). Bu dosyayı GitHub'a diğer dosyalarla AYNI klasöre yükleyin.
    ============================================================ */
-const SHARED_VERSION = 2;
+const SHARED_VERSION = 3;
 
 /* "0" = renk yok / boş (rengi olmayan kanat). Her sayfa kendi COLORS nesnesini bunlardan kurar:
    index.html / fabrika.html:  { "0": NO_COLOR_HEX, ...FIXED_COLORS }     siparis.html:  { ...FIXED_COLORS }  ("0" listede görünmesin) */
@@ -85,32 +85,45 @@ const planOpen = ln => Math.max(0, (ln.qty || 0) - Object.values(planBq(ln)).red
 /* orders: hesaba girecek siparişler (sayfa süzer: arşiv / iletişim kartları hariç). Dönüş:
    R: Map("orderId|lineId" → {st: "done"|"full"|"part"|"none", parts:[{m, qty, start, end, days, past}], open, end (ms|null), partEnd}),
    queue: {m: [{o, l, qty, start, end, days, past}]}, free: {m: ms} */
+/* (2026-12-08) MAKİNE BAZINDA YAPILAN + ONAY + SIRA — makine sayfası yazar:
+   ln.bd[m] = bu makinede yapılan (sipariş birimiyle), ln.bdt[m] = son sayım zamanı,
+   ln.fin[m] = "✓ Bitti" ONAYLANDIĞI zaman (iş sıradan çıkar, geçmişte kalır), ln.qo[m] = makinedeki sıra no (1, 2, 3…; yoksa bağlanma zamanı).
+   Sayım varsa kalan = bq − bd ve süre SON SAYIMDAN itibaren hesaplanır; yoksa bağlanma anından (zamana göre).
+   Adet / süre dolunca iş SIRADAN OTOMATİK ÇIKMAZ: ask = true ("Bitti mi?"), çıkarmak için onay gerekir. */
+const planBd = (ln, m) => Math.max(0, Math.round(+((ln.bd || {})[m]) || 0));
+const planDone = ln => Math.max(+ln.done || 0, Object.values(ln.bd || {}).reduce((s, v) => s + (+v || 0), 0));   /* satırın yapılanı: elle girilen ile makine sayımlarının toplamından büyüğü */
 function planCompute(looms, orders, off, now) {
-  now = now || Date.now(); const R = new Map(), queue = {}, free = {}, jobs = [];
+  now = now || Date.now(); const R = new Map(), queue = {}, free = {}, jobs = [], fins = new Map();
   Object.keys(looms).forEach(id => { queue[id] = []; free[id] = 0; });
   orders.forEach(o => planArr(o.lines).forEach(l => {
-    if (l.comp) return;
-    if ((l.qty || 0) - (l.done || 0) <= 0) { R.set(o.id + "|" + l.id, { st: "done", parts: [], open: 0, end: null, partEnd: null }); return; }
-    Object.entries(planBq(l)).forEach(([m, q]) => { if (looms[m] && q > 0) jobs.push({ o, l, m, q, at: +l.bound[m] || now }); });
+    if (l.comp) return; const k = o.id + "|" + l.id;
+    Object.entries(planBq(l)).forEach(([m, q]) => {
+      if (!looms[m] || !(q > 0)) return;
+      if ((l.fin || {})[m]) { if (!fins.has(k)) fins.set(k, []); fins.get(k).push({ m, qty: q, done: planBd(l, m), at: +l.fin[m] }); return; }
+      const qo = +((l.qo || {})[m]); jobs.push({ o, l, m, q, at: +l.bound[m] || now, key: qo > 0 ? qo : 1e6 + (+l.bound[m] || now) / 1e13 });
+    });
   }));
-  jobs.sort((a, b) => a.at - b.at || (a.o.created || 0) - (b.o.created || 0));
+  jobs.sort((a, b) => a.key - b.key || a.at - b.at || (a.o.created || 0) - (b.o.created || 0));
   const parts = new Map();
   jobs.forEach(j => {
-    const m = looms[j.m], adj = +((((j.o.adj || {})[j.l.id]) || {})[j.m]) || 0, d = Math.max(0, j.q * planMpp(j.l, m) / planRate(m) + adj);
-    const start = Math.max(j.at, free[j.m] || 0), end = planAddWorkDays(start, d, off), p = { m: j.m, qty: j.q, start, end, days: d, past: end <= now };
+    const m = looms[j.m], adj = +((((j.o.adj || {})[j.l.id]) || {})[j.m]) || 0, bd = planBd(j.l, j.m), bdt = +((j.l.bdt || {})[j.m]) || 0;
+    const left = Math.max(0, j.q - bd), anchor = bd > 0 && bdt ? bdt : j.at, d = Math.max(0, left * planMpp(j.l, m) / planRate(m) + adj);
+    const start = Math.max(anchor, free[j.m] || 0), end = planAddWorkDays(start, d, off);
+    const p = { m: j.m, qty: j.q, done: bd, left, start, end, days: d, past: end <= now, ask: end <= now || left <= 0, counted: bd > 0 };
     free[j.m] = end; queue[j.m].push({ o: j.o, l: j.l, ...p });
     const k = j.o.id + "|" + j.l.id; if (!parts.has(k)) parts.set(k, []); parts.get(k).push(p);
   });
   orders.forEach(o => planArr(o.lines).forEach(l => {
-    const k = o.id + "|" + l.id; if (l.comp || R.has(k)) return;
-    const ps = parts.get(k) || [], open = planOpen(l), pe = ps.length ? Math.max(...ps.map(p => p.end)) : null;
-    R.set(k, { st: !ps.length ? "none" : open > 0 ? "part" : "full", parts: ps, open, end: open > 0 ? null : pe, partEnd: pe });
+    const k = o.id + "|" + l.id; if (l.comp) return;
+    const ps = parts.get(k) || [], fn = fins.get(k) || [], open = planOpen(l), pe = ps.length ? Math.max(...ps.map(p => p.end)) : null;
+    if ((l.qty || 0) - planDone(l) <= 0 && !ps.length) { R.set(k, { st: "done", parts: [], fin: fn, open: 0, end: null, partEnd: null }); return; }
+    R.set(k, { st: !ps.length && !fn.length ? "none" : open > 0 ? "part" : "full", parts: ps, fin: fn, open, end: open > 0 ? null : (pe || (fn.length ? Math.max(...fn.map(f => f.at)) : null)), partEnd: pe });
   }));
   Object.keys(free).forEach(id => { if (!(free[id] > now)) free[id] = now; });
   return { R, queue, free };
 }
 function planOrder(P, o) {   /* siparişin özeti: bitiş (hepsi atanmışsa), atanmamış satır sayısı */
-  const xs = planArr(o.lines).filter(l => !l.comp && (l.qty || 0) - (l.done || 0) > 0).map(l => P.R.get(o.id + "|" + l.id)).filter(Boolean);
+  const xs = planArr(o.lines).filter(l => !l.comp && ((l.qty || 0) - planDone(l) > 0 || (P.R.get(o.id + "|" + l.id) || {}).parts?.length)).map(l => P.R.get(o.id + "|" + l.id)).filter(Boolean);
   if (!xs.length) return null;
   const open = xs.filter(x => x.open > 0).length, ends = xs.map(x => x.partEnd).filter(Boolean), pe = ends.length ? Math.max(...ends) : null;
   return { end: open ? null : (pe ? new Date(pe) : null), partEnd: pe ? new Date(pe) : null, open, n: xs.length, xs, openQty: xs.reduce((s, x) => s + x.open, 0) };
