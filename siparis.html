@@ -65,6 +65,41 @@ body.wide main{max-width:1120px}
 .prow .pf-pn{flex:1;min-width:0}.prow .pf-pp{flex:none;width:92px;text-align:right}
 .pf-o{display:flex;align-items:center;gap:10px;width:100%;background:var(--bg);border:1px solid var(--bd);border-left:4px solid var(--uc,var(--bd));border-radius:10px;padding:9px 11px;margin-bottom:6px;color:var(--tx);font-family:inherit;font-size:.84rem;cursor:pointer;text-align:left}.pf-o span{flex:1;color:var(--mu);font-weight:700}.pf-o small{color:var(--tx);font-weight:800}
 .pf-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+/* ===== MÜŞTERİ PROFİLİ — görünüm (2026-12-11) ===== */
+@media(min-width:700px){#pfOv .shs{max-width:760px}}
+.pf-btns.one{grid-template-columns:1fr}
+.pfh{display:flex;align-items:center;gap:14px;margin:2px 0 14px;padding-right:110px}
+.pav{flex:none;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:1.3rem;font-weight:800;color:#fff;letter-spacing:.02em;background:linear-gradient(145deg,hsl(var(--h) 62% 52%),hsl(calc(var(--h) + 40) 58% 34%));box-shadow:0 8px 22px hsl(var(--h) 60% 30% / .45),inset 0 1px 0 rgba(255,255,255,.25)}
+.pfn{flex:1;min-width:0}.pfn .shtitle{margin:0 0 6px;padding:0;min-height:0;font-size:1.35rem;letter-spacing:.01em}
+.pfm{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:.76rem;color:var(--mu);font-weight:700}
+.pm-l{color:var(--run)}
+.pfm .cflag{max-width:none}
+.pkpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+@media(min-width:560px){.pkpi{grid-template-columns:repeat(4,1fr)}}
+.pk{display:flex;flex-direction:column;gap:4px;padding:11px 12px;border-radius:14px;background:linear-gradient(160deg,color-mix(in srgb,var(--kc,#7dd3fc) 10%,var(--card2)),var(--card));border:1px solid color-mix(in srgb,var(--kc,#ffffff) 18%,var(--bd))}
+.pk span{font-size:.66rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--mu)}
+.pk b{font-size:1.25rem;font-weight:800;color:var(--kc,var(--tx));font-variant-numeric:tabular-nums}
+.pacts{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:14px;padding-bottom:2px}.pacts::-webkit-scrollbar{display:none}
+.pa{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:76px;font-family:inherit;font-size:.72rem;font-weight:800;color:var(--tx);text-decoration:none;background:var(--card2);border:1px solid var(--bd);border-radius:14px;padding:10px 10px 8px;cursor:pointer;transition:transform .12s,border-color .12s}
+.pa i{font-style:normal;font-size:1.15rem}.pa:hover{transform:translateY(-1px);border-color:var(--ac)}
+.pa.main{background:linear-gradient(180deg,#f6d58d,#e5b45a);color:#1a1405;border-color:transparent}
+.pc{margin:0 0 12px;padding:12px 14px 14px;border-radius:16px;background:linear-gradient(170deg,var(--card2),var(--card));border:1px solid var(--bd)}
+.pch{display:flex;align-items:center;gap:6px;margin:0 0 10px;font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.pch .pcn{display:inline-block;margin-left:auto;font-size:.72rem;color:var(--ac);background:rgba(240,198,116,.12);border-radius:99px;padding:1px 8px;letter-spacing:0}
+.pch small{font-size:.62rem;opacity:.7}
+.pc h3.pch{display:flex;flex-direction:row;width:100%;box-sizing:border-box;border:0;background:none;padding:0}.pc h3.pch::before,.pc h3.pch::after{content:none;display:none}.pch small{display:none}
+.pc .pf-note{width:100%}
+.pgrid{display:grid;grid-template-columns:1fr;gap:0 12px}
+@media(min-width:600px){.pgrid{grid-template-columns:1fr 1fr}.pgrid .wide{grid-column:1/-1}}
+.pf-o{flex-direction:column;align-items:stretch;gap:6px;text-align:left;background:linear-gradient(90deg,color-mix(in srgb,var(--uc) 9%,var(--bg)),var(--bg));transition:transform .12s}
+.pf-o:hover{transform:translateX(2px)}
+.po-h{display:flex;align-items:center;gap:8px}.po-h b{font-size:.92rem}.po-s{margin-left:auto;font-size:.7rem;font-weight:800;color:var(--uc);white-space:nowrap}
+.po-m{display:flex;flex-direction:column;gap:4px}.po-m small{font-size:.68rem;color:var(--mu);font-weight:700}
+.po-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}.po-bar i{display:block;height:100%;border-radius:99px;background:var(--uc)}
+.pcf{margin-bottom:12px}
+.pfx,.pk.pfx{animation:fxUp .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 60ms + 60ms)}
+.pfh.pfx{animation-delay:0s}
+@media (prefers-reduced-motion:reduce){.pfx{animation:none!important}}
 .pf-danger{margin-top:16px;border:1px dashed var(--bd);border-radius:10px;padding:8px 12px}.pf-danger summary{cursor:pointer;color:var(--mu);font-weight:700;font-size:.82rem}
 .cmc-a{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}.cmc-a button{background:var(--card2);border:1px solid var(--bd);color:var(--tx);border-radius:9px;padding:6px 10px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit}
 .cph{margin:0;font-size:1.05rem;overflow-wrap:anywhere}.cph small{display:block;color:var(--mu);font-size:.75rem;font-weight:700;margin-top:3px}
@@ -242,7 +277,8 @@ body.hm main{max-width:1560px}
 .shbar button{height:34px;padding:0 12px;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,.45);font-size:.8rem}
 .shbar .sx{padding:0 11px}
 .edb{background:var(--ac);color:var(--ac-d);border:0;border-radius:9px;padding:5px 10px;font-size:.74rem;font-weight:800;cursor:pointer;font-family:inherit;vertical-align:middle;white-space:nowrap}
-.shtitle{margin:0 0 10px;padding-right:130px;min-height:34px;font-size:1.1rem;overflow-wrap:anywhere}
+.shtitle{margin:0 0 10px;padding-right:130px;min-height:34px;font-size:1.1rem;overflow-wrap:anywhere;display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;row-gap:10px;line-height:1.3}
+.shtitle .edb{flex-basis:auto}   /* (2026-12-11) satıra sığmazsa alt satıra İNER, adın üstüne binmez */
 .hl>span:nth-child(2){flex:1;min-width:0}
 .hl .tm{flex:none;margin-left:auto;text-align:right;white-space:nowrap;color:var(--ac);font-weight:800;font-size:.78rem}
 .pen{background:transparent;border:0;cursor:pointer;font-size:.9rem;padding:0 4px;vertical-align:middle}
@@ -1611,7 +1647,7 @@ function drawCustList() {
     : `<div class="empty">${all.length ? "Sonuç bulunamadı." : "Henüz müşteri yok. ＋ Yeni müşteri ile ekleyin."}</div>`;
 }
 /* ---------- MÜŞTERİ PROFİLİ penceresi: iletişim + müşteri notu + fiyatlar (tarihli) + siparişler. Taslak; 💾 Kaydet ile yazılır ve kapanır. ---------- */
-function openProfile(n) { S.pfPl = ""; S.pf = n; S.pfd = { info: { ...infoOf(n) }, note: noteOf({ cust: n }), prices: pricesOf({ cust: n }) }; S.pfdirty = false; drawProfile(); $("pfOv").classList.add("open"); $("pfBox").scrollTop = 0; }
+function openProfile(n) { S.pfPl = ""; S.pfFirst = true; S.pf = n; S.pfd = { info: { ...infoOf(n) }, note: noteOf({ cust: n }), prices: pricesOf({ cust: n }) }; S.pfdirty = false; drawProfile(); $("pfOv").classList.add("open"); $("pfBox").scrollTop = 0; }
 function closeProfile(force) {
   if (!force && S.pfdirty) {
     if (confirm("Değişiklikler kaydedilsin mi?")) { saveProfile(); return true; }
@@ -1624,26 +1660,33 @@ function refreshProfile() {
   if (!allCust().some(x => lc(x) === lc(S.pf))) return closeProfile(true);
   S.pfd = { info: { ...infoOf(S.pf) }, note: noteOf({ cust: S.pf }), prices: pricesOf({ cust: S.pf }) }; drawProfile();
 }
-function drawProfile() {
+function drawProfile() {   /* (2026-12-11) profesyonel düzen: başlık (avatar + ülke + müşteri olduğu tarih) · 4 gösterge · hızlı eylemler · kart bölümler */
   const n = S.pf, d = S.pfd; if (!n || !d) return;
-  const c = countryOf(n), u = custStats(n), os = orders.filter(o => lc(o.cust || "") === lc(n)).sort((a, b) => (b.created || 0) - (a.created || 0));
+  const c = countryOf(n), u = custStats(n), os = orders.filter(o => lc(o.cust || "") === lc(n)).sort((a, b) => (b.created || 0) - (a.created || 0)), act = os.filter(o => !o.arch);
   const tel = String(d.info.tel || "").replace(/[^\d+]/g, ""), wa = tel.replace(/^\+/, "").replace(/^00/, ""), em = String(d.info.email || "").trim();
-  const links = [tel ? `<a class="pf-l" href="tel:${esc(tel)}">📞 Ara</a>` : "", wa.length > 6 ? `<a class="pf-l" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : "", em.includes("@") ? `<a class="pf-l" href="mailto:${esc(em)}">✉️ E-posta</a>` : ""].join("");
+  const first = os.map(o => o.created || 0).filter(Boolean).sort((a, b) => a - b)[0], fx = S.pfFirst ? " pfx" : ""; S.pfFirst = false;
+  const ini = n.split(/\s+/).filter(w => /\p{L}/u.test(w)).slice(0, 2).map(w => w.match(/\p{L}/u)[0]).join("").toLocaleUpperCase("tr") || "?";
+  let hh = 0; for (const ch of n) hh = (hh * 31 + ch.charCodeAt(0)) % 360;
+  const remQ = act.filter(o => !TENT.includes(stOf(o))).reduce((t, o) => t + o.lines.filter(l => !l.comp).reduce((s, l) => s + rem(l), 0), 0);
+  const kpi = [["📦", "Açık sipariş", u.open, u.open ? "#f0c674" : ""], ["🧾", "Toplam sipariş", u.ord, ""], ["🧶", "Kalan adet", remQ.toLocaleString("tr-TR"), ""], ["💵", "Bekleyen ödeme", u.rest ? money(u.rest) : "—", u.rest ? "#fbbf24" : ""]];
+  const acts = [tel ? `<a class="pa" href="tel:${esc(tel)}"><i>📞</i>Ara</a>` : "", wa.length > 6 ? `<a class="pa" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener"><i>💬</i>WhatsApp</a>` : "", em.includes("@") ? `<a class="pa" href="mailto:${esc(em)}"><i>✉️</i>E-posta</a>` : "", `<button type="button" class="pa main" data-act="pf-neword"><i>➕</i>Yeni sipariş</button>`].join("");
+  const ordRow = o => { const I = ordInfo(o), op = I.nl ? null : orderPlan(o);
+    return `<button type="button" class="pf-o" data-act="pf-ord" data-id="${esc(o.id)}" style="--uc:${I.uc}"><span class="po-h"><b>${esc(o.no ? "#" + o.no : new Date(o.created).toLocaleDateString("tr-TR"))}</b><span class="po-s">${esc(I.txt)}</span></span>
+      <span class="po-m">${I.nl ? '<small>ürün yok</small>' : `<span class="po-bar"><i style="width:${I.pct}%"></i></span><small>${I.done.toLocaleString("tr-TR")} / ${I.qty.toLocaleString("tr-TR")} · %${I.pct}${o.due ? ` · teslim ${fmtDue(o.due).slice(0, 5)}` : ""}${op && op.end ? ` · 🏁 ${dmy(op.end)}` : ""}</small>`}</span></button>`; };
+  const sec = (i, ic, t, body, extra) => `<section class="pc${fx}" style="--i:${i}"><h3 class="pch">${ic} ${t}${extra || ""}</h3>${body}</section>`;
   $("pfBox").innerHTML = `<div class="shbar"><button type="button" class="sv${S.pfdirty ? " on" : ""}" data-act="pf-save">💾 Kaydet</button><button type="button" class="sx" data-act="pf-close" aria-label="Kapat">✕</button></div>
-    <h2 class="shtitle">${esc(n)}</h2>
-    <div class="pf-top"><button type="button" class="cflag${c ? "" : " none"}" data-act="cm-country" data-v="${esc(n)}">${flagOf(c)} ${esc(c || "Ülke seç")}</button><span>${u.ord} sipariş${u.open ? ` · <b>${u.open} açık</b>` : ""}${u.loom ? ` · 🏭 ${u.loom} makinede` : ""}</span></div>
-    ${links ? `<div class="pf-links">${links}</div>` : ""}
-    <h3>📷 Kağıt notlar</h3><div class="phsec" id="phList">${phThumbs(n)}</div>
-    <h3>📇 İletişim bilgileri</h3>
-    ${INFO_F.map(([f, lab, type, ph]) => `<label class="pf-f"><span>${lab}</span><input class="inp pf-i" data-f="${f}" type="${type}" maxlength="200" placeholder="${esc(ph)}" value="${esc(d.info[f] || "")}" autocomplete="off"></label>`).join("")}
-    <h3>📝 Müşteri notu</h3><textarea class="inp pf-note" rows="3" maxlength="600">${esc(d.note || "")}</textarea>
-    <h3>💲 Fiyat listesi (USD)</h3>
-    ${priceListHtml(n, d.prices, { cls: ["pf-pn", "pf-pp"], act: { add: "pf-padd", del: "pf-pdel", nl: "pf-nl", nlx: "pf-nlx", view: "pf-view" }, view: S.pfPl || "", newList: !!d.newList })}
-    <h3>📦 Siparişler (${os.filter(o => !o.arch).length})</h3>
-    ${os.filter(o => !o.arch).length ? os.filter(o => !o.arch).map(o => { const I = ordInfo(o); return `<button type="button" class="pf-o" data-act="pf-ord" data-id="${esc(o.id)}" style="--uc:${I.uc}"><b>${esc(o.no ? "#" + o.no : new Date(o.created).toLocaleDateString("tr-TR"))}</b><span>${esc(I.txt)}</span>${I.nl ? "" : `<small>${I.done} / ${I.qty}</small>`}</button>`; }).join("") : '<p class="hint">Henüz sipariş yok.</p>'}
+    <div class="pfh${fx}"><div class="pav" style="--h:${hh}">${esc(ini)}</div><div class="pfn"><h2 class="shtitle">${esc(n)}</h2>
+      <div class="pfm"><button type="button" class="cflag${c ? "" : " none"}" data-act="cm-country" data-v="${esc(n)}">${flagOf(c)} ${esc(c || "Ülke seç")}</button>${first ? `<span>Müşteri · ${new Date(first).toLocaleDateString("tr-TR", { month: "long", year: "numeric" })}'den beri</span>` : ""}${u.loom ? `<span class="pm-l">🏭 ${u.loom} makinede</span>` : ""}</div></div></div>
+    <div class="pkpi">${kpi.map(([ic, l, v, col], i) => `<div class="pk${fx}" style="--i:${i}${col ? ";--kc:" + col : ""}"><span>${ic} ${l}</span><b>${v}</b></div>`).join("")}</div>
+    <div class="pacts">${acts}</div>
+    ${sec(0, "📦", "Siparişler", act.length ? act.map(ordRow).join("") : '<p class="hint">Henüz sipariş yok.</p>', `<span class="pcn">${act.length}</span>`)}
+    ${sec(1, "📷", "Kağıt notlar", `<div class="phsec" id="phList">${phThumbs(n)}</div>`)}
+    ${sec(2, "📝", "Müşteri notu", `<textarea class="inp pf-note" rows="3" maxlength="600" placeholder="Bu müşteriyle ilgili kalıcı not…">${esc(d.note || "")}</textarea>`)}
+    ${sec(3, "💲", "Fiyat listesi <small>USD</small>", priceListHtml(n, d.prices, { cls: ["pf-pn", "pf-pp"], act: { add: "pf-padd", del: "pf-pdel", nl: "pf-nl", nlx: "pf-nlx", view: "pf-view" }, view: S.pfPl || "", newList: !!d.newList }))}
+    ${sec(4, "📇", "İletişim bilgileri", `<div class="pgrid">${INFO_F.map(([f, lab, type, ph]) => `<label class="pf-f${f === "adres" || f === "firma" ? " wide" : ""}"><span>${lab}</span><input class="inp pf-i" data-f="${f}" type="${type}" maxlength="200" placeholder="${esc(ph)}" value="${esc(d.info[f] || "")}" autocomplete="off"></label>`).join("")}</div>`)}
     ${(() => { const A = os.filter(o => o.arch); if (!A.length) return ""; const q = A.reduce((t, o) => t + archQty(o), 0), ds = A.map(o => o.created || 0).filter(Boolean).sort((x, y) => x - y);
-      return `<details class="fold"><summary><span class="fh">🗄 Arşiv</span><span class="fsum">${A.length} sipariş</span></summary><div class="fb"><div class="arsum"><span><b>${A.length}</b> sipariş</span><span><b>${q.toLocaleString("tr-TR")}</b> adet</span>${ds.length ? `<span>${new Date(ds[0]).toLocaleDateString("tr-TR")} → ${new Date(ds[ds.length - 1]).toLocaleDateString("tr-TR")}</span>` : ""}</div>${A.sort((x, y) => y.arch.at - x.arch.at).map(archRowHtml).join("")}</div></details>`; })()}
-    <div class="pf-btns"><button type="button" class="second" data-act="pf-neword">➕ Yeni sipariş</button><button type="button" class="second" data-act="pf-ren">✏️ Adı değiştir</button></div>
+      return `<details class="fold pcf"><summary><span class="fh">🗄 Arşiv</span><span class="fsum">${A.length} sipariş</span></summary><div class="fb"><div class="arsum"><span><b>${A.length}</b> sipariş</span><span><b>${q.toLocaleString("tr-TR")}</b> adet</span>${ds.length ? `<span>${new Date(ds[0]).toLocaleDateString("tr-TR")} → ${new Date(ds[ds.length - 1]).toLocaleDateString("tr-TR")}</span>` : ""}</div>${A.sort((x, y) => y.arch.at - x.arch.at).map(archRowHtml).join("")}</div></details>`; })()}
+    <div class="pf-btns one"><button type="button" class="second" data-act="pf-ren">✏️ Adı değiştir</button></div>
     <details class="pf-danger"><summary>⚠️ Müşteriyi sil</summary>${u.ord || u.loom ? `<p class="hint">Bu müşteri silinemez: ${u.ord} siparişi${u.loom ? ` ve ${u.loom} makinede kaydı` : ""} var.</p>`
       : `<p class="hint">Müşteri, iletişim bilgileri, notu ve fiyatları kalıcı olarak silinir. Onay için adını aynen yazmanız istenir.</p><button type="button" class="second" data-act="pf-del" style="color:var(--stop)">🗑 Kalıcı olarak sil</button>`}</details>`;
 }
