@@ -385,6 +385,18 @@ body.dirty main{padding-bottom:90px}
 .qcard{display:flex;flex-direction:column;gap:8px;padding:14px}.qcard>b{font-size:1.05rem}.qcard>small{color:var(--mu);font-weight:700}.qlab{display:flex;flex-direction:column;gap:6px;font-size:.8rem;font-weight:800;color:var(--mu)}.qlab .inp{font-size:1.3rem;font-weight:800;padding:12px}
 .pchips{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:7px}.pchips>small{font-size:.68rem;font-weight:800;color:var(--mu)}.pch{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;font-family:inherit;font-size:.74rem;font-weight:800;color:var(--tx);background:var(--card2);border:1px dashed var(--bd);border-radius:9px;padding:4px 9px;cursor:pointer}.pch small{font-size:.6rem;color:var(--mu);font-weight:700}.pch.on{border:1px solid var(--ac);background:rgba(240,198,116,.14);color:var(--ac)}.pch.bnd{border:1px solid rgba(52,211,153,.55);background:rgba(52,211,153,.12);color:var(--run)}.pch.chg small{color:var(--yarn)}
 .avl .same{display:block;font-size:.66rem;font-weight:800;color:var(--ac);margin:1px 0 2px}
+/* ✍️ el yazısı not sayfası (2026-12-11) */
+.skov{position:fixed;inset:0;z-index:120;display:none;flex-direction:column;background:#0b0f14}
+.skov.open{display:flex}
+.skbar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:#121820;border-bottom:1px solid var(--bd);flex-shrink:0}
+.skt{flex:1;min-width:0;display:flex;flex-direction:column}.skt b{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.skt small{font-size:.7rem;color:var(--mu);font-weight:700}
+.skb{display:flex;gap:6px}.skb button{font-family:inherit;font-size:.9rem;font-weight:800;color:var(--tx);background:rgba(255,255,255,.07);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;cursor:pointer}
+.skb button.on{background:rgba(240,198,116,.2);border-color:var(--ac);color:var(--ac)}.skb .dl{color:var(--stop)}.skb .cl{background:var(--ac);color:#1a1405;border-color:var(--ac)}
+.skwrap{flex:1;display:flex;align-items:center;justify-content:center;padding:10px;min-height:0}
+#skC{background:#fff;border-radius:6px;box-shadow:0 8px 30px rgba(0,0,0,.5);touch-action:none;cursor:crosshair}
+.sk-open{display:flex;align-items:center;gap:8px;width:100%;font-family:inherit;font-size:.9rem;font-weight:800;color:var(--tx);background:linear-gradient(160deg,rgba(240,198,116,.12),var(--card2));border:1px dashed var(--ac);border-radius:12px;padding:11px 14px;cursor:pointer;margin:8px 0 2px}
+.sk-open small{margin-left:auto;font-size:.72rem;color:var(--ac);font-weight:800}
+.cmc .skm{position:absolute;top:6px;right:8px;font-size:.85rem}
 .ppt.fin{border-left-color:var(--run);opacity:.75}
 .ppt{margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.04);border-left:3px solid var(--ac)}.ppt.off{border-left-color:var(--bd);opacity:.7}.ppt .padj{display:inline-flex;margin:4px 0 0}.ppt .padj button{padding:3px 8px}
 .lk{background:transparent;border:0;color:var(--ac);font-weight:800;cursor:pointer;font-family:inherit;font-size:.76rem;padding:0 2px}
@@ -493,6 +505,9 @@ body *{visibility:hidden}
 <div class="undo" id="undo"></div>
 <div class="ovl" id="shOv"><div class="shs" id="shBox"></div></div>
 <div class="ovl" id="pfOv"><div class="shs" id="pfBox"></div></div>
+<div id="skOv" class="skov" aria-hidden="true"><div class="skbar"><div class="skt"><b id="skName"></b><small id="skInfo"></small></div>
+  <div class="skb"><button type="button" data-sk="pen" class="on" title="Kalem">✏️</button><button type="button" data-sk="er" title="Silgi">⌫</button><button type="button" data-sk="undo" title="Geri al">↶</button><button type="button" data-sk="del" class="dl" title="Sayfayı sil">🗑 Sil</button><button type="button" data-sk="close" class="cl">✕ Kapat</button></div></div>
+  <div class="skwrap" id="skWrap"><canvas id="skC"></canvas></div></div>
 <div class="ovl" id="cpOv"><div class="shs" id="cpBox"></div></div>
 <div class="ovl" id="menuOv"><div class="shs">
   <div class="shh"><h2>Menü</h2><button type="button" class="sx" data-act="menu-close">✕ Kapat</button></div>
@@ -860,6 +875,7 @@ function delCustomer(n) {   /* zor silme: siparişi / makine kaydı olan silinem
   [[custCountry, countryRef, CCOUNTRY_CACHE], [custInfo, infoRef, CINFO_CACHE], [custNotes, notesRef, CNOTE_CACHE], [custPrices, pricesRef, CPRICE_CACHE], [custPLists, plistRef, CPL_CACHE]].forEach(([obj, ref, ck]) => {
     if (!(k in obj)) return; delete obj[k]; try { localStorage.setItem(ck, JSON.stringify(obj)); } catch {} if (ref) ref.child(k).remove().catch(() => {});
   });
+  if (custSkIdx[k] && skRef) { skRef.child(k).remove().catch(() => {}); skIdxRef.child(k).remove().catch(() => {}); }
   logAct(`Müşteri silindi: ${n}`); toast("Silindi"); render(true); return true;
 }
 
@@ -880,6 +896,7 @@ function renameCustomer(oldName, raw) {
   customers = customers.filter(c => lc(c) !== ol); if (!customers.some(c => lc(c) === lc(nu))) customers = [...customers, nu];
   poolWrite(a => { const rest = a.filter(c => lc(c) !== ol); return rest.some(c => lc(c) === lc(nu)) ? rest : [...rest, nu]; });
   const ok = custKey(oldName), nk = custKey(nu);
+  if (ok !== nk && custSkIdx[ok] && skRef) skRef.child(ok).once("value").then(s => { const v = s.val(); if (!v) return; skRef.child(nk).set(v); skIdxRef.child(nk).set(custSkIdx[ok]); skRef.child(ok).remove(); skIdxRef.child(ok).remove(); }).catch(() => {});   /* ✍️ not sayfası da taşınır */
   if (ok !== nk) [[custNotes, notesRef, CNOTE_CACHE], [custPrices, pricesRef, CPRICE_CACHE], [custPLists, plistRef, CPL_CACHE], [custCountry, countryRef, CCOUNTRY_CACHE], [custInfo, infoRef, CINFO_CACHE]].forEach(([obj, ref, ck]) => {
     if (!(ok in obj)) return;
     const v = obj[ok]; obj[nk] = v; delete obj[ok];
@@ -1093,6 +1110,62 @@ const NO_COUNTRY = "Belirtilmemiş", CCOUNTRY_CACHE = "kale_customer_country_cac
 /* MÜŞTERİ PROFİLİ (iletişim): kale_siparis_v1/customer_info/<custKey> = {firma, kisi, tel, email, adres} */
 const INFO_F = [["firma", "🏢 Firma adı", "text", "Örn: Al-Noor Trading Co."], ["kisi", "👤 Yetkili kişi", "text", "Ad soyad"], ["tel", "📞 Telefon / WhatsApp", "tel", "+964 …"], ["email", "✉️ E-posta", "email", "ornek@firma.com"], ["adres", "📍 Adres / Şehir", "text", "Şehir, adres"]];
 let custInfo = {}, infoRef = null;
+let custSkIdx = {}, skRef = null, skIdxRef = null; try { custSkIdx = JSON.parse(localStorage.getItem("kale_sketch_idx_cache") || "{}") || {}; } catch {}
+/* ===== ✍️ EL YAZISI NOT SAYFASI (2026-12-11): her müşteriye TEK beyaz sayfa — görüşmede tablet + kalemle hızlı not; sonra sisteme elle aktarılır ve 🗑 silinir.
+   Veri: kale_siparis_v1/customer_sketch/<custKey> = {r: en/boy oranı (boy ÷ en), s: [çizgi…], at, by}; çizgi = "p|kalınlık|x,y,b x,y,b …" ("e" = silgi);
+   koordinatlar 0–1000 (en) birimi → her ekranda aynı görünür; b = kalem basıncı ×100. Dizin: customer_sketch_idx/<custKey> = son kayıt zamanı (kartlarda ✍️).
+   Otomatik kaydedilir (çizgi bitince ~0,8 sn). Kalem (S Pen / Apple Pencil) bir kez kullanılınca parmak / avuç dokunuşu çizmez. ===== */
+const SK = { k: null, n: "", r: 0, st: [], cur: null, tool: "pen", pen: false, t: null, dirty: false, sc: 1 };
+function skOpen(n) {
+  SK.k = custKey(n); SK.n = n; SK.st = []; SK.r = 0; SK.cur = null; SK.dirty = false; SK.tool = "pen";
+  $("skName").textContent = "✍️ " + n; $("skInfo").textContent = "Yükleniyor…"; $("skOv").classList.add("open"); skTools();
+  const done = v => { v = v || {}; SK.r = +v.r || 0; SK.st = Array.isArray(v.s) ? v.s.slice() : Object.values(v.s || {}); skInfo(v.at); skFit(); };
+  if (skRef) skRef.child(SK.k).once("value").then(s => done(s.val())).catch(() => { done(null); toast("Not okunamadı"); }); else done(null);
+}
+function skInfo(at) { $("skInfo").textContent = (at ? "Son kayıt " + new Date(at).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : new Date().toLocaleDateString("tr-TR")) + " · otomatik kaydedilir"; }
+function skTools() { document.querySelectorAll("#skOv [data-sk=pen],#skOv [data-sk=er]").forEach(b => b.classList.toggle("on", b.dataset.sk === (SK.tool === "pen" ? "pen" : "er"))); }
+function skFit() {   /* sayfa oranı ilk açılan cihazın ekranından; sonra her ekranda "sığdır" */
+  const W = $("skWrap"), c = $("skC"), aw = W.clientWidth - 20, ah = W.clientHeight - 20; if (!SK.r) SK.r = Math.max(.6, Math.min(2, ah / Math.max(1, aw)));
+  let w = aw, h = w * SK.r; if (h > ah) { h = ah; w = h / SK.r; }
+  const dpr = window.devicePixelRatio || 1; c.style.width = w + "px"; c.style.height = h + "px"; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+  SK.sc = w / 1000; const g = c.getContext("2d"); g.setTransform(dpr * SK.sc, 0, 0, dpr * SK.sc, 0, 0); skRedraw();
+}
+const skParse = s => { const [t, w, p] = String(s).split("|"); return { t, w: +w || 3, p: (p || "").trim().split(" ").filter(Boolean).map(x => x.split(",").map(Number)) }; };
+function skDrawSeg(g, t, w, a, b) {
+  g.globalCompositeOperation = t === "e" ? "destination-out" : "source-over"; g.strokeStyle = "#111"; g.lineCap = g.lineJoin = "round";
+  g.lineWidth = t === "e" ? w : w * (0.45 + (b[2] || 50) / 100); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+}
+function skDrawStroke(g, s) { const { t, w, p } = typeof s === "string" ? skParse(s) : s; if (p.length === 1) skDrawSeg(g, t, w, p[0], [p[0][0] + .1, p[0][1], p[0][2]]); for (let i = 1; i < p.length; i++) skDrawSeg(g, t, w, p[i - 1], p[i]); }
+function skRedraw() { const c = $("skC"), g = c.getContext("2d"); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.restore(); SK.st.forEach(s => skDrawStroke(g, s)); g.globalCompositeOperation = "source-over"; }
+function skSave(now) {
+  clearTimeout(SK.t); if (!SK.dirty || !SK.k) return;
+  const go = () => { SK.dirty = false; const at = Date.now(), k = SK.k;
+    if (!SK.st.length) { if (skRef) { skRef.child(k).remove(); skIdxRef.child(k).remove(); } delete custSkIdx[k]; skInfo(0); return; }
+    custSkIdx[k] = at; if (skRef) { skRef.child(k).set({ r: Math.round(SK.r * 1000) / 1000, s: SK.st, at, by: (firebase.auth().currentUser?.email || "").split("@")[0] }).then(() => skInfo(at)).catch(() => toast("Not kaydedilemedi (bağlantı?)")); skIdxRef.child(k).set(at); } };
+  if (now) go(); else SK.t = setTimeout(go, 800);
+}
+{ const c = () => $("skC"), pt = e => { const r = c().getBoundingClientRect(); return [Math.round((e.clientX - r.left) / SK.sc), Math.round((e.clientY - r.top) / SK.sc), Math.round((e.pointerType === "pen" ? (e.pressure || .5) : .5) * 100)]; };
+  document.addEventListener("pointerdown", e => {
+    if (e.target.id !== "skC") return; if (e.pointerType === "pen") SK.pen = true; if (SK.pen && e.pointerType === "touch") return;   /* avuç reddi */
+    e.preventDefault(); try { e.target.setPointerCapture(e.pointerId); } catch {} SK.cur = { id: e.pointerId, t: SK.tool === "er" ? "e" : "p", w: SK.tool === "er" ? 26 : 3, p: [pt(e)] };
+    skDrawStroke(c().getContext("2d"), SK.cur);
+  });
+  document.addEventListener("pointermove", e => {
+    if (!SK.cur || e.pointerId !== SK.cur.id) return; const g = c().getContext("2d");
+    (e.getCoalescedEvents ? e.getCoalescedEvents() : [e]).forEach(ev => { const q = pt(ev), a = SK.cur.p[SK.cur.p.length - 1]; if (Math.abs(q[0] - a[0]) + Math.abs(q[1] - a[1]) < 1) return; SK.cur.p.push(q); skDrawSeg(g, SK.cur.t, SK.cur.w, a, q); });
+    g.globalCompositeOperation = "source-over";
+  });
+  const up = e => { if (!SK.cur || e.pointerId !== SK.cur.id) return; const s = SK.cur; SK.cur = null; SK.st.push(`${s.t}|${s.w}|${s.p.map(x => x.join(",")).join(" ")}`); SK.dirty = true; skSave(); };
+  document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+  document.addEventListener("click", e => {
+    const b = e.target.closest("#skOv [data-sk]"); if (!b) return; const a = b.dataset.sk;
+    if (a === "pen" || a === "er") { SK.tool = a === "er" ? "er" : "pen"; skTools(); }
+    else if (a === "undo") { if (SK.st.length) { SK.st.pop(); SK.dirty = true; skRedraw(); skSave(); } }
+    else if (a === "del") { if (!SK.st.length) return toast("Sayfa zaten boş"); if (!confirm(`${SK.n}: not sayfası tamamen silinsin mi?\n\n(Önce bilgileri sisteme aktardığınızdan emin olun.)`)) return; SK.st = []; SK.dirty = true; skRedraw(); skSave(true); logAct(`${SK.n}: ✍️ not sayfası silindi`); toast("Not sayfası silindi"); }
+    else if (a === "close") { skSave(true); $("skOv").classList.remove("open"); SK.k = null; if (S.pf) drawProfile(); if (S.view === "custmgr") drawCustList(); }
+  });
+  addEventListener("resize", () => { if ($("skOv").classList.contains("open")) skFit(); });
+}
 try { custInfo = JSON.parse(localStorage.getItem(CINFO_CACHE) || "{}") || {}; } catch {}
 let custCountry = {}, countryRef = null;
 try { custCountry = JSON.parse(localStorage.getItem(CCOUNTRY_CACHE) || "{}") || {}; } catch {}
@@ -1671,7 +1744,7 @@ function custStats(n) {
 }
 function custRowHtml(x, u) {   /* küçük kare kart: ad + sipariş durumu + bekleyen ödeme */
   const n = x.n;
-  return `<div class="cmc${u.open ? " act" : ""}" data-act="cm-open" data-v="${esc(n)}" role="button" tabindex="0"><b>${esc(n)}</b>
+  return `<div class="cmc${u.open ? " act" : ""}" data-act="cm-open" data-v="${esc(n)}" role="button" tabindex="0" style="position:relative">${custSkIdx[custKey(n)] ? '<span class="skm" title="El yazısı not var — sisteme aktarılmadı">✍️</span>' : ""}<b>${esc(n)}</b>
     <span class="cmc-o">${u.ord ? (u.open ? `📦 ${u.open} açık sipariş` : `✓ ${u.ord} sipariş`) : "Sipariş yok"}</span>
     ${u.pay ? `<span class="tg pay">💵 ${u.rest ? money(u.rest) : "ödeme"}</span>` : ""}</div>`;
 }
@@ -1714,6 +1787,7 @@ function drawProfile() {
     <h2 class="shtitle">${esc(n)}</h2>
     <div class="pf-top"><button type="button" class="cflag${c ? "" : " none"}" data-act="cm-country" data-v="${esc(n)}">${flagOf(c)} ${esc(c || "Ülke seç")}</button><span>${u.ord} sipariş${u.open ? ` · <b>${u.open} açık</b>` : ""}${u.loom ? ` · 🏭 ${u.loom} makinede` : ""}</span></div>
     ${links ? `<div class="pf-links">${links}</div>` : ""}
+    <button type="button" class="sk-open" data-act="pf-sk">✍️ Not sayfası (el yazısı)<small>${custSkIdx[custKey(n)] ? "dolu · " + new Date(custSkIdx[custKey(n)]).toLocaleDateString("tr-TR") : "boş"}</small></button>
     <h3>📇 İletişim bilgileri</h3>
     ${INFO_F.map(([f, lab, type, ph]) => `<label class="pf-f"><span>${lab}</span><input class="inp pf-i" data-f="${f}" type="${type}" maxlength="200" placeholder="${esc(ph)}" value="${esc(d.info[f] || "")}" autocomplete="off"></label>`).join("")}
     <h3>📝 Müşteri notu</h3><textarea class="inp pf-note" rows="3" maxlength="600">${esc(d.note || "")}</textarea>
@@ -2160,6 +2234,7 @@ document.addEventListener("click", e => {
   else if (a === "pf-pdel") { S.pfd.prices = S.pfd.prices.filter(r => r.id !== b.dataset.id); markProfile(); drawProfile(); }
   else if (a === "pf-ord") { const id = b.dataset.id; if (!closeProfile()) return; openSheet(id); }
   else if (a === "pf-neword") { const n = S.pf; if (!closeProfile()) return; S.retSheet = null; startOrder(n); }
+  else if (a === "pf-sk") { if (S.pf) skOpen(S.pf); }
   else if (a === "pf-ren") {
     const n = S.pf; if (!closeProfile()) return;
     const v = prompt("Müşteri adı:", n); if (v != null) renameCustomer(n, v);
@@ -2475,6 +2550,8 @@ function startData() {
     { const lim = Date.now() - ACT_DAYS * 864e5; Object.keys(acts).forEach(k => { if (!acts[k] || !(acts[k].t >= lim)) actRef.child(k).remove().catch(() => {}); }); }
     updateBell(); if (S.view === "acts") render(true);
   }, denied);
+  skRef = db.ref("kale_siparis_v1/customer_sketch"); skIdxRef = db.ref("kale_siparis_v1/customer_sketch_idx");   /* ✍️ not sayfası: içerik yalnızca açılınca okunur; dizin (müşteri → tarih) hep dinlenir */
+  skIdxRef.on("value", s => { custSkIdx = s.val() || {}; try { localStorage.setItem("kale_sketch_idx_cache", JSON.stringify(custSkIdx)); } catch {} if (S.view === "custmgr") drawCustList(); if (S.pf && !S.pfdirty) refreshProfile(); });
   infoRef = db.ref("kale_siparis_v1/customer_info");
   infoRef.on("value", s => { custInfo = s.val() || {}; try { localStorage.setItem(CINFO_CACHE, JSON.stringify(custInfo)); } catch {} if (S.view === "custmgr") drawCustList(); refreshProfile(); }, denied);
   countryRef = db.ref("kale_siparis_v1/customer_country");
