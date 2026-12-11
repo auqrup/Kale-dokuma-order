@@ -402,6 +402,7 @@ body.dirty main{padding-bottom:90px}
 .phwrap img{max-width:100%;max-height:100%;object-fit:contain}
 .phwrap.z{display:block}.phwrap.z img{max-width:none;max-height:none;width:200%}
 .cmc .phm{position:absolute;top:6px;right:8px;font-size:.72rem;font-weight:800}
+.cuslnk{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted color-mix(in srgb,var(--ac) 70%,transparent);text-underline-offset:5px;text-decoration-thickness:2px}.cuslnk:hover{color:var(--ac)}
 .ppt.fin{border-left-color:var(--run);opacity:.75}
 .ppt{margin-top:6px;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.04);border-left:3px solid var(--ac)}.ppt.off{border-left-color:var(--bd);opacity:.7}.ppt .padj{display:inline-flex;margin:4px 0 0}.ppt .padj button{padding:3px 8px}
 .lk{background:transparent;border:0;color:var(--ac);font-weight:800;cursor:pointer;font-family:inherit;font-size:.76rem;padding:0 2px}
@@ -660,47 +661,10 @@ try {
 } catch { ids.forEach(id => looms[id] = norm(null, id)); }
 try { orders = JSON.parse(localStorage.getItem(OKEY) || "[]"); } catch { orders = []; }
 const cache = () => { try { localStorage.setItem(OKEY, JSON.stringify(orders)); } catch {} };
-const wingsOf = m => m.width === 140 ? [m.colors[0], m.colors[3]] : [m.colors[0]];
-const wingSig = m => (m.width === 140 ? [m.colors[0], m.colors[3]] : [m.colors[0]]).join("|");
-/* AYNI MAKİNE (2026-12-06): en + tip + BÜTÜN renkler (sıralı, kanatlar dahil) + çözgüler birebir aynı → renk adımında ve 🗓 Plan'da TEK satır/düğme */
-const mKey = m => [m.width, m.width === 200 ? "" : (m.extra || ""), m.colors.join("|"), (m.warps || []).join("|")].join("#");
-/* 📌 ÖNERİ aç/kapa (sipariş ekranı ve kart penceresi 🗓 Plan ortak). 140'lık makinede diğer kanadın rengi farklıysa eşlik eden satır eklenir; öneri kalkınca o da silinir.
-   Kaldırırken bağ (bound) da düşer — bu yüzden Plan'da 🔗 bağlı makine buradan kaldırılmaz (bağ makine sayfasında). */
-function setAsg(o, ln, m, on) {
-  const lm = looms[m]; if (!lm) return; ln.asg = ln.asg || {};
-  if (!on) {
-    if (ln.asg[m] === undefined) return;
-    delete ln.asg[m]; if (ln.bound) { delete ln.bound[m]; if (!Object.keys(ln.bound).length) delete ln.bound; }
-    o.lines = o.lines.filter(x => !(x.comp && x.comp.of === ln.id && x.comp.m === m)); return;
-  }
-  if (ln.asg[m] !== undefined) return;
-  ln.asg[m] = wingSig(lm);
-  /* 140'lık makinede iki kanat birlikte çalışır: diğer kanadın rengi de aynı adette sipariş olur */
-  const p = prodOf(ln.k), full = p && !p.roll && p.opts.some(x => x.mw === 140 && x.ac === 1);
-  if (lm.width === 140 && p && !full) {
-    const wings = [lm.colors[0], lm.colors[3]], other = wings.find(c => c !== ln.color);
-    const hasComp = o.lines.some(x => x.comp && x.comp.of === ln.id);
-    const hasPartner = o.lines.some(x => x !== ln && !x.comp && !x.color2 && x.k === ln.k && x.color === other && rem(x) > 0);
-    if (!ln.color2 && wings.filter(c => c === ln.color).length === 1 && other && other !== "0" && !hasComp && !hasPartner) {
-      o.lines.push({ id: uid(), k: ln.k, color: other, qty: ln.qty, done: ln.done || 0, asg: { [m]: wingSig(lm) }, comp: { of: ln.id, m } });
-      toast(`Eşlik eden satır eklendi: ${other} × ${ln.qty}`);
-    }
-  }
-}
 /* Satırın bu makinede tahmini tezgah metresi (kalan adet üzerinden) */
 /* Üretim süresi: günlük üretim tablosu DAILY shared.js içindedir. Özellik seçilmemişse SİMLİ varsayılır. */
 const dailyRate = l => (DAILY[l.width] || DAILY[200])[l.extra === "spingel" ? "spingel" : "simli"];
-const unsetExtra = l => l.width !== 200 && l.extra !== "spingel" && l.extra !== "simli";
 const fmtDays = d => `${String(Math.max(0.1, Math.round(d * 10) / 10)).replace(".", ",")} gün`;
-const daysTxt = (l, m) => `≈ ${fmtDays(m / dailyRate(l))}${unsetExtra(l) ? " (simli varsayıldı)" : ""}`;
-function lineM(ln, m) {
-  const e = (ln.mt || {})[m?.id]; if (!e) return null;
-  const R = rem(ln); let [ac, len] = e;
-  if (!ac) return Math.round(R * len * 10) / 10;
-  const hit = (m.width === 140 ? [m.colors[0], m.colors[3]] : [m.colors[0]]).filter(c => c === ln.color).length;
-  if (m.width === 140 && ac === 2 && (ln.color2 || hit === 1)) ac = 1;
-  return Math.round(Math.ceil(R / ac) * len * 10) / 10;
-}
 /* makine türü: index.html makine kartındaki extra; "simli" değilse (boş dahil) ŞPİNGEL */
 const loomType = l => l.extra === "simli" ? "simli" : "spingel";
 function eligible(p, l) {
@@ -760,10 +724,10 @@ const clone = x => JSON.parse(JSON.stringify(x));
 const persist = () => { if (S.order?.saved) { S.dirty = true; drawBar(); } };
 /* ---------- YENİ SİPARİŞ AKIŞI: ① Müşteri › ② Ürün › ③ Renk › ④ Özet › ⑤ Makine ---------- */
 const FLOW = [["cust", "Müşteri"], ["prod", "Ürün"], ["color", "Adet"], ["order", "Özet"]];   /* (2026-12-06) ⑤ Makine kaldırıldı: öneri kart penceresindeki 🗓 Plan'dan */
-const flowActive = (V, o) => V === "cust" || !!(o && !o.saved && ["prod", "color", "order", "res"].includes(V));
+const flowActive = (V, o) => V === "cust" || !!(o && !o.saved && ["prod", "color", "order"].includes(V));
 function flowHtml(V, o) {
   const idx = FLOW.findIndex(x => x[0] === V);
-  const can = k => k === V ? false : !o ? false : k === "cust" ? o.lines.length === 0 : k === "color" ? !!S.pk : k === "res" ? o.lines.length > 0 : true;   /* ürün varken müşteri değiştirilemez (satırlar kaybolurdu) */
+  const can = k => k === V ? false : !o ? false : k === "cust" ? o.lines.length === 0 : k === "color" ? !!S.pk : true;   /* ürün varken müşteri değiştirilemez (satırlar kaybolurdu) */
   return (o ? `<div class="fhd"><b class="fname">${esc(o.cust)}</b><label class="fno">No<input class="inp no-in" maxlength="12" value="${esc(o.no || "")}"></label></div>` : "") +
     `<div class="fsteps">${FLOW.map(([k, t], i) => `<button type="button" class="fs${i === idx ? " on" : i < idx ? " dn" : ""}" data-act="flow" data-v="${k}"${can(k) ? "" : " disabled"}><i>${i + 1}</i><span>${t}</span></button>`).join("")}</div>`;
 }
@@ -776,7 +740,7 @@ function newBarHtml(V, o) {
 }
 function drawBar() {
   const o = S.order, V = S.view;
-  const dirtySaved = !!(o?.saved && S.dirty), isNew = !!(o && !o.saved && ["prod", "color", "order", "res"].includes(V));
+  const dirtySaved = !!(o?.saved && S.dirty), isNew = !!(o && !o.saved && ["prod", "color", "order"].includes(V));
   const h = dirtySaved ? '<span>● Kaydedilmemiş değişiklikler var</span><button type="button" data-act="ord-discard">↩ Vazgeç</button><button type="button" class="vs" data-act="ord-save">💾 Kaydet</button>' : isNew ? newBarHtml(V, o) : "";
   document.body.classList.toggle("dirty", !!h);
   $("svb").classList.toggle("on", !!h);
@@ -808,45 +772,6 @@ function leaveOk() {   /* kaydedilmemiş değişiklik varsa sorar; true = çık�
 }
 window.addEventListener("beforeunload", e => { if ((S.order?.saved && S.dirty) || S.sdirty) { e.preventDefault(); e.returnValue = ""; } });
 
-/* ---------- Öneri motoru ---------- */
-function suggest(line, order) {
-  const p = prodOf(line.k), R = rem(line), res = [];
-  Object.values(looms).forEach(l => {
-    const o = eligible(p, l);
-    if (!o) return;
-    const only100 = ONLY100.includes(l.id), two = l.width === 140;
-    const wings = two ? [l.colors[0], l.colors[3]] : [l.colors[0]];
-    const ac = p.roll ? 0 : ((only100 && o.ac100) ? o.ac100 : o.ac);
-    const r = { l, wings, only100, ac, busy: !!(l.currentCustomer || "").trim(), maint: l.status === "maint", notes: [], waste: 0, pref: 0 };
-    const hit = wings.filter(c => c === line.color).length;
-    const half = p.roll ? R : Math.ceil(R / ac);
-    let rows = half;
-    if (line.color2) {
-      /* çift satır: iki kanat da istenen iki renk olmalı (sırası fark etmez); her devirde iki renkten birer parça */
-      const [w1, w2] = wings;
-      r.match = (two && !(!p.roll && ac === 1) && ((w1 === line.color && w2 === line.color2) || (w1 === line.color2 && w2 === line.color))) ? 2 : 0;
-      rows = R;
-    } else if (!two) r.match = hit ? 2 : 0;
-    else if (!p.roll && ac === 1) {
-      /* 140 tam en: iki kanat tek parça çalışır, ikisi de aynı renk olmalı */
-      r.match = hit === 2 ? 2 : 0; rows = R;
-      if (hit === 1) r.notes.push(["bad", "Kanat renkleri farklı; tam en için ikisi de aynı olmalı"]);
-    } else if (hit === 2) r.match = 2;
-    else if (hit === 1) {
-      /* İki kanat birlikte çalışır: diğer kanadın rengi de üretilir, müşteri onu da almak zorunda */
-      const other = wings.find(c => c !== line.color);
-      const partner = order.lines.find(x => x !== line && !x.comp && !x.color2 && x.k === line.k && x.color === other && rem(x) > 0);
-      rows = R;
-      if (partner) { r.match = 1.5; r.notes.push(["ok", `✓ Diğer kanat (${other}) siparişteki başka satırı da karşılıyor (${rem(partner)} adet)`]); }
-      else { r.match = 1; r.notes.push(["warn", `⚠ Diğer kanat ${other}: müşteri bu rengi de almak zorunda${p.roll ? "" : ` (${R} adet fazladan ${other})`}`]); }
-    } else r.match = 0;
-    if (p.roll) { r.len = o.len; r.rows = rows; r.total = rows * o.len; r.pref = WIDTHS.indexOf(l.width); }
-    else { r.rows = rows; r.meters = Math.round(rows * (o.cyc ? o.cyc * 100 : p.l)) / 100; r.waste = o.cyc ? 0 : Math.max(0, Math.round((1 - ac * p.w / l.width) * 100)); r.cyc = !!o.cyc; r.note = o.note || ""; }
-    res.push(r);
-  });
-  const key = r => (2 - r.match) * 1e6 + (r.maint ? 5e5 : 0) + (r.busy ? 1e5 : 0) + r.waste * 1e3 + r.pref * 100 + r.l.num;
-  return res.sort((a, b) => key(a) - key(b));
-}
 
 /* ---------- Müşteri listesi (kale_customers_pool_v2: SADECE bu sayfa YAZAR; index.html okur) ----------
    Yazma işlemleri TRANSACTION ile yapılır: liste henüz yüklenmeden / başka cihaz aynı anda yazarken eski listeyle ÜZERİNE yazılmaz. */
@@ -979,46 +904,6 @@ function reportHtml() {   /* yönetim raporu: kısa, tablo ağırlıklı, emoji 
     <div class="rfoot"><span>Tamamlanan sipariş: ${doneN}</span><span>Süreler yaklaşıktır (kalan metraj ÷ makinenin günlük üretimi).</span></div>`;
 }
 
-/* ---------- Görünümler ---------- */
-/* Sadece GÖSTERİM: alt renkler ve çözgü (eşleştirmeye / sıralamaya girmez) */
-function extraHtml(l) {
-  const c = l.colors, one = n => n === "0" ? "" : `<span class="sc"><i class="dot s" style="background:${hexOf(n)}"></i>${esc(n)}</span>`;
-  const grp = (lab, a) => { const h = a.map(one).join(""); return h ? `<span class="sg">${lab}${h}</span>` : ""; };
-  const subs = l.width === 140 ? grp("K1:", [c[1], c[2]]) + grp("K2:", [c[4], c[5]]) : grp("", [c[1], c[2], c[3]]);
-  const wp = l.warps.map((w, i) => `<span class="sc">${i + 1}:<i class="dot s" style="background:${WARPS[w]}"></i>${esc(w)}</span>`).join("");
-  return `<div class="rl xt"><span class="xl">Alt:</span>${subs || "—"}</div><div class="rl xt"><span class="xl">Çözgü:</span>${wp}</div>`;
-}
-function resHtml(r, i, p, line) {
-  const l = r.l, [stl, stc] = STATUS[l.status] || STATUS.running;
-  const isA = (line.asg || {})[l.id] !== undefined;
-  const asgHtml = (isA ? `<span class="ok">${isBound(line, l.id) ? "🔗 Bağlandı (onaylı)" : "📌 Önerildi"}</span>${line.asg[l.id] !== wingSig(l) ? '<span class="warn">⚠ Atandığından beri renk değişti</span>' : ""}` : "")
-    + (isA ? `<button class="nb${isBound(line, l.id) ? " on" : ""}" data-act="bind" data-line="${line.id}" data-m="${l.id}">${isBound(line, l.id) ? "✕ Onayı kaldır" : "🔗 Bağla (bu makinede yapılacak)"}</button>` : "")
-    + `<button class="nb" data-act="asg" data-line="${line.id}" data-m="${l.id}">${isA ? "✕ Atamayı kaldır" : "📌 Bu makineye ata"}</button>`;
-  const dots = r.wings.map(c => `<span class="dot s" style="background:${hexOf(c)}"></span>`).join("");
-  const names = r.wings.map(c => c === "0" ? "boş" : esc(c)).join(" + ");
-  const colorLine = r.match === 2 ? `<span class="ok">✓ Renk zaten takılı</span>`
-    : r.match > 0 ? `<span class="mid">◐ Renk bir kanatta takılı</span>`
-    : `<span class="bad">Renk değişimi gerekir</span>`;
-  const cur = (l.currentCustomer || "").trim();
-  const busy = cur ? `<span class="mid">Şu an: <b>${esc(cur)}</b></span>` : `<span class="ok">Boşta (müşteri yok)</span>`;
-  const prod0 = p.roll ? `${r.rows} rulo × ${r.len} m = <b>${r.total} m</b>`
-    : r.cyc ? `${r.ac} parça / devir (${esc(r.note)}) · ${r.rows} devir · <b>${r.meters} m</b> tezgah boyu`
-    : `${r.ac} parça yan yana · ${r.rows} sıra · <b>${r.meters} m</b> tezgah boyu${r.waste ? ` · %${r.waste} boşluk` : ""}`;
-  const mt0 = p.roll ? r.total : r.meters, prod = prod0 + (mt0 ? ` · <b>${daysTxt(l, mt0)}</b>` : "");
-  return `<div class="res${i === 0 && r.match > 0 ? " best" : ""}">
-    <div class="rh"><b>${esc(l.id)}</b><span class="br">${esc(BRANCHES[l.branch].name)}</span>
-      <span class="w w${l.width}">${l.width} cm</span><span class="st" style="background:${stc}"></span><span class="stl">${stl}</span>
-      ${i === 0 && r.match > 0 ? '<span class="tag">★ En uygun</span>' : ""}</div>
-    <div class="rl">${dots}<span>${names}</span> · ${colorLine}</div>
-    ${extraHtml(l)}
-    <div class="rl">${busy}</div>
-    <div class="rl">${prod}</div>
-    ${r.notes.map(([c, t]) => `<div class="rl ${c}">${esc(t)}</div>`).join("")}
-    <div class="rl">${asgHtml}</div>
-    ${r.only100 ? '<div class="rl warn">⚠ Sadece 100 cm halı, belirli desenler</div>' : ""}
-    ${r.maint ? '<div class="rl warn">⚠ Arıza/Bakımda</div>' : ""}
-  </div>`;
-}
 /* ---------- Sipariş listesi: TEK ızgara (bitenler / muhtemeller ayrı bölüm DEĞİL), her kartın iç ETİKETİ (durum) var.
    Alanlar: o.stt (durum anahtarı; yoksa otomatik: ürün yok = pot, hepsi bitti = done, diğer = active), o.pst (serbest durum yazısı),
    o.steps [{id,t,d,ok}], o.stt/o.pst (durum etiketi), o.no (sipariş no); müşteri notu = customer_notes ---------- */
@@ -1375,7 +1260,7 @@ function drawSheet() {
   const chips = Object.keys(STT).filter(k => (k !== "active" || !I.nl)).map(k => `<button type="button" class="${I.stt === k ? "sel" : ""}" data-act="stt" data-v="${k}">${STT[k].ico} ${esc(STT[k].t)}</button>`).join("");
   $("shBox").innerHTML = `<div class="shbar"><button type="button" class="sv${S.sdirty ? " on" : ""}" data-act="sh-save">💾 Kaydet</button><button type="button" class="sx" data-act="sheet-close" aria-label="Kapat">✕</button></div>
     ${o.arch ? `<div class="archban">🗄 Bu sipariş arşivde · ${new Date(o.arch.at).toLocaleDateString("tr-TR")}${o.arch.by ? " · " + esc(o.arch.by) : ""}</div>` : ""}
-    <h2 class="shtitle">${esc(lbl(o))} <button type="button" class="pen" data-act="cust-ren" aria-label="Müşteri adını düzenle">✏️</button> <button type="button" class="edb" data-act="sheet-open">📝 Siparişi düzenle</button></h2>
+    <h2 class="shtitle"><button type="button" class="cuslnk" data-act="sh-cust" title="Müşteri profilini aç">${esc(o.cust || "")}</button>${o.no ? " · No " + esc(o.no) : ""} <button type="button" class="pen" data-act="cust-ren" aria-label="Müşteri adını düzenle">✏️</button> <button type="button" class="edb" data-act="sheet-open">📝 Siparişi düzenle</button></h2>
     <div class="shc"><span class="bd" style="--uc:${I.uc}">${esc(I.txt)}</span><span>${esc(dateTxt(o))}</span></div>
     ${I.nl ? "" : `<div class="pbar"><i style="width:${I.pct}%"></i></div><div class="pnum" style="margin-top:4px"><span>${I.done} / ${I.qty}</span><span>%${I.pct}</span></div>`}
     ${o.arch ? "" : journeyHtml(o, I)}
@@ -1651,74 +1536,12 @@ function render(keep) {
       (o.lines.length ? o.lines.map(lineHtml).join("") : '<div class="empty">Henüz ürün eklenmedi.</div>') +
       (o.saved ? `<button class="second" data-act="addmore">➕ Ürün / renk ekle</button>` : "") +
       (o.saved ? '<button class="second" data-act="delord" style="color:var(--stop)">🗑 Siparişi sil</button>' : "");
-  } else {
-    const open = o.lines.filter(l => rem(l) > 0 && prodOf(l.k) && !l.comp);
-    let h = `<h2>Uygun makineler</h2><small class="hint">Süre = metraj ÷ günlük üretim (yaklaşık).</small>`;
-    if (!open.length) h += '<div class="empty">Bu siparişin tamamı bitmiş 🎉</div>';
-    open.forEach(l => {
-      const p = prodOf(l.k), list = suggest(l, o), asgIds = Object.keys(l.asg || {});
-      const shown = S.all[l.id] ? list : list.filter(r => r.match > 0 || asgIds.includes(r.l.id));
-      const change = list.filter(r => !shown.includes(r));
-      h += `<div class="sec"><span class="dot" style="background:${dotBg(l)}"></span>${esc(pname(p))} · ${esc(colName(l))} — kalan ${rem(l)}</div>`;
-      if (!list.length) h += p?.ftype ? `<div class="empty">Bu ende (${p.fw} cm) ${esc(p.name)} makine yok. index.html makine kartındaki türü (SİMLİ / ŞPİNGEL) kontrol edin.</div>` : '<div class="empty">Uygun makine yok. FULL140 / ONLY100 ayarlarını kontrol edin.</div>';
-      else {
-        h += shown.length ? shown.map((r, i) => resHtml(r, i, p, l)).join("") : '<div class="empty">Bu renk şu an hiçbir uygun makinede takılı değil.</div>';
-        if (change.length) h += `<div class="chg">Renk değişimi şartıyla: ${change.map(r => esc(r.l.id)).join(", ")}</div>`;
-        if (change.length) h += `<button class="second" data-act="more" data-id="${l.id}">Hepsini kartlarla göster (${list.length})</button>`;
-      }
-    });
-    app.innerHTML = h;
-  }
+  } else { S.view = "home"; return render(keep); }   /* (2026-12-11) eski "Uygun makineler" (res) ekranı kaldırıldı */
   drawBar();
   if (!keep) window.scrollTo(0, 0);
 }
 
 /* Seçilen ürün için, şu an uygun makinelerde takılı olan renkler ve makineleri */
-/* (2026-12-06, sahibin kararı) BİREBİR AYNI makineler (mKey: en + tip + bütün renkler + çözgüler) TEK kartta, makine kodları yan yana.
-   (Önceki kural "her makine ayrı kart" idi.) Aynı renge ait kartlar yan yana; önce boştakiler, sonra makine sırasına göre. */
-function availColors(k) {
-  const p = prodOf(k), items = [], tot = {}, w2 = l => [l.colors[0], l.colors[3]];
-  const twoMode = l => { const o = eligible(p, l); return l.width === 140 && !!o && !(!p.roll && o.ac === 1); };
-  const pairOf = l => { const w = w2(l); return twoMode(l) && w[0] && w[1] && w[0] !== "0" && w[1] !== "0" && w[0] !== w[1] ? [...w].sort() : null; };
-  const add = (id, extra, r) => {
-    const g = items.find(x => x.c === id && mKey(x.l) === mKey(r.l));
-    if (g) g.rs.push(r); else items.push({ c: id, ...extra, rs: [r], l: r.l });
-    const t = tot[id] = tot[id] || { f: 0, n: 0 }; t.n++; if (!r.busy) t.f++;
-  };
-  const pairKeys = new Set();
-  Object.values(looms).forEach(l => { const pr = pairOf(l); if (pr) pairKeys.add(pr.join("|")); });
-  Object.keys(COLORS).forEach(c => {
-    suggest({ id: "_", k, color: c, qty: 1, done: 0, asg: {} }, { lines: [] }).filter(r => r.match > 0).forEach(r => { if (!pairOf(r.l)) add(c, {}, r); });
-  });
-  /* iki kanat farklı renkteyse tek renk değil ÇİFT sunulur: müşteri ikisini birlikte alır (iki kanat aynı anda çalışır) */
-  pairKeys.forEach(key => {
-    const [c1, c2] = key.split("|");
-    suggest({ id: "_", k, color: c1, color2: c2, qty: 1, done: 0, asg: {} }, { lines: [] }).filter(r => r.match > 0).forEach(r => add(key, { pair: [c1, c2] }, r));
-  });
-  items.forEach(x => x.rs.sort((a, b) => ((a.busy ? 1 : 0) - (b.busy ? 1 : 0)) || ids.indexOf(a.l.id) - ids.indexOf(b.l.id)));
-  return items.sort((a, b) => (tot[b.c].f - tot[a.c].f) || (tot[b.c].n - tot[a.c].n) || (a.c < b.c ? -1 : a.c > b.c ? 1 : 0) || ((a.rs[0].busy ? 1 : 0) - (b.rs[0].busy ? 1 : 0)) || (ids.indexOf(a.l.id) - ids.indexOf(b.l.id)));
-}
-/* Makinenin renk dizilimi (kartta gösterim için); 140'ta iki kanat K1/K2 (ana renk kalın) */
-function sigHtml(l, roll) {
-  const c = l.colors, dot = n => `<i class="dot s" style="background:${hexOf(n)}"></i>`;
-  const one = ([n, main]) => n === "0" ? "" : `<span class="sc">${dot(n)}${main ? `<b>${esc(n)}</b>` : esc(n)}</span>`;
-  const grp = (lab, a) => { const h = a.map(one).join(""); return h ? `<span class="sg">${lab}${h}</span>` : ""; };
-  const h = l.width === 140 ? grp("K1:", [[c[0], 1], [c[1], 0], [c[2], 0]]) + grp("K2:", [[c[3], 1], [c[4], 0], [c[5], 0]]) : grp("Alt:", [[c[1], 0], [c[2], 0], [c[3], 0]]);
-  return `<span class="xt avx">${roll ? `<span class="sg"><b>${l.width} cm</b></span>` : ""}${h || '<span class="sg">Alt: —</span>'}</span>`;
-}
-const lowTr = w => String(w || "").replace(/İ/g, "i").replace(/I/g, "ı").toLowerCase();
-function chipHtml(r) {
-  const cur = (r.l.currentCustomer || "").trim(), w = (r.l.warps || [])[0];
-  /* Çözgü 1: küçük renk noktası + kısa ad (sadece bilgi, eşleştirmeye girmez) */
-  const wp = w ? ` <i class="dot s wd" style="background:${WARPS[w] || "#475569"}"></i>${esc(lowTr(w))}` : "";
-  return `<span class="mch${r.busy ? "" : " free"}" title="Çözgü 1: ${esc(w || "-")}">${esc(r.l.id)}${r.maint ? " ⚠" : ""}${r.match < 2 ? " ◐" : ""} · ${r.busy ? esc(cur.slice(0, 14)) : "boşta"}${wp}</span>`;
-}
-function drawSel() {
-  const b = document.querySelector("#selbox"); if (!b) return;
-  const k = Object.keys(S.sel);
-  b.innerHTML = k.length ? k.map(n => { const ps = n.split("|"); return `<div class="qrow selrow"><span class="dot s" style="background:${ps.length > 1 ? pairBg(ps) : hexOf(n)}"></span><b>${ps.map(esc).join(" + ")}</b><button type="button" class="qb" data-act="q-m" data-c="${esc(n)}" aria-label="Azalt">−</button><input class="inp sq" type="number" inputmode="numeric" min="1" value="${S.sel[n]}" data-c="${esc(n)}"><button type="button" class="qb" data-act="q-p" data-c="${esc(n)}" aria-label="Arttır">+</button></div>`; }).join("")
-    : '<span class="hint">Henüz renk seçilmedi.</span>';
-}
 /* ---------- MÜŞTERİLER ekranı: ülkelere göre gruplar, arama, ülke süzgeci, sıralama; ülke bayrağa dokunarak seçilir ---------- */
 function custMgrHtml() {
   const defC = S.cmf !== "all" && S.cmf !== "__none" ? (countryChoices().find(c => ckey(c) === S.cmf) || "") : "";
@@ -2010,7 +1833,6 @@ function cplanHtml() {
     <div class="offr"><input type="date" id="offd" class="inp"><input id="offn" class="inp" maxlength="60" placeholder="Not (örn. elektrik)"><button type="button" class="second" data-act="off-add">Ekle</button></div>
     ${OD.map(([d, v]) => `<div class="cpr"><b>${esc(fmtDue(d))}</b><span>${esc((v && v.note) || "")}</span><button type="button" class="lk" data-act="off-del" data-v="${esc(d)}">Sil</button></div>`).join("") || '<div class="hint">Kayıt yok.</div>'}`;
 }
-const simKeyS = l => [l.width, l.width === 200 ? "" : (l.extra || ""), l.colors.filter(c => c && c !== "0").slice().sort().join("+"), arr(l.warps).slice().sort().join("+")].join("|");
 function archiveHtml() {
   const q = foldTr(String(S.aq || "").trim()), A = orders.filter(o => o.arch && (!q || foldTr(o.cust).includes(q) || foldTr(String(o.no || "")).includes(q) || foldTr(countryOf(o.cust)).includes(q) || ordInfo(o).names.some(n => foldTr(n).includes(q)))).sort((a, b) => b.arch.at - a.arch.at);
   const all = orders.filter(o => o.arch).length, M = new Map();
@@ -2191,8 +2013,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act, o = S.order;
   if (b.closest("#menuOv") && a !== "menu-close") $("menuOv").classList.remove("open");   /* menüden bir sayfaya gidince menü kapansın */
-  if (a === "flow") { const v = b.dataset.v; if (v === "res" && (!o || !o.lines.length)) return toast("Önce ürün ekleyin"); if (v === "cust") S.cin = ""; go(v); }
-  else if (a === "q-m" || a === "q-p") { const c = b.dataset.c; S.sel[c] = Math.max(1, (parseInt(S.sel[c]) || 1) + (a === "q-p" ? 1 : -1)); drawSel(); }
+  if (a === "flow") { const v = b.dataset.v; if (v === "cust") S.cin = ""; go(v); }
   else if (a === "new") { S.retSheet = null; S.order = null; S.cin = ""; go("cust"); }
   else if (a === "pick-cust") startOrder(addCustomer(b.dataset.v) || b.dataset.v);
   else if (a === "cust-ok") {   /* sipariş akışında YENİ müşteri eklenemez: sadece listedeki müşteri seçilir (yeni müşteri = 👥 Müşteriler sayfası) */
@@ -2230,8 +2051,9 @@ document.addEventListener("click", e => {
   else if (a === "pf-nlx") { S.pfd.newList = false; S.pfd.prices = pricesOf({ cust: S.pf }); drawProfile(); }
   else if (a === "pf-view") { S.pfPl = b.dataset.v; drawProfile(); }
   else if (a === "pf-pdel") { S.pfd.prices = S.pfd.prices.filter(r => r.id !== b.dataset.id); markProfile(); drawProfile(); }
-  else if (a === "pf-ord") { const id = b.dataset.id; if (!closeProfile()) return; openSheet(id); }
-  else if (a === "pf-neword") { const n = S.pf; if (!closeProfile()) return; S.retSheet = null; startOrder(n); }
+  else if (a === "sh-cust") { const o = orders.find(x => x.id === S.sheet) || S.draft; if (o && o.cust) openProfile(o.cust); }   /* kart penceresi açık kalır; profil üstte açılır, kapanınca karta dönülür */
+  else if (a === "pf-ord") { const id = b.dataset.id; if (!closeProfile()) return; if (S.sheet === id) return; if (S.sheet && !closeSheet()) return; openSheet(id); }
+  else if (a === "pf-neword") { const n = S.pf; if (!closeProfile()) return; if (S.sheet && !closeSheet()) return; S.retSheet = null; startOrder(n); }
   else if (a === "ph-add") { if (Object.keys(custPhIdx[custKey(S.pf)] || {}).length >= PH_MAX) return toast(`En fazla ${PH_MAX} fotoğraf — önce eskileri silin`); $("phIn").value = ""; $("phIn").click(); }
   else if (a === "ph-view") phView(S.pf, b.dataset.v);
   else if (a === "pf-ren") {
@@ -2242,7 +2064,6 @@ document.addEventListener("click", e => {
   else if (a === "pf-del") { const n = S.pf; if (delCustomer(n)) closeProfile(true); }
   else if (a === "cust-ren") { const n = S.draft && S.draft.cust; if (n) { const v = prompt("Müşteri adı:", n); if (v != null) renameCustomer(n, v); } }
   else if (a === "prod") { S.pk = b.dataset.k; S.sel = {}; go("color"); }
-  else if (a === "color") { const n = b.dataset.v; if (S.sel[n]) delete S.sel[n]; else S.sel[n] = 1; b.classList.toggle("sel", !!S.sel[n]); drawSel(); }
   else if (a === "addline") {
     const q = parseInt(($("qv") || {}).value, 10); if (!(q > 0)) { toast("Adet yazın"); const e = $("qv"); if (e) e.focus(); return; }
     o.lines.push({ id: uid(), k: S.pk, color: "", qty: q, done: 0, asg: {} });
@@ -2260,30 +2081,7 @@ document.addEventListener("click", e => {
   else if (a === "hc") { S.hc = b.dataset.v === S.hc ? "all" : b.dataset.v; drawOrders(); }
   else if (a === "hv") { S.hv = b.dataset.v; try { localStorage.setItem("kale_home_view", S.hv); } catch {} drawOrders(); }
   else if (a === "hf") { S.hf = S.hf === b.dataset.v ? "all" : b.dataset.v; drawOrders(); }
-  else if (a === "pl-adj") { const o = orders.find(x => x.id === S.sheet); if (!o) return; const id = b.dataset.id, m = b.dataset.m, v = +b.dataset.v;
-    o.adj = o.adj || {}; o.adj[id] = o.adj[id] || {}; o.adj[id][m] = Math.round(((+o.adj[id][m] || 0) + v) * 10) / 10; cache();
-    if (ordRef) ordRef.child(o.id).child("adj/" + id + "/" + m).set(o.adj[id][m]).catch(() => {});
-    logAct(`${lbl(o)}: plan ${v > 0 ? "+" : ""}${v} gün (${m})`); invalidatePlan(); drawSheet(); drawOrders(); toast(`${v > 0 ? "+" : ""}${v} gün ✓ — sonraki işler de kaydı`); }
-  else if (a === "pl-done") { const o = orders.find(x => x.id === S.sheet); if (!o) return; if (S.sdirty) return toast("Önce değişiklikleri kaydedin");
-    const l = o.lines.find(x => x.id === b.dataset.id); if (!l || !confirm(`${l.pn || l.k} · ${colName(l)} bitti mi? (${l.qty} adet yapıldı sayılır)`)) return;
-    o.lines.forEach(x => { if (x === l || (x.comp && x.comp.of === l.id)) x.done = x.qty; });
-    if (o.run) delete o.run[l.id]; if (o.adj) delete o.adj[l.id]; cache();
-    if (ordRef) ordRef.child(o.id).update({ lines: JSON.parse(JSON.stringify(o.lines)), ["run/" + l.id]: null, ["adj/" + l.id]: null }).catch(() => toast("Firebase'e yazılamadı"));
-    logAct(`${lbl(o)}: ✓ ${l.pn || l.k} · ${colName(l)} bitti (${l.qty})`); invalidatePlan(); S.draft = mkDraft(o); drawSheet(); drawOrders(); }
-  else if (a === "pl-start") { const o = orders.find(x => x.id === S.sheet); if (!o) return; const id = b.dataset.id, m = b.dataset.m, cur = ((o.run || {})[id] || {})[m];
-    const v = prompt("Başlangıç tarihi (GG.AA.YYYY):", cur ? new Date(cur).toLocaleDateString("tr-TR") : ""); if (v == null) return;
-    const mm = String(v).trim().match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/); if (!mm) return toast("Tarih biçimi: 28.11.2026");
-    const at = new Date(+mm[3], +mm[2] - 1, +mm[1], 8).getTime(); if (!(at > 0) || at > Date.now()) return toast("Geçersiz tarih");
-    o.run = o.run || {}; o.run[id] = { ...(o.run[id] || {}), [m]: at }; cache(); if (ordRef) ordRef.child(o.id).child("run/" + id + "/" + m).set(at).catch(() => {});
-    logAct(`${lbl(o)}: başlangıç ${v} (${m})`); invalidatePlan(); drawSheet(); drawOrders(); }
-  else if (a === "cplan") { const c = b.dataset.c; if (S.sheet && !closeSheet()) return; S.cpC = c || ""; go("cplan"); }
   else if (a === "cplan-menu") { if (!leaveOk()) return; S.order = null; S.cpC = ""; go("cplan"); }
-  else if (a === "cp-make") { const mid = b.dataset.m, c = b.dataset.c, w = +b.dataset.w || 0, m = looms[mid]; if (!m) return;
-    if (colorPlans[mid] && !confirm(`${mid} için zaten plan var (${colorPlans[mid].color}). Değiştirilsin mi?`)) return;
-    if (!colorPlans[mid] && !confirm(`${mid} makinesi mevcut işleri bitince ${c} rengine geçecek şekilde planlansın mı?${m.width === 140 ? `\n(${w + 1}. kanat)` : ""}\nAtölye bu planı makine sayfasında görür.`)) return;
-    const p = { color: c, wing: w, at: Date.now(), by: meName() }; colorPlans[mid] = p; try { localStorage.setItem("kale_color_plans_cache", JSON.stringify(colorPlans)); } catch {}
-    if (cplanRef) cplanRef.child(mid).set(p).catch(() => toast("Plan yazılamadı")); logAct(`🎨 ${mid} → ${c} renk değişimi planlandı`); invalidatePlan(); render(true); }
-  else if (a === "cp-del") { const mid = b.dataset.m, p = colorPlans[mid]; if (!p || !confirm(`${mid} → ${p.color} planı iptal edilsin mi?`)) return; delete colorPlans[mid]; try { localStorage.setItem("kale_color_plans_cache", JSON.stringify(colorPlans)); } catch {} if (cplanRef) cplanRef.child(mid).remove().catch(() => {}); logAct(`🎨 ${mid} → ${p.color} planı iptal`); invalidatePlan(); render(true); }
   else if (a === "off-add") { const d = $("offd").value || (b.dataset.v === "today" ? isoOf(new Date()) : ""); if (!d) return toast("Tarih seçin"); const note = cleanName(($("offn") || {}).value || "") || (b.dataset.v === "today" ? "Bugün çalışılmadı" : "");
     offDays[d] = { by: meName(), note }; try { localStorage.setItem("kale_off_days_cache", JSON.stringify(offDays)); } catch {} if (offRef) offRef.child(d).set(offDays[d]).catch(() => {}); logAct(`🚫 Çalışılmayan gün: ${fmtDue(d)}${note ? " (" + note + ")" : ""}`); invalidatePlan(); render(true); toast("Bütün planlar 1 iş günü kaydı"); }
   else if (a === "off-del") { const d = b.dataset.v; delete offDays[d]; try { localStorage.setItem("kale_off_days_cache", JSON.stringify(offDays)); } catch {} if (offRef) offRef.child(d).remove().catch(() => {}); logAct(`Çalışılmayan gün silindi: ${fmtDue(d)}`); invalidatePlan(); render(true); }
@@ -2325,10 +2123,7 @@ document.addEventListener("click", e => {
     const x = orders.find(y => y.id === S.sheet);
     if (x && confirm("Kayıt silinsin mi?")) { logAct(`Silindi: ${lbl(x)}`); closeSheet(true); orders = orders.filter(y => y.id !== x.id); cache(); ordRef?.child(x.id).remove().catch(() => toast("Firebase'den silinemedi")); drawOrders(); toast("Silindi"); }
   }
-  else if (a === "open") { const x = orders.find(y => y.id === b.dataset.id); S.order = x ? clone(x) : null; S.dirty = false; go("order"); }
   else if (a === "addmore") go("prod");
-  else if (a === "show") go("res");
-  else if (a === "more") { S.all[b.dataset.id] = true; render(true); }
   else if (a === "save") { if (!o || o.saved || !o.lines.length) return; const st = commitNew(); S.order = null; S.dirty = false; S.retSheet = null; go("home"); openSheet(st.id); toast("Sipariş kaydedildi ✓ — makineyi makine sayfasında bağlayın" + dupMsg(st)); }   /* (2026-12-06) yeni sipariş Özet'te biter; kart penceresi 🗓 Plan açık gelir, öneri oradan */
   else if (a === "delord") { if (confirm("Bu sipariş silinsin mi?")) { S.retSheet = null; logAct(`Silindi: ${lbl(o)}`); orders = orders.filter(x => x.id !== o.id); cache(); ordRef?.child(o.id).remove().catch(() => toast("Firebase'den silinemedi")); S.order = null; S.dirty = false; go("home"); } }
   else if (a === "del-line") { o.lines = o.lines.filter(l => l.id !== b.dataset.id && !(l.comp && l.comp.of === b.dataset.id)); persist(); render(true); }
@@ -2347,16 +2142,6 @@ document.addEventListener("click", e => {
   }
   else if (a === "smp-tg") { withOrd(x => { if (x.smp) delete x.smp; else x.smp = { t: "", d: "" }; }); drawSheet(); }
   else if (a === "ctn-tg") { withOrd(x => { if (x.ctn) delete x.ctn; else x.ctn = { no: "", eta: "" }; }); drawSheet(); }
-  else if (a === "bind") {
-    const ln = o.lines.find(x => x.id === b.dataset.line), m = b.dataset.m; if (!ln || !(ln.asg && ln.asg[m] !== undefined)) return toast("Önce makineye atayın (öneri)");
-    const on = !isBound(ln, m), grp = o.lines.filter(x => x === ln || (x.comp && x.comp.of === ln.id && x.comp.m === m));   /* eşlik eden satır birlikte */
-    grp.forEach(x => { x.bound = x.bound || {}; if (on) x.bound[m] = Date.now(); else delete x.bound[m]; if (!Object.keys(x.bound).length) delete x.bound; });
-    persist(); render(true); toast(on ? `🔗 ${m} makinesine bağlandı (onaylandı)` : "Onay kaldırıldı");
-  }
-  else if (a === "asg") {
-    const ln = o.lines.find(x => x.id === b.dataset.line), m = b.dataset.m; if (!ln || !looms[m]) return;
-    setAsg(o, ln, m, ln.asg?.[m] === undefined); persist(); render(true);
-  }
   else if (a === "back") {
     const prev = { cplan:"home", archive:"home", tasks:"home", acts:"home", backup:"home", report:"home", today:"home", custmgr:"home", cust:"home", prod: o?.lines.length ? "order" : (o?.saved ? "home" : "cust"), color:"prod", order: o && !o.saved ? "prod" : "home", res:"order" }[S.view];
     if (!prev) return;
@@ -2429,7 +2214,7 @@ document.addEventListener("change", e => {
   else if (c.contains("st-dd")) { withOrd(o => { const st = arr(o.steps).find(y => y.id === e.target.dataset.id); if (st) st.d = e.target.value || ""; }); drawSheet(); }
 });
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { $("menuOv").classList.remove("open"); closeSheet(); hideHov(); }
+  if (e.key === "Escape") { if ($("phOv").classList.contains("open")) { $("phOv").classList.remove("open"); return; } if ($("pfOv").classList.contains("open")) { closeProfile(); return; } $("menuOv").classList.remove("open"); closeSheet(); hideHov(); }
   else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("st-new")) addStepFromInput();
   else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("ps-t")) e.target.blur();
 });

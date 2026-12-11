@@ -175,6 +175,7 @@ const ids = Object.entries(BRANCHES).flatMap(([b, o]) => Array.from({ length:o.c
 const WARP_DEF = ["BEYAZ", "SİYAH"];
 const STT = { active:{}, talk:{}, quote:{}, think:{}, hold:{}, done:{} };
 let looms = {}, orders = [];
+const wingsOf = m => m.width === 140 ? [m.colors[0], m.colors[3]] : [m.colors[0]];   /* ana renk(ler): 140 cm iki kanat */
 function applyExtraColors(list) {
   Object.keys(COLORS).forEach(k => { if (!FIXED_COLOR_NAMES.has(k)) delete COLORS[k]; });
   const arr = Array.isArray(list) ? list : Object.values(list || {});
@@ -196,20 +197,9 @@ function norm(l, id) {
   m.warps = [0, 1].map(i => (w[i] in WARPS ? w[i] : WARP_DEF[i]));
   return m;
 }
-const wingsOf = m => m.width === 140 ? [m.colors[0], m.colors[3]] : [m.colors[0]];
-const dailyRate = l => (DAILY[l.width] || DAILY[200])[l.extra === "spingel" ? "spingel" : "simli"];
 const arr = x => Array.isArray(x) ? x : Object.values(x || {});
 const rem = l => Math.max(0, (l.qty || 0) - (l.done || 0));
-function lineM(ln, m) {
-  const e = (ln.mt || {})[m?.id]; if (!e) return null;
-  const R = rem(ln); let [ac, len] = e;
-  if (!ac) return Math.round(R * len * 10) / 10;
-  const hit = (m.width === 140 ? [m.colors[0], m.colors[3]] : [m.colors[0]]).filter(c => c === ln.color).length;
-  if (m.width === 140 && ac === 2 && (ln.color2 || hit === 1)) ac = 1;
-  return Math.round(Math.ceil(R / ac) * len * 10) / 10;
-}
 const normOrder = x => ({ ...x, ...(x.stt === "sample" ? { smp: x.smp || { t: "", d: "" } } : {}), saved: true, todos: undefined, stt: x.stt === "pot" ? "talk" : x.stt === "sample" ? (arr(x.lines).length ? undefined : "talk") : (x.stt || (x.pot ? "talk" : undefined)), pot: undefined, steps: x.steps ? arr(x.steps) : (x.next && (x.next.t || x.next.d) ? [{ id: "n0", t: x.next.t || "Hatırlatma", d: x.next.d || "", ok: false }] : []), next: undefined, lines: arr(x.lines).map(l => ({ ...l, done: planDone(l), ok: arr(l.ok), asg: l.asg || {} })) });
-const isBound = (l, m) => !!(l.bound && l.bound[m]) && rem(l) > 0;
 const TENT = ["talk", "quote", "think"];   /* henüz kesin sipariş olmayanlar (raporda ayrı bölüm) */
 const stOf = o => {
   const s = o.stt && STT[o.stt] ? o.stt : (o.stt === "pot" ? "talk" : ""); if (s && s !== "active") return s; if (!o.lines.length) return "talk"; return o.lines.every(l => rem(l) === 0) ? "done" : "active"; };

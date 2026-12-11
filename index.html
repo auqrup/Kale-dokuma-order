@@ -666,22 +666,7 @@ function cardHtml(l) {
 /* ---------- Siparişler (kale_siparis_v1: sadece OKUMA) ---------- */
 const arr = x => Array.isArray(x) ? x : Object.values(x || {});
 const wingsOf = l => l.width === 140 ? [l.colors[0], l.colors[3]] : [l.colors[0]];
-const hitOf = (ln, l) => wingsOf(l).filter(c => c === ln.color).length;
-/* Şu anki renkle yapılabilir mi? (140'ta tek kanat yeterli, tam-en ürünlerde iki kanat da aynı olmalı) */
-/* Satırın bu makinede tahmini tezgah metresi (kalan adet üzerinden); mt siparis.html tarafından yazılır */
-/* Üretim süresi: günlük üretim tablosu DAILY shared.js içindedir. Özellik seçilmemişse SİMLİ varsayılır. */
-const dailyRate = l => (DAILY[l.width] || DAILY[200])[l.extra === "spingel" ? "spingel" : "simli"];
-const unsetExtra = l => l.width !== 200 && l.extra !== "spingel" && l.extra !== "simli";
 const fmtDays = d => `${String(Math.max(0.1, Math.round(d * 10) / 10)).replace(".", ",")} gün`;
-const daysTxt = (l, m) => `≈ ${fmtDays(m / dailyRate(l))}${unsetExtra(l) ? " (simli varsayıldı)" : ""}`;
-function lineM(ln, l) {
-  const e = (ln.mt || {})[l.id]; if (!e) return null;
-  const R = (ln.qty || 0) - (ln.done || 0); let [ac, len] = e;
-  if (!ac) return Math.round(R * len * 10) / 10;
-  if (l.width === 140 && ac === 2 && hitOf(ln, l) === 1) ac = 1;
-  return Math.round(Math.ceil(R / ac) * len * 10) / 10;
-}
-const fits = (ln, l) => { const n = wingsOf(l).length, h = hitOf(ln, l); return h === n || (h > 0 && !ln.full); };
 /* ===================== SİPARİŞLER v2 (2026-12-06, sahibin yeni kuralı) =====================
    Bir makineye UYGUN sipariş = ürünü bu makinenin enine/tipine uyan satır (ln.mt[makine], siparis.html yazar) — RENK ÖNEMSİZ.
    Burada 🔗 BAĞLANIR ve bu makinede yapılacak ADET yazılır: ln.bound[m] = zaman, ln.bq[m] = adet (bindLine — bu sayfanın siparişe yazdığı TEK yer).
