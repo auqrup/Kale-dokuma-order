@@ -400,6 +400,9 @@ body.dirty main{padding-bottom:90px}
 .phb .dl{color:var(--stop)}.phb .cl{background:var(--ac);color:#1a1405;border-color:var(--ac)}
 .phwrap{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;min-height:0}
 .phwrap img{max-width:100%;max-height:100%;object-fit:contain}
+.phnote{flex-shrink:0;display:flex;flex-direction:column;gap:3px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:#121820;border-top:1px solid var(--bd)}
+.phnote textarea{width:100%;resize:none;font-size:.9rem}.phnote small{font-size:.66rem;color:var(--mu);font-weight:700;min-height:.8rem}
+.pth .pn{position:absolute;top:3px;right:4px;font-size:.75rem;filter:drop-shadow(0 1px 2px #000)}
 .phwrap.z{display:block}.phwrap.z img{max-width:none;max-height:none;width:200%}
 .cmc .phm{position:absolute;top:6px;right:8px;font-size:.72rem;font-weight:800}
 .cuslnk{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline dotted color-mix(in srgb,var(--ac) 70%,transparent);text-underline-offset:5px;text-decoration-thickness:2px}.cuslnk:hover{color:var(--ac)}
@@ -513,8 +516,9 @@ body *{visibility:hidden}
 <div class="ovl" id="pfOv"><div class="shs" id="pfBox"></div></div>
 <input type="file" id="phIn" accept="image/*" capture="environment" style="display:none">
 <div id="phOv" class="phov" aria-hidden="true"><div class="phbar"><div class="pht"><b id="phName"></b><small id="phInfo"></small></div>
-  <div class="phb"><button type="button" data-ph="zoom" title="Yakınlaştır / sığdır">🔍</button><button type="button" data-ph="del" class="dl">🗑 Sil</button><button type="button" data-ph="close" class="cl">✕ Kapat</button></div></div>
-  <div class="phwrap" id="phWrap"><img id="phImg" alt=""></div></div>
+  <div class="phb"><button type="button" data-ph="zoom" title="Yakınlaştır / sığdır">🔍</button><button type="button" data-ph="dl" title="Cihaza kaydet">⬇</button><button type="button" data-ph="share" id="phShare" title="Paylaş">📤</button><button type="button" data-ph="del" class="dl" title="Sil">🗑</button><button type="button" data-ph="close" class="cl">✕</button></div></div>
+  <div class="phwrap" id="phWrap"><img id="phImg" alt=""></div>
+  <div class="phnote"><textarea id="phNote" class="inp" rows="2" maxlength="500" placeholder="📝 Not ekle (örn. görüşme özeti, istenen renkler…)"></textarea><small id="phNs"></small></div></div>
 <div class="ovl" id="cpOv"><div class="shs" id="cpBox"></div></div>
 <div class="ovl" id="menuOv"><div class="shs">
   <div class="shh"><h2>Menü</h2><button type="button" class="sx" data-act="menu-close">✕ Kapat</button></div>
@@ -1012,7 +1016,7 @@ function phThumbs(n) {
   const k = custKey(n), ix = Object.entries(custPhIdx[k] || {}).sort((a, b) => b[1] - a[1]);
   if (ix.some(([id]) => !(phCache[k] || {})[id]) && phRef && !phLoad[k]) { phLoad[k] = true; phRef.child(k).once("value").then(s => { phCache[k] = s.val() || {}; phLoad[k] = false; const L = $("phList"); if (L && S.pf && custKey(S.pf) === k) L.innerHTML = phThumbs(S.pf); }).catch(() => { phLoad[k] = false; }); }
   return `<button type="button" class="phadd" data-act="ph-add">📷 Fotoğraf çek</button>` + ix.map(([id, at]) => { const v = (phCache[k] || {})[id];
-    return v && v.d ? `<button type="button" class="pth" data-act="ph-view" data-v="${esc(id)}"><img src="${v.d}" alt=""><small>${new Date(at).toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" })}</small></button>` : `<span class="pth ld">…</span>`; }).join("");
+    return v && v.d ? `<button type="button" class="pth" data-act="ph-view" data-v="${esc(id)}" title="${esc(v.t || "")}"><img src="${v.d}" alt="">${v.t ? '<span class="pn">📝</span>' : ""}<small>${new Date(at).toLocaleDateString("tr-TR", { day: "2-digit", month: "2-digit" })}</small></button>` : `<span class="pth ld">…</span>`; }).join("");
 }
 const phLoad = {};
 function phShrink(file) {   /* uzun kenar en fazla 1600 px, JPEG %72 */
@@ -1024,8 +1028,19 @@ function phShrink(file) {   /* uzun kenar en fazla 1600 px, JPEG %72 */
 function phView(n, id) {
   const k = custKey(n), v = (phCache[k] || {})[id]; if (!v) return;
   PH.k = k; PH.id = id; PH.n = n; $("phName").textContent = "📷 " + n; $("phInfo").textContent = new Date(v.at).toLocaleString("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) + (v.by ? " · " + v.by : "");
-  $("phImg").src = v.d; $("phWrap").classList.remove("z"); $("phOv").classList.add("open");
+  $("phImg").src = v.d; $("phWrap").classList.remove("z"); $("phNote").value = v.t || ""; $("phNs").textContent = v.t ? "" : "Not yazınca kendiliğinden kaydedilir";
+  $("phShare").style.display = navigator.share ? "" : "none"; $("phOv").classList.add("open");
 }
+/* 📝 fotoğraf notu: yazmayı bırakınca (~0,8 sn) ya da kapatınca kaydedilir → customer_photos/<k>/<id>/t */
+let phNT = null;
+function phNoteSave() {
+  clearTimeout(phNT); const { k, id } = PH, v = (phCache[k] || {})[id]; if (!v) return;
+  const t = $("phNote").value.trim().slice(0, 500); if (t === (v.t || "")) return;
+  v.t = t; if (phRef) phRef.child(k).child(id).child("t").set(t || null).then(() => { $("phNs").textContent = "Not kaydedildi ✓"; const L = $("phList"); if (L && S.pf) L.innerHTML = phThumbs(S.pf); }).catch(() => { $("phNs").textContent = "Not kaydedilemedi (bağlantı?)"; });
+}
+$("phNote").addEventListener("input", () => { $("phNs").textContent = "…"; clearTimeout(phNT); phNT = setTimeout(phNoteSave, 800); });
+const phFileName = () => { const v = (phCache[PH.k] || {})[PH.id] || {}, d = new Date(v.at || Date.now()), p = n => String(n).padStart(2, "0"); return `${String(PH.n || "musteri").replace(/[^\wğüşıöçĞÜŞİÖÇ -]/g, "").trim().replace(/\s+/g, "-")}-not-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.jpg`; };
+async function phBlob() { const v = (phCache[PH.k] || {})[PH.id]; return v ? (await fetch(v.d)).blob() : null; }
 $("phIn").addEventListener("change", async () => {
   const f = $("phIn").files && $("phIn").files[0], n = S.pf; if (!f || !n) return;
   if (!phRef) return toast("Bağlantı yok — fotoğraf kaydedilemedi");
@@ -1040,7 +1055,17 @@ $("phIn").addEventListener("change", async () => {
 document.addEventListener("click", e => {
   const b = e.target.closest("#phOv [data-ph]"); if (!b) return; const a = b.dataset.ph;
   if (a === "zoom") $("phWrap").classList.toggle("z");
-  else if (a === "close") $("phOv").classList.remove("open");
+  else if (a === "close") { phNoteSave(); $("phOv").classList.remove("open"); }
+  else if (a === "dl") {   /* ⬇ cihaza kaydet (bilgisayar / Android: İndirilenler; iPhone: resim açılır → uzun bas → Fotoğraflara Kaydet) */
+    const v = (phCache[PH.k] || {})[PH.id]; if (!v) return; const x = document.createElement("a"); x.href = v.d; x.download = phFileName(); document.body.appendChild(x); x.click(); x.remove();
+  }
+  else if (a === "share") {   /* 📤 telefonun paylaş menüsü (WhatsApp, Telegram, e-posta…) — fotoğraf + not */
+    (async () => { try { const bl = await phBlob(); if (!bl) return; const f = new File([bl], phFileName(), { type: "image/jpeg" }), v = (phCache[PH.k] || {})[PH.id] || {}, txt = `${PH.n}${v.t ? " — " + v.t : ""}`;
+      if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: PH.n, text: txt });
+      else if (navigator.share) { await navigator.share({ title: PH.n, text: txt }); toast("Bu cihaz fotoğraf paylaşamıyor — ⬇ ile kaydedip gönderin"); }
+      else toast("Paylaşım desteklenmiyor — ⬇ ile kaydedin");
+    } catch (e) { if (e && e.name !== "AbortError") toast("Paylaşılamadı"); } })();
+  }
   else if (a === "del") {
     if (!confirm(`${PH.n}: bu fotoğraf silinsin mi?\n\n(Önce bilgileri sisteme aktardığınızdan emin olun.)`)) return;
     const { k, id } = PH; if (phCache[k]) delete phCache[k][id]; if (custPhIdx[k]) delete custPhIdx[k][id];
@@ -2214,7 +2239,7 @@ document.addEventListener("change", e => {
   else if (c.contains("st-dd")) { withOrd(o => { const st = arr(o.steps).find(y => y.id === e.target.dataset.id); if (st) st.d = e.target.value || ""; }); drawSheet(); }
 });
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape") { if ($("phOv").classList.contains("open")) { $("phOv").classList.remove("open"); return; } if ($("pfOv").classList.contains("open")) { closeProfile(); return; } $("menuOv").classList.remove("open"); closeSheet(); hideHov(); }
+  if (e.key === "Escape") { if ($("phOv").classList.contains("open")) { phNoteSave(); $("phOv").classList.remove("open"); return; } if ($("pfOv").classList.contains("open")) { closeProfile(); return; } $("menuOv").classList.remove("open"); closeSheet(); hideHov(); }
   else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("st-new")) addStepFromInput();
   else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("ps-t")) e.target.blur();
 });
