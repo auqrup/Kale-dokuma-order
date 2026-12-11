@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>SİPARİŞ YÖNLENDİRME</title>
+<title>KALE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -233,6 +233,22 @@ body.hm .tools{display:flex}
 body.hm header{position:static}
 @media(min-width:900px){body.hm header{position:sticky;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 16px}}
 body.hm main{max-width:1560px}
+/* ===== (2026-12-11) BAŞLIK + ANA SAYFA ÜST BÖLÜMÜ ===== */
+.brand{display:inline-flex;gap:.06em;font-size:1.55rem;font-weight:800;letter-spacing:.22em;line-height:1;margin:0}
+.brand span{display:inline-block;background:linear-gradient(100deg,#b8862f 0%,#f6d58d 30%,#fff6dc 45%,#f0c674 60%,#a87a28 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:brIn .7s cubic-bezier(.2,.8,.2,1) both,brSh 7s ease-in-out infinite;animation-delay:calc(var(--i)*90ms),calc(1.2s + var(--i)*120ms);filter:drop-shadow(0 2px 10px rgba(240,198,116,.25))}
+@keyframes brIn{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes brSh{0%,62%{background-position:100% 0}88%,100%{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.brand span{animation:none}}
+body.hm .nav [data-act="home"]{display:none}
+#ocnt,#octy{flex:1 1 100%}
+.hbar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible!important;gap:7px}
+.hbar .hc{min-width:0}
+@media(min-width:700px){.hbar{grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}}
+.hcty{flex-wrap:wrap;overflow:visible!important;padding:2px 0 2px!important}
+.cfc.cmore{border-style:dashed;color:var(--ac);font-weight:800}
+body.hm header{flex-direction:row;flex-wrap:wrap;align-items:center;gap:10px 12px}body.hm .hb{flex:1 1 auto;justify-content:flex-start;gap:12px}body.hm .nav{margin-left:auto;flex-wrap:nowrap}body.hm .tools,body.hm #bkBar{flex:1 1 100%}
+@media(min-width:900px){body.hm header{padding:12px 18px}}
 .hshown{font-size:.72rem;color:var(--mu);font-weight:600;text-align:center;margin:0 0 8px}
 .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:10px}
 @media(min-width:700px){.ogrid{grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}}
@@ -526,11 +542,10 @@ body *{visibility:hidden}
 <body>
 <header>
   <div class="hb">
-    <h1>📋 SİPARİŞ YÖNLENDİRME</h1>
+    <h1 class="brand" aria-label="KALE"><span style="--i:0">K</span><span style="--i:1">A</span><span style="--i:2">L</span><span style="--i:3">E</span></h1>
     <div class="sync" id="sync">Bağlanıyor</div>
   </div>
   <div class="nav">
-    <button class="nb" data-act="back">← Geri</button>
     <button class="nb" data-act="home">🏠 Ana sayfa</button>
     <button class="nb" data-act="menu">☰ Menü</button>
     <button class="nb" data-act="bell" aria-label="Hareketler">🔔<span id="bellN" class="bn" style="display:none"></span></button>
@@ -1248,7 +1263,7 @@ function drawOrders() {
   const fc = $("fclr"); if (fc) fc.classList.toggle("on", !!(S.hq.trim() || S.hf !== "all" || S.hst !== "all" || (S.hc && S.hc !== "all")));
   const paySum = byStt.filter(o => payWait(o)).reduce((t, o) => t + (payRest(o) || 0), 0);
   $("ocnt").innerHTML = [["all", "Tümü", "📋", "#9aa3b0"], ["late", "Geciken", "⏰", "#f87171"], ["next", "Adımı var", "➡", "#f0c674"], ["prf", "Proforma", "🧾", "#fda4af"], ["frm", "Form", "📄", "#f9a8d4"], ["pay", "Ödeme", "💵", "#fbbf24"], ["ctn", "Konteyner", "🚢", "#7dd3fc"], ["shp", "Sevkiyat", "📦", "#c4a3ff"], ["smp", "Numune", "🧵", "#5eead4"], ["arch", "Arşive hazır", "🗄", "#94a3b8"]].map(([k, t, ic, c]) => {
-    const n = cnt(k); if (k === "arch" && !n && S.hf !== "arch") return "";
+    const n = cnt(k); if (!n && k !== "all" && S.hf !== k) return "";   /* (2026-12-11) 0 olan kutucuk gizli */
     return `<button type="button" class="hc${S.hf === k ? " on" : ""}${n || k === "all" ? "" : " z"}" style="--tc:${c}" data-act="hf" data-v="${k}"><span class="ti">${ic}</span><b>${n}${k === "pay" && paySum ? `<small>${money(paySum)}</small>` : ""}</b><span class="tl">${t}</span></button>`;
   }).join("");
   const sc = k => base.filter(o => info.get(o.id).stt === k).length;
@@ -1262,7 +1277,12 @@ function drawOrders() {
     const any = live().some(o => countryOf(o.cust)), L = [...cnt.entries()].sort((a, b) => (a[0] === "__none") - (b[0] === "__none") || b[1].n - a[1].n);
     if (S.hc !== "all" && !cnt.has(S.hc)) L.push([S.hc, { c: S.hc === "__none" ? "" : (countryChoices().find(c => ckey(c) === S.hc) || S.hc), n: 0 }]);
     const el = $("octy"); el.style.display = any ? "" : "none";
-    el.innerHTML = any ? `<button type="button" class="cfc${S.hc === "all" ? " on" : ""}" data-act="hc" data-v="all">🌐 Tümü</button>` + L.map(([k, v]) => `<button type="button" class="cfc${S.hc === k ? " on" : ""}" data-act="hc" data-v="${esc(k)}">${flagOf(v.c)} ${esc(v.c || NO_COUNTRY)} <b>${v.n}</b></button>`).join("") : "";
+    /* (2026-12-11) ilk N ülke (PC 6, telefon 4) + "＋N ülke" ile hepsi; yatay kaydırma yok */
+    const TOP = window.innerWidth < 700 ? 4 : 6, hid = S.hcx ? 0 : Math.max(0, L.length - TOP);
+    const vis = S.hcx || hid <= 1 ? L : L.slice(0, TOP).concat(L.slice(TOP).filter(([k]) => k === S.hc));
+    const chip = ([k, v]) => `<button type="button" class="cfc${S.hc === k ? " on" : ""}" data-act="hc" data-v="${esc(k)}">${flagOf(v.c)} ${esc(v.c || NO_COUNTRY)} <b>${v.n}</b></button>`;
+    el.innerHTML = any ? `<button type="button" class="cfc${S.hc === "all" ? " on" : ""}" data-act="hc" data-v="all">🌐 Tümü</button>` + vis.map(chip).join("")
+      + (S.hcx ? `<button type="button" class="cfc cmore" data-act="hcx">▴ Daralt</button>` : hid > 1 ? `<button type="button" class="cfc cmore" data-act="hcx">＋${hid - (vis.length - TOP)} ülke ▾</button>` : "") : "";
   }
   document.querySelectorAll('[data-act="hv"]').forEach(x => x.classList.toggle("on", x.dataset.v === S.hv));
   const archBar = S.hf === "arch" && shown.length ? `<div class="archbar">🗄 Bu ${shown.length} sipariş ${ARCH_DAYS}+ gündür tamam ve açık işi yok.<button type="button" class="primary" data-act="arch-all">🗄 Hepsini arşivle</button></div>` : "";
@@ -1272,10 +1292,10 @@ function drawOrders() {
   box.innerHTML = archBar + (shown.length ? (S.hv === "board" ? boardHtml(shown, info) : `<div class="ogrid">${sortOrders(shown, S.hs).map((o, i) => ocard(o, false, i)).join("")}</div>`) : `<div class="empty">${orders.length ? "Sonuç bulunamadı." : "Henüz kayıtlı sipariş yok."}</div>`);
 }
 const toolsHtml = () => `<button type="button" class="tb pri" data-act="new">➕ Yeni</button><button type="button" class="tb" data-act="today" aria-label="Bugün">📅<b id="tdn"></b></button><button type="button" class="tb" data-act="tasks" aria-label="Görevler">📝<b id="tkn"></b></button><span class="seg"><button type="button" data-act="hv" data-v="grid" title="Kartlar">▦ Kartlar</button><button type="button" data-act="hv" data-v="board" title="Pano">▥ Pano</button></span>
-  <div class="hbar" id="ocnt"></div>
-  <div class="cfl hcty" id="octy"></div>
   <select class="inp hst hs-sel2" id="hst"></select>
-  <div class="tsr"><input class="inp" id="hq" type="search" placeholder="🔎 Ara…" value="${esc(S.hq)}"><button type="button" class="fclr" id="fclr" data-act="fclr" title="Arama, kutucuk, durum ve ülke filtresini temizle">✕ Filtreyi temizle</button><select class="inp hs-sel" id="hs"><option value="due"${S.hs === "due" ? " selected" : ""}>Teslim tarihi</option><option value="new"${S.hs === "new" ? " selected" : ""}>En yeni</option><option value="name"${S.hs === "name" ? " selected" : ""}>Ad</option></select></div>`;
+  <div class="tsr"><input class="inp" id="hq" type="search" placeholder="🔎 Ara…" value="${esc(S.hq)}"><button type="button" class="fclr" id="fclr" data-act="fclr" title="Arama, kutucuk, durum ve ülke filtresini temizle">✕ Filtreyi temizle</button><select class="inp hs-sel" id="hs"><option value="due"${S.hs === "due" ? " selected" : ""}>Teslim tarihi</option><option value="new"${S.hs === "new" ? " selected" : ""}>En yeni</option><option value="name"${S.hs === "name" ? " selected" : ""}>Ad</option></select></div>
+  <div class="hbar" id="ocnt"></div>
+  <div class="cfl hcty" id="octy"></div>`;
 const dateTxt = o => `Oluşturma: ${new Date(o.created).toLocaleDateString("tr-TR")}${o.due ? ` · Tahmini bitiş: ${fmtDue(o.due)}` : ""}`;
 /* (2026-12-06) Ürün satırının makineleri: 🔗 bağlı makine · adet · bitiş (planCompute); atanmamış adet */
 function lineTimeHtml(l, o) {
@@ -2145,8 +2165,9 @@ document.addEventListener("click", e => {
   else if (a === "ord-discard") { if (confirm("Değişiklikler silinsin mi?")) { const x = orders.find(y => y.id === (o && o.id)); S.dirty = false; if (x) { S.order = clone(x); render(true); } else goHome(); } }
   else if (a === "menu") $("menuOv").classList.add("open")
   else if (a === "menu-close") $("menuOv").classList.remove("open")
+  else if (a === "hcx") { S.hcx = !S.hcx; drawOrders(); }
   else if (a === "fclr") { S.hq = ""; S.hf = "all"; S.hst = "all"; S.hc = "all"; const q = $("hq"); if (q) q.value = ""; const s = $("hst"); if (s) s.value = "all"; drawOrders(); }
-  else if (a === "hc") { S.hc = b.dataset.v === S.hc ? "all" : b.dataset.v; drawOrders(); }
+  else if (a === "hc") { S.hc = b.dataset.v === S.hc ? "all" : b.dataset.v; S.hcx = false; drawOrders(); }
   else if (a === "hv") { S.hv = b.dataset.v; try { localStorage.setItem("kale_home_view", S.hv); } catch {} drawOrders(); }
   else if (a === "hf") { S.hf = S.hf === b.dataset.v ? "all" : b.dataset.v; drawOrders(); }
   else if (a === "cplan-menu") { if (!leaveOk()) return; S.order = null; S.cpC = ""; go("cplan"); }
