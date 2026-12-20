@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>KALE DOKUMA TAKİP</title>
+<title>KALE · Makineler</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -189,6 +189,7 @@ button.stat{color:inherit;cursor:pointer;font:inherit}
 .oi{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;margin-bottom:7px;display:flex;flex-direction:column;gap:4px}
 .oh{display:flex;align-items:center;gap:7px}
 .oh b{flex:1;font-size:.92rem;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cb{display:inline-flex;align-items:baseline;gap:6px;max-width:100%;min-width:0}.oh .cb{display:flex}.cb .cbn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cb .ono{flex:none;color:var(--ac);font-size:.8rem;font-weight:800}
 .oi small{color:var(--mu);font-size:.76rem;font-weight:600}
 .oi .os{font-size:.8rem;font-weight:700}
 .oi .ok{color:var(--run)}.oi .mid{color:var(--yarn)}.oi .bad{color:var(--mu)}.oi .warn{color:var(--stop)}
@@ -266,6 +267,61 @@ body{background:radial-gradient(900px 420px at 12% -8%,rgba(52,211,153,.13),tran
 .overlay.open{animation:kFade .18s ease}.overlay.open>.sheet{animation:kUp .26s cubic-bezier(.2,.8,.2,1)}
 .filter-btn,.branch-btn{transition:transform .1s,background .15s}.filter-btn:active,.branch-btn:active{transform:scale(.96)}
 @media (prefers-reduced-motion:reduce){.overlay.open,.overlay.open>.sheet{animation:none}.stat .sbar u{transition:none}}
+/* ===================== (2026-12-15) GÖRSEL YENİLEME: başlık, halka, ışıklı durum kutuları, süzgeç çubuğu, kart ışıması ===================== */
+body{background:radial-gradient(700px 360px at 8% -6%,rgba(52,211,153,.16),transparent 65%),radial-gradient(700px 380px at 96% -4%,rgba(240,198,116,.12),transparent 62%),radial-gradient(900px 500px at 50% 120%,rgba(124,92,201,.10),transparent 70%),var(--page);background-attachment:fixed}
+header{padding:14px 12px 10px;gap:12px}
+.brw{display:flex;align-items:baseline;gap:10px}
+.brand{display:inline-flex;gap:.06em;font-size:1.6rem;font-weight:800;letter-spacing:.22em;line-height:1}
+.brand span{display:inline-block;background:linear-gradient(100deg,#b8862f 0%,#f6d58d 30%,#fff6dc 45%,#f0c674 60%,#a87a28 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brIn .7s cubic-bezier(.2,.8,.2,1) both,brSh 7s ease-in-out infinite;animation-delay:calc(var(--i)*90ms),calc(1.2s + var(--i)*120ms);filter:drop-shadow(0 2px 10px rgba(240,198,116,.28))}
+@keyframes brIn{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes brSh{0%,62%{background-position:100% 0}88%,100%{background-position:0 0}}
+.eyb{font-size:.62rem;font-weight:800;letter-spacing:.28em;color:var(--mu)}
+.hero{display:flex;gap:10px;align-items:stretch;padding:10px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06)}
+.ring{position:relative;flex:none;width:104px;display:grid;place-items:center}
+.ring svg{width:100px;height:100px;transform:rotate(-90deg);filter:drop-shadow(0 0 10px rgba(52,211,153,.45))}
+.ring circle{fill:none;stroke-width:4.2;stroke-linecap:round}
+.ring .rt{stroke:rgba(255,255,255,.08)}
+.ring .rv{stroke:var(--run);transition:stroke-dasharray .9s cubic-bezier(.2,.8,.2,1)}
+.ring.lo .rv{stroke:var(--yarn)}.ring.lo svg{filter:drop-shadow(0 0 10px rgba(255,154,77,.45))}
+.ring .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring .rc b{font-size:1.35rem;font-weight:800;line-height:1}
+.ring .rc small{font-size:.54rem;font-weight:800;color:var(--run);letter-spacing:.12em;margin-top:4px}.ring.lo .rc small{color:var(--yarn)}
+.hero .stats{flex:1;grid-template-columns:repeat(2,1fr);gap:7px}
+@media(min-width:700px){.hero .stats{grid-template-columns:repeat(4,1fr)}.ring{width:118px}.ring svg{width:112px;height:112px}}
+.stat{--sc:var(--run);border:1px solid color-mix(in srgb,var(--sc) 30%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 14%,var(--card2)),var(--card) 75%);box-shadow:0 0 22px -6px color-mix(in srgb,var(--sc) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.05);padding:9px 11px 13px;transition:transform .12s,box-shadow .2s,opacity .2s}
+.stat[data-st=stopped]{--sc:var(--stop)}.stat[data-st=yarn]{--sc:var(--yarn)}.stat[data-st=maint]{--sc:var(--mnt)}
+.stat b{font-size:1.6rem;text-shadow:0 0 18px color-mix(in srgb,var(--sc) 70%,transparent)}
+.stat span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sc);margin-right:6px;vertical-align:1px;box-shadow:0 0 8px var(--sc)}
+.stat[data-st=running] span::before{animation:sPulse 2.4s ease-in-out infinite}
+@keyframes sPulse{0%,100%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}60%{box-shadow:0 0 0 6px rgba(52,211,153,0)}}
+.stat.z{opacity:.42;box-shadow:none;filter:saturate(.4)}
+.stat.on{border-color:var(--sc);background:linear-gradient(160deg,color-mix(in srgb,var(--sc) 30%,var(--card2)),var(--card));box-shadow:0 0 0 1px var(--sc),0 0 28px -4px var(--sc)}
+.stick{background:rgba(8,14,16,.82);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.sbox{position:relative;flex:1;min-width:0;display:flex}
+.sbox .search{padding-left:38px;padding-right:38px;border-radius:13px;background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.1);transition:border-color .15s,box-shadow .15s}
+.sbox::before{content:"🔎";position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:.9rem;opacity:.75;pointer-events:none}
+.sbox .search:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px rgba(240,198,116,.18)}
+.sbox .search::-webkit-search-cancel-button{display:none}
+.sclr{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--tx);font-weight:800;cursor:pointer}
+.ibtn{border-radius:13px;background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.1)}
+.branch-btn,.filter-btn{border-radius:99px;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.09);color:#c9cfd8}
+.branch-btn{min-height:38px;padding:8px 14px}
+.filter-btn{min-height:38px}
+.filter-btn[data-filter=all],.filter-btn[data-extra=all]{display:none}
+@media(min-width:700px){.chips{flex-wrap:wrap;overflow:visible;gap:5px}.chips .branch-btn,.chips .filter-btn{padding:8px 12px}}
+.branch-btn.active,.filter-btn.active{background:linear-gradient(180deg,#f6d58d,#e5b45a);border-color:transparent;color:#1a1405;box-shadow:0 4px 14px -4px rgba(240,198,116,.7)}
+.fbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px 7px 12px;border-radius:12px;background:rgba(240,198,116,.08);border:1px solid rgba(240,198,116,.3);animation:kFade .2s ease}
+.fbar .shown{font-size:.78rem;color:var(--tx);text-align:left}.fbar .shown b{color:var(--ac)}
+.fclr{flex:none;border:0;border-radius:99px;padding:8px 14px;font-weight:800;font-size:.8rem;color:#1a1405;background:linear-gradient(180deg,#f6d58d,#e5b45a);cursor:pointer;box-shadow:0 4px 14px -4px rgba(240,198,116,.7)}
+.card{border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 26px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05)}
+.card .body{background:radial-gradient(140% 80% at 50% -10%,color-mix(in srgb,var(--mc,#888) 26%,transparent),transparent 60%)}
+.card .stripe:not(.bot){height:10px;box-shadow:0 2px 14px -2px currentColor}
+.card .badge.full{font-size:.98rem;letter-spacing:.02em;background:rgba(0,0,0,.28);border-color:rgba(255,255,255,.08);border-radius:10px}
+.card.s-stopped{border-color:rgba(248,113,113,.75);box-shadow:0 0 0 1px rgba(248,113,113,.35),0 0 26px -4px rgba(248,113,113,.55)}
+.card.s-yarn{border-color:rgba(255,154,77,.7);box-shadow:0 0 0 1px rgba(255,154,77,.3),0 0 24px -6px rgba(255,154,77,.5)}
+.card.s-maint{border-color:rgba(196,163,255,.65);box-shadow:0 0 0 1px rgba(196,163,255,.28),0 0 24px -6px rgba(196,163,255,.45)}
+@keyframes cWarn{0%,100%{box-shadow:0 0 0 1px rgba(248,113,113,.35),0 0 18px -6px rgba(248,113,113,.45)}50%{box-shadow:0 0 0 1px rgba(248,113,113,.6),0 0 30px -2px rgba(248,113,113,.6)}}
+@media (prefers-reduced-motion:reduce){.brand span,.stat[data-st=running] span::before,.fbar{animation:none!important}.ring .rv{transition:none}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -275,20 +331,22 @@ body{background:radial-gradient(900px 420px at 12% -8%,rgba(52,211,153,.13),tran
 
 <header>
   <div class="top-bar">
-    <h1>🧵 KALE DOKUMA TAKİP</h1>
+    <div class="brw"><h1 class="brand" aria-label="KALE"><span style="--i:0">K</span><span style="--i:1">A</span><span style="--i:2">L</span><span style="--i:3">E</span></h1><small class="eyb">MAKİNELER</small></div>
     <div class="sync off" id="sync"><span class="pulse"></span><span id="syncText">Bağlanıyor</span></div>
   </div>
+  <div class="hero">
+  <div class="ring" id="ring" aria-hidden="true"><svg viewBox="0 0 42 42"><circle class="rt" cx="21" cy="21" r="17"/><circle class="rv" id="ringV" cx="21" cy="21" r="17" pathLength="100" stroke-dasharray="0 100"/></svg><div class="rc"><b id="ringP">%0</b><small id="ringN">0 / 34</small></div></div>
   <div class="stats">
     <button type="button" class="stat" data-st="running" aria-pressed="false"><b id="sRun" style="color:var(--run)">0</b><span>Çalışıyor</span><i class="sbar"><u id="bRun"></u></i></button>
     <button type="button" class="stat" data-st="stopped" aria-pressed="false"><b id="sStop" style="color:var(--stop)">0</b><span>Duruş</span><i class="sbar"><u id="bStop"></u></i></button>
     <button type="button" class="stat" data-st="yarn" aria-pressed="false"><b id="sYarn" style="color:var(--yarn)">0</b><span>İplik Yok</span><i class="sbar"><u id="bYarn"></u></i></button>
     <button type="button" class="stat" data-st="maint" aria-pressed="false"><b id="sMnt" style="color:var(--mnt)">0</b><span>Bakımda</span><i class="sbar"><u id="bMnt"></u></i></button>
   </div>
-  <div class="shown" id="shown" style="display:none"></div>
+  </div>
 </header>
 <div class="stick">
   <div class="srow">
-    <input type="search" id="search" class="search" placeholder="Müşteri, makine veya renk ara..." aria-label="Ara">
+    <div class="sbox"><input type="search" id="search" class="search" placeholder="Müşteri, makine veya renk ara…" aria-label="Ara"><button type="button" class="sclr" id="sclr" aria-label="Aramayı sil" style="display:none">✕</button></div>
     <button type="button" class="ibtn" id="bellBtn" title="Bildirimler" aria-label="Bildirimler">🔔<b class="bn" id="bellN" style="display:none">0</b></button>
     <button type="button" class="ibtn" id="menuBtn" title="Menü" aria-label="Menü">☰</button>
   </div>
@@ -296,7 +354,7 @@ body{background:radial-gradient(900px 420px at 12% -8%,rgba(52,211,153,.13),tran
     <div class="branch-bar" id="branchBar"></div>
     <span class="csep"></span>
     <div class="size-bar">
-      <button class="filter-btn active" data-filter="all">Tüm Boylar</button>
+      <button class="filter-btn active" data-filter="all">Tüm boylar</button>
       <button class="filter-btn" data-filter="140">140 cm</button>
       <button class="filter-btn" data-filter="160">160 cm</button>
       <button class="filter-btn" data-filter="200">200 cm</button>
@@ -310,6 +368,7 @@ body{background:radial-gradient(900px 420px at 12% -8%,rgba(52,211,153,.13),tran
     <span class="csep"></span>
     <button class="filter-btn grp-btn" id="grpBtn" type="button">🧩 Benzer makineler</button>
   </div>
+  <div class="fbar" id="fbar" style="display:none"><span class="shown" id="shown"></span><button type="button" class="fclr" id="fclr">✕ Filtreyi temizle</button></div>
 </div>
 
 <main class="grid" id="grid"></main>
@@ -649,7 +708,7 @@ function cardHtml(l) {
   const stripe = l.width === 140 ? `linear-gradient(90deg,${hexOf(c[0])} 50%,${hexOf(c[3])} 50%)` : hexOf(c[0]);
   return `
   <div class="stripe" style="background:${stripe}"></div>
-  <div class="body">
+  <div class="body" style="--mc:${hexOf(c[0])}">
     <div class="badge full" title="${esc(cur)}">${esc(cur)}</div>
     <div class="top">
       <span class="id">${esc(l.id)}</span>
@@ -676,6 +735,8 @@ const TENT_ST = ["talk", "quote", "think"];
 const invalidatePlan = () => { PLANX = null; };
 const ordList = () => Object.entries(ordersData || {}).filter(([, o]) => o && !o.arch && !TENT_ST.includes(o.stt))
   .map(([oid, o]) => ({ ...o, id: o.id || oid, _oid: oid, lines: Object.entries(o.lines || {}).map(([lk, ln]) => ({ ...ln, _lk: lk })) }));
+/* müşteri adı + SİPARİŞ NO yan yana (aynı müşterinin birden çok siparişini ayırt etmek için); no yoksa sadece ad. Uzun ad kısalır, no hep görünür. */
+const custB = o => `<b class="cb"><span class="cbn">${esc(o.cust)}</span>${o.no ? `<span class="ono">#${esc(o.no)}</span>` : ""}</b>`;
 const planNow = () => PLANX || (PLANX = planCompute(looms, ordList(), offDays, Date.now()));
 const ddm = t => { const d = new Date(t), p = n => String(n).padStart(2, "0"); return p(d.getDate()) + "." + p(d.getMonth() + 1); };
 const remOf = ln => Math.max(0, (ln.qty || 0) - planDone(ln));
@@ -734,7 +795,7 @@ function bndHtml(q, l, i, n) {
   const ln = q.l, o = q.o, now = Date.now(), run = i === 0 && q.start <= now, others = Object.entries(planBq(ln)).filter(([m]) => m !== l.id);
   const pct = Math.min(100, Math.round((q.done || 0) / Math.max(1, q.qty) * 100)), a = `data-oid="${esc(q.oid)}" data-lk="${esc(q.lk)}"`;
   return `<div class="oi bq-it${q.ask ? " ask" : ""}" data-i="${i}">
-    <div class="oh"><span class="grip" title="Sürükleyerek sırayı değiştirin">☰</span><span class="qn">${i + 1}</span><b>${esc(o.cust)}</b><small>${q.ask ? "⚠ bitti mi?" : run ? "▶ çalışıyor" : "sırada"}</small>
+    <div class="oh"><span class="grip" title="Sürükleyerek sırayı değiştirin">☰</span><span class="qn">${i + 1}</span>${custB(o)}<small>${q.ask ? "⚠ bitti mi?" : run ? "▶ çalışıyor" : "sırada"}</small>
       <span class="mv"><button type="button" class="b-mv" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Yukarı">▲</button><button type="button" class="b-mv" data-d="1" ${i === n - 1 ? "disabled" : ""} aria-label="Aşağı">▼</button></span></div>
     <small>${lnName(ln)} · sipariş toplamı ${ln.qty}</small>
     <div class="bdr"><b>${q.done || 0}</b> / ${q.qty} <small>yapıldı · %${pct}</small><div class="jbar"><i style="width:${pct}%"></i></div></div>
@@ -750,7 +811,7 @@ function bndHtml(q, l, i, n) {
 }
 function posHtml(it, l) {
   const { o, ln, open } = it, others = Object.entries(planBq(ln));
-  return `<div class="oi"><div class="oh"><b>${esc(o.cust)}</b><small>${o.due ? "teslim " + esc(o.due.split("-").reverse().join(".")) : ""}</small></div>
+  return `<div class="oi"><div class="oh">${custB(o)}<small>${o.due ? "teslim " + esc(o.due.split("-").reverse().join(".")) : ""}</small></div>
     <small>${lnName(ln)} · toplam ${ln.qty}${ln.done ? ` · yapılan ${ln.done}` : ""} · <b>atanmamış ${open}</b></small>
     ${others.length ? `<small>Bağlı: ${others.map(([m, n]) => `${esc(m)} ${n}`).join(" · ")}</small>` : ""}
     <div class="bq"><label>Bu makinede<input class="inp bqi" type="number" inputmode="numeric" min="1" value="${open}" data-mpp="${planMpp(ln, l)}"></label><button type="button" class="b-bind ok" data-oid="${esc(it.oid)}" data-lk="${esc(it.lk)}" data-mode="bind">🔗 Bağla</button></div>
@@ -768,7 +829,7 @@ function renderOrd() {
   $("ordBody").innerHTML = (bnd.length ? `<div class="osec">🔗 Bu makinede — sırayla (${bnd.length}) · boşalır ≈ ${ddm(f)}</div><div id="qlist">` + bnd.map((q, i) => bndHtml(q, l, i, bnd.length)).join("") + "</div>" : '<div class="empty">Bu makineye bağlı iş yok.</div>')
     + `<div class="osec">Bu makineye uygun siparişler — ${l.width} cm${l.width !== 200 ? (l.extra === "simli" ? " · SİMLİ" : " · ŞPİNGEL") : ""} (${pos.length})</div>`
     + (pos.length ? pos.map(it => posHtml(it, l)).join("") : '<div class="empty">Atanmamış adedi olan uygun sipariş yok.</div>')
-    + (fin.length ? `<details class="bmore fin"><summary>✓ Bu makinede bitenler (${fin.length})</summary>${fin.map(x => `<div class="fr"><b>${esc(x.o.cust)}</b> · ${lnName(x.ln)} · ${x.q} ad. · ${ddm(x.t)}<button type="button" class="b-bind lk" data-oid="${esc(x.oid)}" data-lk="${esc(x.lk)}" data-mode="unfin" title="Yanlışlıkla bitirildiyse sıraya geri al">↩</button></div>`).join("")}</details>` : "");
+    + (fin.length ? `<details class="bmore fin"><summary>✓ Bu makinede bitenler (${fin.length})</summary>${fin.map(x => `<div class="fr">${custB(x.o)} · ${lnName(x.ln)} · ${x.q} ad. · ${ddm(x.t)}<button type="button" class="b-bind lk" data-oid="${esc(x.oid)}" data-lk="${esc(x.lk)}" data-mode="unfin" title="Yanlışlıkla bitirildiyse sıraya geri al">↩</button></div>`).join("")}</details>` : "");
 }
 function applyPinned(cust) {
   const id = ordId; $("ordModal").classList.remove("open"); openModal(id);
@@ -788,7 +849,7 @@ function groupCardHtml(G) {
   const stripe = cols.length ? `linear-gradient(90deg,${cols.map((c, i) => `${hexOf(c)} ${i * 100 / cols.length}% ${(i + 1) * 100 / cols.length}%`).join(",")})` : "var(--card2)";
   const B = new Map(), Q = new Map();
   G.forEach(l => { const x = ordItems(l); x.bnd.filter(q => !q.past).forEach(q => { const k = q.oid + "|" + q.lk; if (!B.has(k)) B.set(k, { o: q.o, ln: q.l, ms: [] }); B.get(k).ms.push(`${l.id} ${q.qty}`); }); x.pos.forEach(it => { const k = it.oid + "|" + it.lk; if (!Q.has(k)) Q.set(k, it); }); });
-  const row = (o, ln, txt, ms) => `<div class="gr"><b>${esc(o.cust)}</b><span>${lnName(ln)} · ${txt}</span>${ms ? `<span class="gm">${ms.map(esc).join(" · ")}</span>` : ""}</div>`;
+  const row = (o, ln, txt, ms) => `<div class="gr">${custB(o)}<span>${lnName(ln)} · ${txt}</span>${ms ? `<span class="gm">${ms.map(esc).join(" · ")}</span>` : ""}</div>`;
   const lim = (a, f) => a.slice(0, 6).map(f).join("") + (a.length > 6 ? `<div class="gmore">+${a.length - 6} daha</div>` : "");
   const Bl = [...B.values()], Ql = [...Q.values()].filter(it => !B.has(it.oid + "|" + it.lk));
   return `<div class="gcard"><div class="gstripe" style="background:${stripe}"></div><div class="gbody">
@@ -831,8 +892,12 @@ function updateStats() {
   $("sRun").textContent = c.running; $("sStop").textContent = c.stopped; $("sYarn").textContent = c.yarn; $("sMnt").textContent = c.maint;
   const tot = c.running + c.stopped + c.yarn + c.maint || 1; [["bRun", c.running], ["bStop", c.stopped], ["bYarn", c.yarn], ["bMnt", c.maint]].forEach(([i, v]) => { $(i).style.width = Math.round(v * 100 / tot) + "%"; });
   document.querySelectorAll(".stat").forEach(b => { const on = b.dataset.st === statusFilter; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
-  const n = Object.values(looms).filter(l => visible(l)).length, sh = $("shown");
-  sh.textContent = `Gösterilen: ${n} / ${TOTAL}`; sh.style.display = n === TOTAL ? "none" : "block";
+  const n = Object.values(looms).filter(l => visible(l)).length, sh = $("shown"), act = filtActive();
+  sh.innerHTML = `🔍 <b>${n}</b> / ${TOTAL} makine gösteriliyor`; $("fbar").style.display = act ? "" : "none";
+  const all = Object.values(looms).filter(l => l.status in c).length || 1, pr = Math.round(c.running * 100 / all);   /* (2026-12-15) halka: çalışan oranı (bölüm/boy/tip/arama süzgecine göre) */
+  $("ringV").setAttribute("stroke-dasharray", `${pr} 100`); $("ringP").textContent = "%" + pr; $("ringN").textContent = "ÇALIŞIYOR";
+  $("ring").classList.toggle("lo", pr < 60);
+  document.querySelectorAll(".stat").forEach(b => b.classList.toggle("z", !c[b.dataset.st]));
 }
 const ST_NAME = { running: "Çalışıyor", stopped: "Duruş", yarn: "İplik Yok", maint: "Bakımda" };
 let infoLoomId = null;
@@ -1106,6 +1171,15 @@ function toast(msg) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 2200);
 }
 
+/* (2026-12-15) ✕ Filtreyi temizle: durum, bölüm, boy, tip ve arama (🧩 görünüm kipi süzgeç değildir, dokunulmaz) */
+const filtActive = () => branch !== "all" || widthFilter !== "all" || extraFilter !== "all" || statusFilter !== "all" || !!query;
+function clearFilters() {
+  branch = widthFilter = extraFilter = statusFilter = "all"; query = ""; $("search").value = ""; $("sclr").style.display = "none";
+  document.querySelectorAll(".branch-btn").forEach(x => x.classList.toggle("active", x.dataset.branch === "all"));
+  document.querySelectorAll(".filter-btn[data-filter]").forEach(x => x.classList.toggle("active", x.dataset.filter === "all"));
+  document.querySelectorAll(".filter-btn[data-extra]").forEach(x => x.classList.toggle("active", x.dataset.extra === "all"));
+  refresh();
+}
 /* ---------- Build static UI ---------- */
 function initUi() {
   $("branchBar").innerHTML =
@@ -1123,17 +1197,22 @@ function initUi() {
     document.querySelectorAll(".branch-btn").forEach(x => x.classList.toggle("active", x === b));
     branch = b.dataset.branch; refresh();
   };
+  /* (2026-12-15) boy / tip: "Tüm…" düğmeleri gizli; seçili olana tekrar dokunmak süzgeci kaldırır */
   document.querySelectorAll(".filter-btn[data-filter]").forEach(btn => btn.onclick = () => {
-    document.querySelectorAll(".filter-btn[data-filter]").forEach(x => x.classList.toggle("active", x === btn));
-    widthFilter = btn.dataset.filter; refresh();
+    const v = widthFilter === btn.dataset.filter ? "all" : btn.dataset.filter;
+    document.querySelectorAll(".filter-btn[data-filter]").forEach(x => x.classList.toggle("active", x.dataset.filter === v));
+    widthFilter = v; refresh();
   });
   document.querySelectorAll(".filter-btn[data-extra]").forEach(btn => btn.onclick = () => {
-    document.querySelectorAll(".filter-btn[data-extra]").forEach(x => x.classList.toggle("active", x === btn));
-    extraFilter = btn.dataset.extra; refresh();
+    const v = extraFilter === btn.dataset.extra ? "all" : btn.dataset.extra;
+    document.querySelectorAll(".filter-btn[data-extra]").forEach(x => x.classList.toggle("active", x.dataset.extra === v));
+    extraFilter = v; refresh();
   });
   document.querySelectorAll(".stat").forEach(b => b.onclick = () => { statusFilter = statusFilter === b.dataset.st ? "all" : b.dataset.st; refresh(); });
   let timer;
-  $("search").oninput = e => { clearTimeout(timer); timer = setTimeout(() => { query = e.target.value.trim(); refresh(); }, 200); };
+  $("search").oninput = e => { $("sclr").style.display = e.target.value ? "" : "none"; clearTimeout(timer); timer = setTimeout(() => { query = e.target.value.trim(); refresh(); }, 200); };
+  $("sclr").onclick = () => { $("search").value = ""; $("sclr").style.display = "none"; query = ""; refresh(); };
+  $("fclr").onclick = clearFilters;
   document.querySelectorAll(".sbtn").forEach(b => b.onclick = () => setStatus(b.dataset.val));
   $("fWidth").onchange = () => buildColorRows($("fWidth").value, readColors());
   document.querySelectorAll(".xbtn").forEach(b => b.onclick = () => setExtra(selectedExtra === b.dataset.x ? "" : b.dataset.x));
