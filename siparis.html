@@ -1270,7 +1270,6 @@ function drawOrders() {
   const hs = $("hst"); if (hs) hs.innerHTML = `<option value="all">Tüm durumlar (${base.length})</option>` + Object.keys(STT).map(k => `<option value="${k}"${S.hst === k ? " selected" : ""}>${STT[k].ico} ${STT[k].t} (${sc(k)})</option>`).join("");
   const shown = byStt.filter(o => F[S.hf](info.get(o.id), o) && (S.hc === "all" || ckey(countryOf(o.cust)) === S.hc));
   updTaskBadge();
-  const tn = $("tdn"); if (tn) { const n = todaySteps().filter(x => x.g === "late" || x.g === "today").length; tn.textContent = n ? " " + n : ""; }
   const LV = base.length, sh = $("oshown"); sh.textContent = `Gösterilen: ${shown.length} / ${live().length}`; sh.style.display = shown.length === live().length ? "none" : "block";
   { /* ÜLKE SATIRI: açık siparişlerin müşteri ülkeleri; seçim kalıcı değil (sayfa açılınca Tümü) */
     const cnt = new Map(); byStt.filter(o => F[S.hf](info.get(o.id), o)).forEach(o => { const c = countryOf(o.cust), k = ckey(c); if (!cnt.has(k)) cnt.set(k, { c, n: 0 }); cnt.get(k).n++; });
@@ -1291,7 +1290,7 @@ function drawOrders() {
   if (first) countUp($("ocnt"));
   box.innerHTML = archBar + (shown.length ? (S.hv === "board" ? boardHtml(shown, info) : `<div class="ogrid">${sortOrders(shown, S.hs).map((o, i) => ocard(o, false, i)).join("")}</div>`) : `<div class="empty">${orders.length ? "Sonuç bulunamadı." : "Henüz kayıtlı sipariş yok."}</div>`);
 }
-const toolsHtml = () => `<button type="button" class="tb pri" data-act="new">➕ Yeni</button><button type="button" class="tb" data-act="today" aria-label="Bugün">📅<b id="tdn"></b></button><button type="button" class="tb" data-act="tasks" aria-label="Görevler">📝<b id="tkn"></b></button><span class="seg"><button type="button" data-act="hv" data-v="grid" title="Kartlar">▦ Kartlar</button><button type="button" data-act="hv" data-v="board" title="Pano">▥ Pano</button></span>
+const toolsHtml = () => `<button type="button" class="tb pri" data-act="new">➕ Yeni</button><button type="button" class="tb" data-act="today" aria-label="Yapılacaklar" title="Yapılacaklar">📋<b id="tdn"></b></button><button type="button" class="tb" data-act="tasks" aria-label="Görevler">📝<b id="tkn"></b></button><span class="seg"><button type="button" data-act="hv" data-v="grid" title="Kartlar">▦ Kartlar</button><button type="button" data-act="hv" data-v="board" title="Pano">▥ Pano</button></span>
   <select class="inp hst hs-sel2" id="hst"></select>
   <div class="tsr"><input class="inp" id="hq" type="search" placeholder="🔎 Ara…" value="${esc(S.hq)}"><button type="button" class="fclr" id="fclr" data-act="fclr" title="Arama, kutucuk, durum ve ülke filtresini temizle">✕ Filtreyi temizle</button><select class="inp hs-sel" id="hs"><option value="due"${S.hs === "due" ? " selected" : ""}>Teslim tarihi</option><option value="new"${S.hs === "new" ? " selected" : ""}>En yeni</option><option value="name"${S.hs === "name" ? " selected" : ""}>Ad</option></select></div>
   <div class="hbar" id="ocnt"></div>
@@ -1483,13 +1482,29 @@ function todaySteps() {
   return out.sort((a, b) => (a.d === null ? 1e9 : a.d) - (b.d === null ? 1e9 : b.d) || (a.o.cust || "").localeCompare(b.o.cust || "", "tr"));
 }
 const clipText = t => t.length > 1500 ? t.slice(0, 1500).replace(/\n[^\n]*$/, "") + "\n…" : t;
-function todayShareText() {   /* sadece adımlar + müşteri adı + sipariş no (fiyat / not YOK) */
-  const L = todaySteps(), out = [`📅 Bugünün işleri — ${new Date().toLocaleDateString("tr-TR")}`];
-  [["late", "⏰ Geciken"], ["today", "📌 Bugün"], ["soon", "🔜 Yaklaşan"]].forEach(([k, t]) => {
+/* (2026-12-21) YAPILACAKLAR: ESKİ "Bugün" ekranı genişledi = yapılacak HER ŞEY tek listede, tarihe göre gruplu.
+   Kaynaklar: ➡ sipariş adımı (o.steps) · 🧾 Proforma / 📄 Sipariş formu / 📦 Sevkiyat planı (o.prf / o.frm / o.shp, sadece AÇIK olanlar) · 📌 genel görev / 🚀 proje (tasks).
+   Üretim planı uyarıları KASITLI olarak yok. Filtre: S.tdF = all | ord (siparişle ilgili) | gen (genel). */
+const TD_GROUPS = [["late", "⏰ Geciken"], ["today", "📌 Bugün"], ["soon", "🔜 Yaklaşan (7 gün)"], ["later", "🗓 Daha sonra"], ["none", "Tarihsiz"]];
+const PREP_KINDS = [["prf", "🧾 Proforma hazırlanacak", prfOf], ["frm", "📄 Sipariş formu hazırlanacak", frmOf], ["shp", "📦 Sevkiyat planı", shpOf]];
+function todoItems() {
+  const gOf = d => d === null ? "none" : d < 0 ? "late" : d === 0 ? "today" : d <= 7 ? "soon" : "later", out = [];
+  todaySteps().forEach(x => out.push({ ...x, kind: "step", src: "ord", name: x.o.cust || "" }));
+  live().forEach(o => PREP_KINDS.forEach(([k, t, f]) => {
+    const p = f(o); if (!p) return; const d = p.d ? dueDays({ due: p.d }) : null;
+    out.push({ o, k, kind: "prep", src: "ord", t, n: String((k === "shp" ? p.no : p.t) || ""), dt: p.d || "", d, g: gOf(d), name: o.cust || "" });
+  }));
+  taskList().filter(x => !x.ok).forEach(x => { const d = x.d ? taskDue(x) : null; out.push({ x, kind: "task", src: "gen", d, g: gOf(d), name: x.t || "" }); });
+  return out.sort((a, b) => (a.d === null ? 1e9 : a.d) - (b.d === null ? 1e9 : b.d) || a.name.localeCompare(b.name, "tr"));
+}
+const todoShown = () => todoItems().filter(x => (S.tdF || "all") === "all" || x.src === S.tdF);
+function todayShareText() {   /* müşteri adı + sipariş no + iş metni (fiyat / müşteri notu YOK); seçili filtreye uyar */
+  const L = todoShown(), out = [`📋 Yapılacaklar — ${new Date().toLocaleDateString("tr-TR")}`];
+  [["late", "⏰ Geciken"], ["today", "📌 Bugün"], ["soon", "🔜 Yaklaşan"], ["later", "🗓 Daha sonra"]].forEach(([k, t]) => {
     const rows = L.filter(x => x.g === k); if (!rows.length) return;
-    out.push(t); rows.forEach(x => out.push(`• ${shortLbl(x.o)}: ${x.s.t}${x.d !== null ? " — " + dayTxt(x.d) : ""}`));
+    out.push(t); rows.forEach(x => out.push(`• ${x.kind === "step" ? shortLbl(x.o) + ": " + x.s.t : x.kind === "prep" ? shortLbl(x.o) + ": " + x.t : (x.x.k === "proj" ? "🚀 " : "📝 ") + x.x.t}${x.d !== null ? " — " + dayTxt(x.d) : ""}`));
   });
-  if (out.length === 1) out.push("Bekleyen adım yok ✓");
+  if (out.length === 1) out.push("Bekleyen iş yok ✓");
   return clipText(out.join("\n"));
 }
 async function shareOut(text) {   /* telefonun paylaşım menüsü (WhatsApp seçilir); yoksa wa.me; gönder tuşuna kullanıcı basar */
@@ -1498,15 +1513,19 @@ async function shareOut(text) {   /* telefonun paylaşım menüsü (WhatsApp se�
 }
 async function copyOut(text) { try { await navigator.clipboard.writeText(text); toast("Kopyalandı ✓"); } catch { toast("Kopyalanamadı"); } }
 function todayHtml() {
-  const L = todaySteps();
-  const row = x => `<div class="tk-row${x.g === "late" ? " late" : ""}"><input type="checkbox" data-act="td-done" data-id="${esc(x.o.id)}" data-sid="${esc(x.s.id)}" aria-label="Tamamlandı"><div class="tk-body" data-act="td-open" data-id="${esc(x.o.id)}"><b>${esc(shortLbl(x.o))}</b><span>${esc(x.s.t)}</span>${x.s.d ? `<small class="${x.g === "late" ? "lt" : ""}">${fmtDue(x.s.d)} · ${dayTxt(x.d)}</small>` : ""}</div></div>`;
-  let h = '<h2>📅 Bugün</h2><div class="tk-bar"><button type="button" class="second" data-act="td-share">📤 Paylaş</button><button type="button" class="second" data-act="td-copy">📋 Kopyala</button></div>';
-  const TK = taskList().filter(x => !x.ok && x.d && taskDue(x) <= (x.k === "proj" ? 7 : 0)).sort((a, b) => a.d.localeCompare(b.d));
-  if (TK.length) h += `<h3>📝 Görevler / projeler (${TK.length})</h3>` + TK.map(taskRowHtml).join("");
-  if (!L.length) return h + '<div class="empty">Bekleyen adım yok 🎉</div>';
-  [["late", "⏰ Geciken"], ["today", "📌 Bugün"], ["soon", "🔜 Yaklaşan (7 gün)"], ["later", "🗓 Daha sonra"], ["none", "Tarihsiz"]].forEach(([k, t]) => {
-    const rows = L.filter(x => x.g === k); if (rows.length) h += `<h3>${t} (${rows.length})</h3>` + rows.map(row).join("");
-  });
+  const A = todoItems(), tf = S.tdF || "all", L = A.filter(x => tf === "all" || x.src === tf);
+  const when = x => x.d !== null ? `${fmtDue(x.dt || x.s.d)} · ${dayTxt(x.d)}` : "";
+  const row = x => {
+    if (x.kind === "task") return taskRowHtml(x.x).replace('<div class="tk-body"><span>', '<div class="tk-body"><span>' + (x.x.k === "proj" ? "🚀 " : "📌 "));
+    const late = x.g === "late", sub = x.kind === "step" ? x.s.t : x.t + (x.n ? " · " + x.n : ""), dt = when(x);
+    const chk = x.kind === "step" ? `data-act="td-done" data-id="${esc(x.o.id)}" data-sid="${esc(x.s.id)}"` : `data-act="td-prep" data-id="${esc(x.o.id)}" data-k="${x.k}"`;
+    return `<div class="tk-row${late ? " late" : ""}"><input type="checkbox" ${chk} aria-label="Tamamlandı"><div class="tk-body" data-act="td-open" data-id="${esc(x.o.id)}"><b>${esc(shortLbl(x.o))}</b><span>${esc(sub)}</span>${dt ? `<small class="${late ? "lt" : ""}">${esc(dt)}</small>` : ""}</div></div>`;
+  };
+  const cnt = k => A.filter(x => k === "all" || x.src === k).length;
+  let h = '<h2>📋 Yapılacaklar</h2><div class="tk-bar"><button type="button" class="second" data-act="td-share">📤 Paylaş</button><button type="button" class="second" data-act="td-copy">📋 Kopyala</button></div>'
+    + `<div class="seg tdf">${[["all", "Hepsi"], ["ord", "📦 Siparişler"], ["gen", "📝 Genel"]].map(([k, t]) => `<button type="button" data-act="td-f" data-v="${k}" class="${tf === k ? "on" : ""}">${t} ${cnt(k)}</button>`).join("")}</div>`;
+  if (!L.length) return h + '<div class="empty">Bekleyen iş yok 🎉</div>';
+  TD_GROUPS.forEach(([k, t]) => { const rows = L.filter(x => x.g === k); if (rows.length) h += `<h3>${t} (${rows.length})</h3>` + rows.map(row).join(""); });
   return h;
 }
 let undoT = null, undoFn = null;
@@ -1525,6 +1544,20 @@ function doneStepFromToday(oid, sid) {
   if (!st || st.ok) return;
   const label = String(st.t || "").slice(0, 40);
   if (setStepOk(oid, sid, true)) showUndo("✓ " + label, () => setStepOk(oid, sid, false));
+}
+function setPrepVal(oid, k, val) {   /* sadece o alanı yazar (frm / prf / shp), Kaydet beklemeden; boş = alanı sil */
+  const o = orders.find(x => x.id === oid); if (!o) return false;
+  if (val) o[k] = val; else delete o[k];
+  cache(); if (ordRef) ordRef.child(o.id).update({ [k]: val || null }).catch(() => toast("Firebase'e yazılamadı (yerelde saklandı)"));
+  drawOrders(); if (S.view === "today") render(true);
+  return true;
+}
+function donePrepFromToday(oid, k) {   /* 🧾 / 📄 → ✓ Hazırlandı;  📦 → 🚚 Sevk edildi (bugünün tarihiyle, geri alınabilir) */
+  const o = orders.find(x => x.id === oid), cur = o && o[k]; if (!cur) return;
+  const prev = clone(cur), today = isoOf(new Date()), n = { ...cur, s: k === "shp" ? "sent" : "done", at: today };
+  if (k === "shp" && !n.d) n.d = today;
+  const nm = { prf: "🧾 proforma hazırlandı", frm: "📄 sipariş formu hazırlandı", shp: "🚚 sevk edildi" }[k];
+  if (setPrepVal(oid, k, n)) { logAct(`${lbl(o)}: ${nm}`); showUndo("✓ " + nm.slice(2), () => setPrepVal(oid, k, prev)); }
 }
 function hovHtml(o) {
   const I = ordInfo(o);   /* sadece YAPILACAK adımlar + tarihleri + kalan gün; ürün / sipariş ayrıntısı YOK */
@@ -1826,6 +1859,7 @@ const tasksDueN = () => taskList().filter(x => !x.ok && x.k !== "proj" && x.d &&
 function saveTask(x) { tasks[x.id] = x; try { localStorage.setItem("kale_tasks_cache", JSON.stringify(tasks)); } catch {} if (taskRef) taskRef.child(x.id).set(x).catch(() => toast("Görev Firebase'e yazılamadı")); }
 function delTask(id) { delete tasks[id]; try { localStorage.setItem("kale_tasks_cache", JSON.stringify(tasks)); } catch {} if (taskRef) taskRef.child(id).remove().catch(() => {}); }
 function updTaskBadge() {
+  const tn = $("tdn"); if (tn) { const n = todoItems().filter(x => x.g === "late" || x.g === "today").length; tn.textContent = n ? " " + n : ""; }   /* 📋 Yapılacaklar: geciken + bugün (adımlar, hazırlıklar, genel görevler) */
   const b = $("tkn"); if (!b) return;
   const open = taskList().filter(x => !x.ok).length, due = tasksDueN();
   b.textContent = open ? " " + open : ""; b.classList.toggle("due", due > 0);
@@ -2193,6 +2227,8 @@ document.addEventListener("click", e => {
   else if (a === "today") go("today")
   else if (a === "td-done") doneStepFromToday(b.dataset.id, b.dataset.sid)
   else if (a === "td-open") openSheet(b.dataset.id)
+  else if (a === "td-prep") donePrepFromToday(b.dataset.id, b.dataset.k)
+  else if (a === "td-f") { S.tdF = b.dataset.v; render(true); }
   else if (a === "td-share") shareOut(todayShareText())
   else if (a === "td-copy") copyOut(todayShareText())
   else if (a === "undo") { const f = undoFn; hideUndo(); if (f) f(); }
