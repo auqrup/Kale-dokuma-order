@@ -517,6 +517,7 @@ textarea.inp{font-size:.8rem;margin-top:6px}
 .rep .tag{display:inline-block;border-radius:99px;padding:1px 8px;font-size:.66rem;font-weight:800;white-space:nowrap}.tag.ok{background:#dcfce7;color:#166534}.tag.warn{background:#fef3c7;color:#92400e}.tag.bad{background:#fee2e2;color:#991b1b}
 .rep .pb{display:inline-block;width:46px;height:6px;background:#e5e7eb;border-radius:9px;overflow:hidden;vertical-align:middle;margin-right:6px}.rep .pb i{display:block;height:100%;background:#111827}
 .rep .bad{color:#b91c1c;font-weight:700}.rep .okc{color:#15803d;font-weight:700}
+.rpt td.ck{width:20px;padding-right:0;font-size:1rem;color:#6b7280}.rpt.ytl{table-layout:fixed}.rpt.ytl td{overflow-wrap:anywhere}.rpt td.tdt{white-space:nowrap;color:#4b5563;font-weight:700}.rpt td.dl{white-space:nowrap}.rep .mu{color:#6b7280}
 .alist{margin:4px 0 0 18px;padding:0}.alist li{margin:2px 0}
 .rfoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:8px;border-top:1px solid #e5e7eb;font-size:.66rem;color:#6b7280}
 #printSection{display:none}
@@ -528,7 +529,7 @@ body *{visibility:hidden}
 #printSection{display:block!important;position:static;width:100%;background:#fff!important;color:#000!important;padding:0}
 #printSection .rep{font-size:9.5pt;padding:0;border-radius:0}
 #printSection .rpt tr{page-break-inside:avoid}
-#printSection .kpis{grid-template-columns:repeat(6,1fr)}
+#printSection .kpis{grid-template-columns:repeat(6,1fr)}#printSection .kpi{min-width:0;padding:8px}
 #printSection .rep{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #printSection thead{display:table-header-group}
 #printSection .rs{page-break-inside:auto}#printSection h2{page-break-after:avoid}
@@ -1511,7 +1512,36 @@ async function shareOut(text) {   /* telefonun paylaşım menüsü (WhatsApp se�
   try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
 }
-async function copyOut(text) { try { await navigator.clipboard.writeText(text); toast("Kopyalandı ✓"); } catch { toast("Kopyalanamadı"); } }
+/* 📄 PDF RAPORU (2026-12-21): yapılacaklar listesinin A4 raporu. Mevcut "Sipariş raporu" ile AYNI teknik: #printSection + @media print + window.print()
+   (telefonda "PDF olarak kaydet" seçilir). Seçili filtreye (S.tdF) uyar. Kendi kullanımın için olduğundan proforma / sevkiyat notları DA yazılır (paylaşım metninde yazılmaz). */
+function todoReportHtml() {
+  const now = new Date(), date = now.toLocaleDateString("tr-TR") + " · " + now.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  const tf = S.tdF || "all", L = todoShown(), TAG = { prf: "Proforma", frm: "Sipariş formu", shp: "Sevkiyat" };
+  const cnt = g => L.filter(x => x.g === g).length, kpi = (v, lab, cls) => `<div class="kpi${cls ? " " + cls : ""}"><b>${v}</b><span>${lab}</span></div>`;
+  const row = x => {
+    const tag = x.kind === "step" ? "Adım" : x.kind === "prep" ? TAG[x.k] : x.x.k === "proj" ? "Proje" : "Görev";
+    const who = x.kind === "task" ? '<span class="mu">—</span>' : `<b>${esc(x.o.cust || "")}</b>${x.o.no ? `<span class="mu"> #${esc(x.o.no)}</span>` : ""}`;
+    const what = x.kind === "step" ? esc(x.s.t) : x.kind === "prep" ? (x.k === "shp" ? "Sevkiyat planı" : TAG[x.k] + " hazırlanacak") + (x.n ? ` — <span class="mu">${esc(x.n)}</span>` : "") : esc(x.x.t);
+    const iso = x.kind === "step" ? x.s.d : x.kind === "prep" ? x.dt : x.x.d;
+    return `<tr><td class="ck">☐</td><td class="tdt">${tag}</td><td>${who}</td><td>${what}</td><td class="dl">${iso ? fmtDue(iso) : "—"}</td><td class="dl${x.g === "late" ? " bad" : ""}">${x.d !== null ? dayTxt(x.d) : "—"}</td></tr>`;
+  };
+  let n = 0, body = "";
+  TD_GROUPS.forEach(([k, t]) => {
+    const rows = L.filter(x => x.g === k); if (!rows.length) return;
+    body += `<section class="rs"><h2><span>${++n}</span>${t.replace(/^\S+\s/, "")} <em>${rows.length}</em></h2><table class="rpt ytl"><colgroup><col style="width:5%"><col style="width:12%"><col style="width:21%"><col style="width:36%"><col style="width:13%"><col style="width:13%"></colgroup><thead><tr><th></th><th>Tür</th><th>Müşteri</th><th>İş</th><th>Tarih</th><th>Kalan</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table></section>`;
+  });
+  const fl = tf === "ord" ? "Sadece siparişle ilgili işler" : tf === "gen" ? "Sadece genel görevler ve projeler" : "Tüm işler";
+  return `<div class="rhead"><div><small>KALE DOKUMA</small><h1>Yapılacaklar Listesi</h1><small>${fl}</small></div><div class="rdate">Rapor tarihi<br><b>${esc(date)}</b></div></div>
+    <div class="kpis">${kpi(L.length, "Toplam iş")}${kpi(cnt("late"), "Geciken", cnt("late") ? "bad" : "")}${kpi(cnt("today"), "Bugün", cnt("today") ? "warn" : "")}${kpi(cnt("soon"), "7 gün içinde")}${kpi(cnt("later"), "Daha sonra")}${kpi(cnt("none"), "Tarihsiz")}</div>
+    ${body || '<p class="okc" style="margin-top:14px">Bekleyen iş yok.</p>'}
+    <div class="rfoot"><span>Siparişle ilgili: ${L.filter(x => x.src === "ord").length} · Genel: ${L.filter(x => x.src === "gen").length}</span><span>☐ kutuları çıktı üzerinde elle işaretlemek içindir.</span></div>`;
+}
+function printTodo() {
+  $("printSection").innerHTML = `<div class="rep">${todoReportHtml()}</div>`;
+  const t0 = document.title; document.title = "Yapilacaklar-" + todayIso();   /* "PDF olarak kaydet" dosya adı olarak sayfa başlığını önerir */
+  window.addEventListener("afterprint", () => { document.title = t0; }, { once: true });
+  window.print();
+}
 function todayHtml() {
   const A = todoItems(), tf = S.tdF || "all", L = A.filter(x => tf === "all" || x.src === tf);
   const when = x => x.d !== null ? `${fmtDue(x.dt || x.s.d)} · ${dayTxt(x.d)}` : "";
@@ -1522,7 +1552,7 @@ function todayHtml() {
     return `<div class="tk-row${late ? " late" : ""}"><input type="checkbox" ${chk} aria-label="Tamamlandı"><div class="tk-body" data-act="td-open" data-id="${esc(x.o.id)}"><b>${esc(shortLbl(x.o))}</b><span>${esc(sub)}</span>${dt ? `<small class="${late ? "lt" : ""}">${esc(dt)}</small>` : ""}</div></div>`;
   };
   const cnt = k => A.filter(x => k === "all" || x.src === k).length;
-  let h = '<h2>📋 Yapılacaklar</h2><div class="tk-bar"><button type="button" class="second" data-act="td-share">📤 Paylaş</button><button type="button" class="second" data-act="td-copy">📋 Kopyala</button></div>'
+  let h = '<h2>📋 Yapılacaklar</h2><div class="tk-bar"><button type="button" class="second" data-act="td-share">📤 Paylaş</button><button type="button" class="second" data-act="td-pdf">📄 PDF raporu</button></div>'
     + `<div class="seg tdf">${[["all", "Hepsi"], ["ord", "📦 Siparişler"], ["gen", "📝 Genel"]].map(([k, t]) => `<button type="button" data-act="td-f" data-v="${k}" class="${tf === k ? "on" : ""}">${t} ${cnt(k)}</button>`).join("")}</div>`;
   if (!L.length) return h + '<div class="empty">Bekleyen iş yok 🎉</div>';
   TD_GROUPS.forEach(([k, t]) => { const rows = L.filter(x => x.g === k); if (rows.length) h += `<h3>${t} (${rows.length})</h3>` + rows.map(row).join(""); });
@@ -2230,7 +2260,7 @@ document.addEventListener("click", e => {
   else if (a === "td-prep") donePrepFromToday(b.dataset.id, b.dataset.k)
   else if (a === "td-f") { S.tdF = b.dataset.v; render(true); }
   else if (a === "td-share") shareOut(todayShareText())
-  else if (a === "td-copy") copyOut(todayShareText())
+  else if (a === "td-pdf") printTodo()
   else if (a === "undo") { const f = undoFn; hideUndo(); if (f) f(); }
   else if (a === "st-add") addStepFromInput()
   else if (a === "pr-add") { secNow.price = true; withOrd(x => { x.cprices = [...arr(x.cprices), { id: uid(), n: "", p: "" }]; }); drawSheet(); const ins = $("shBox").querySelectorAll(".pr-n"); if (ins.length) ins[ins.length - 1].focus(); }
