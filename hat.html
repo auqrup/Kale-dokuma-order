@@ -149,17 +149,31 @@ details.tk-box summary{cursor:pointer;list-style:none;color:var(--mu)}details.tk
 .tk-c .go{float:right;color:var(--mu);font-size:.66rem;font-weight:800}
 .tk-leg{margin-top:12px;font-size:.68rem;font-weight:700;color:var(--mu);line-height:1.6}
 .tk-share{font-family:inherit;font-size:.74rem;font-weight:800;color:var(--tx);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:7px 11px;border-radius:10px;cursor:pointer;white-space:nowrap}
+/* ===== BİLGİSAYAR DÜZENİ (2026-12-24): başlık + sekmeler + araçlar TEK ince satır; telefonda eskisi gibi üst üste ===== */
+.fsl{display:none}
+@media(min-width:900px){
+  .bar{display:flex;align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top,0px)) 14px 6px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}
+  .bar .top{display:contents}
+  .bar .brand{order:0;flex:none}.bar .brand small{display:none}.bar .brand h1{font-size:.95rem;white-space:nowrap}
+  .bar .tabs{order:1;padding:0;flex:none}.bar .tabs button{flex:none;padding:6px 14px;font-size:.78rem;border-radius:10px}
+  .bar .tools{order:2;flex:1;min-width:0;padding:0;flex-wrap:nowrap}.bar .tools .srch{flex:1 1 160px;max-width:300px;min-width:110px;padding:6px 10px}
+  .bar .acts{order:3;flex:none}.bar .btn{padding:6px 10px}.bar .seg button{padding:6px 9px}
+  .fsl{display:inline}
+}
+body.fs #fsBtn{background:rgba(240,198,116,.18);border-color:var(--ac);color:var(--ac)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 </head>
 <body>
+<div class="bar" id="bar">
 <header class="top">
   <div class="brand"><small>KALE DOKUMA</small><h1>Makine hattı</h1></div>
   <div class="acts">
     <span class="live" id="live"><i></i><span id="liveTx">Bağlanıyor</span></span>
     <a class="btn" href="siparis.html">📋 Siparişler</a>
+    <button type="button" class="btn" id="fsBtn" title="Tam ekran (Esc ile çık)"><span>⛶</span><span class="fsl"> Tam ekran</span></button>
     <button type="button" class="btn ic" id="outBtn" title="Çıkış">🚪</button>
   </div>
 </header>
@@ -173,6 +187,7 @@ details.tk-box summary{cursor:pointer;list-style:none;color:var(--mu)}details.tk
   <div class="seg">
     <button type="button" id="zOut" title="Uzaklaş">−</button><button type="button" id="zIn" title="Yakınlaş">＋</button><button type="button" id="todayBtn" title="Bugüne git">⏱</button>
   </div>
+</div>
 </div>
 <div class="info" id="info"></div>
 <div class="board" id="board"><div class="empty">Yükleniyor…</div></div>
@@ -320,7 +335,7 @@ function segHtml(x, i) {
 }
 function render() {
   const B = $("board"), sl = B.scrollLeft, stp = B.scrollTop, rows = visRows(), t0 = day0();
-  const maxE = Math.max(t0 + 45 * DAY, ...ROWS.flatMap(r => r.segs.map(x => x.e))), days = Math.min(HORIZON, Math.ceil((maxE - t0) / DAY) + 6), TW = days * S.dw;
+  const maxE = Math.max(t0 + 45 * DAY, ...ROWS.flatMap(r => r.segs.map(x => x.e))), days = Math.min(HORIZON, Math.max(Math.ceil((maxE - t0) / DAY) + 6, Math.ceil((B.clientWidth - (innerWidth >= 700 ? 176 : 136)) / S.dw) + 1)), TW = days * S.dw;   /* geniş ekranda çizelge pencere kenarına kadar uzar */
   let hd = "", bg = "";
   for (let i = 0; i < days; i++) {
     const d = new Date(t0 + i * DAY), x = i * S.dw, sun = d.getDay() === 0, off = offDays[isoOf(d)], first = d.getDate() === 1;
@@ -558,6 +573,13 @@ $("takip").addEventListener("click", e => {
   if (sh) { const tx = takipText(); if (navigator.share) navigator.share({ text: tx }).catch(() => {}); else { try { navigator.clipboard.writeText(tx); toast("Özet panoya kopyalandı"); } catch { toast("Kopyalanamadı"); } } return; }
   if (c) goHat(c.dataset.c);
 });
+
+/* ---------- TAM EKRAN (2026-12-24): tarayıcının gerçek tam ekranı; Esc ile çıkılır ---------- */
+const fsOn = () => !!document.fullscreenElement;
+function fsSync() { document.body.classList.toggle("fs", fsOn()); const l = $("fsBtn").querySelector(".fsl"); if (l) l.textContent = fsOn() ? " Tam ekrandan çık" : " Tam ekran"; $("fsBtn").title = fsOn() ? "Tam ekrandan çık (Esc)" : "Tam ekran"; setTimeout(() => { if (S.v === "hat") drawThread(); }, 60); }
+if (!document.documentElement.requestFullscreen) $("fsBtn").style.display = "none";
+$("fsBtn").onclick = () => { if (fsOn()) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => toast("Tam ekran açılamadı")); };
+document.addEventListener("fullscreenchange", fsSync);
 
 /* ---------- Giriş / veri (SADECE OKUMA) ---------- */
 function toast(m) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 2600); }
