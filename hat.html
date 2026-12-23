@@ -11,8 +11,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--page:#061314;--bg:#0d1014;--card:#141a20;--card2:#1b222b;--bd:#27303a;--tx:#f3efe6;--mu:#93a0ae;--ac:#f0c674;--run:#34d399;--stop:#f87171;--yarn:#ff9a4d;--ff:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  --lw:136px;--rh:48px;--hh:38px}
-@media(min-width:700px){:root{--lw:176px;--rh:52px}}
+  --lw:112px;--rh:40px;--hh:38px}
+@media(min-width:700px){:root{--lw:160px;--rh:40px}}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
 body{font-family:var(--ff);color:var(--tx);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(1100px 560px at 8% -8%,#0e3b3d 0%,transparent 60%),var(--page)}
@@ -62,18 +62,16 @@ body{font-family:var(--ff);color:var(--tx);height:100vh;height:100dvh;display:fl
 .row.sep{height:22px;background:rgba(240,198,116,.05)}
 .row.sep .lc{background:#0c191b;color:var(--ac);font-size:.6rem;font-weight:800;letter-spacing:.22em;align-items:center;padding-left:8px}
 .lc{position:sticky;left:0;z-index:4;width:var(--lw);flex-shrink:0;display:flex;background:#0c1416;border-right:1px solid var(--bd)}
-.lc .mid{width:30px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.66rem;font-weight:800;color:var(--ac)}
-.lc .mid small{font-size:.5rem;color:var(--mu);font-weight:800}
+.lc .mid{width:34px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:.74rem;font-weight:800;color:var(--ac)}
+.lc .mid small{font-size:.56rem;color:var(--mu);font-weight:800}
 .lc .mid i{width:7px;height:7px;border-radius:50%;background:var(--run)}
 .lc .mid i.st{background:var(--stop)}
 .lc .mid i.ya{background:var(--yarn)}
 .lc .mid i.mn{background:#c4a3ff}
-.lc .mc{width:50px;flex-shrink:0;display:flex;flex-direction:column;cursor:pointer;border:0;padding:0;font-family:inherit}
-.lc .mc span{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.5rem;font-weight:800;line-height:1.05;padding:1px 2px;overflow:hidden;word-break:break-word}
-.lc .ic{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px;padding:0 5px}
-.lc .ic div{display:flex;align-items:center;gap:3px;font-size:.5rem;font-weight:700;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
-.lc .ic div i{width:6px;height:6px;border-radius:2px;flex-shrink:0;border:1px solid rgba(255,255,255,.25)}
-@media(min-width:700px){.lc .mc{width:62px}.lc .mc span{font-size:.56rem}.lc .ic div{font-size:.56rem}}
+.lc .mc{flex:1;min-width:0;display:flex;flex-direction:column;cursor:pointer;border:0;padding:0;font-family:inherit}
+.lc .mc span{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.62rem;font-weight:800;line-height:1.05;padding:1px 3px;overflow:hidden;word-break:break-word}
+.lc .mc.two span{font-size:.56rem;line-height:1}
+@media(min-width:700px){.lc .mid{font-size:.84rem}.lc .mid small{font-size:.62rem}.lc .mc span{font-size:.8rem}.lc .mc.two span{font-size:.66rem}}
 .row.cm .lc{box-shadow:inset 3px 0 0 var(--ac)}
 .row.cm .lc .mc{outline:2px solid var(--ac);outline-offset:-2px}
 .dim .row:not(.sep):not(.cm) .lc{opacity:.45}
@@ -214,7 +212,7 @@ if (typeof FIXED_COLORS === "undefined") {
 /* =====================================================================
    hat.html — MAKİNE HATTI (2026-12-06) + 📋 TAKİP sekmesi (2026-12-23).  SADECE OKUR, HİÇBİR ŞEY YAZMAZ.
    Okur: kale_siparis_v1/orders, kale_siparis_v1/off_days, kale_dokuma_live_v2, kale_colors_v2
-   Her satır bir makine: solda ana renk (kalın blok) + iç renkler (küçük, 3 satır); sağda zaman ekseninde
+   Her satır bir makine: solda makine no + ana renk (kalın blok; iç renkler 2026-12-24'te kaldırıldı); sağda zaman ekseninde
    makinedeki 🔗 bağlı işler (bağlanma sırasıyla) müşteri renginde. Bir müşteriye dokununca bütün
    makinelerdeki parçaları öne çıkar, bir "iplik" bunları birbirine bağlar ve her kesişimde o makinedeki bitiş tarihi yazar.
    Hesap shared.js'teki planCompute ile yapılır (üç sayfada aynı): makine sırası = 🔗 bağlanma sırası, adet = ln.bq[m].
@@ -313,17 +311,11 @@ function build() {
   VIEW = P;
 }
 function visRows() { return ROWS.filter(r => S.w === "all" || String(r.m.width) === S.w); }
-function innerCols(m) {   /* iç renkler: 200/160 → colors[1..3]; 140 → kanat başına 2'şer */
-  const c = m.colors, z = x => x && x !== "0";
-  if (m.width === 140) return [[c[1], c[2]], [c[4], c[5]]].map(p => p.filter(z)).filter(p => p.length);
-  return [c[1], c[2], c[3]].filter(z).map(x => [x]);
-}
 function lcHtml(m) {
   const w = wingsOf(m), st = { stopped: "st", yarn: "ya", maint: "mn" }[m.status] || "";
   const main = w.map((c, i) => `<span style="background:${c === "0" ? "#2a3138" : hexOf(c)};color:${c === "0" ? "#8894a0" : ink(hexOf(c))}${i ? ";border-top:1px solid rgba(255,255,255,.35)" : ""}">${c === "0" ? "—" : esc(c)}</span>`).join("");
-  const inner = innerCols(m).slice(0, 3).map(p => `<div>${p.map(c => `<i style="background:${hexOf(c)}"></i>${esc(c)}`).join(" ")}</div>`).join("") || `<div style="opacity:.5">iç renk yok</div>`;
   return `<div class="lc"><div class="mid">${m.id}<small>${m.width}${m.width === 200 ? "" : m.extra === "simli" ? "·S" : "·Ş"}</small><i class="${st}" title="${esc(m.status)}"></i></div>` +
-    `<button type="button" class="mc" data-col="${esc(w[0])}" title="Ana renk — dokun: bu renkteki bütün makineler">${main}</button><div class="ic">${inner}</div></div>`;
+    `<button type="button" class="mc${w.length > 1 ? " two" : ""}" data-col="${esc(w[0])}" title="Ana renk — dokun: bu renkteki bütün makineler">${main}</button></div>`;
 }
 function segHtml(x, i) {
   const l0 = Math.max(0, xOf(x.s)), r0 = Math.min(xOf(x.e), HORIZON * S.dw), w = Math.max(x.ghost ? 30 : 16, r0 - l0);
