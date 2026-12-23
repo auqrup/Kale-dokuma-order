@@ -9,12 +9,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d1014;--card:#171b22;--card2:#1e232c;--bd:#2a313c;--tx:#f3efe6;--mu:#9aa3b0;--ac:#f0c674;--ac-d:#1a1405;--run:#34d399;--stop:#f87171;--mnt:#c4a3ff;--yarn:#ff9a4d;--ff:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+:root{--bg:#0d1014;--card:#1b1d22;--card2:#252830;--bd:#353941;--tx:#f3efe6;--mu:#9aa3b0;--ac:#f0c674;--ac-d:#1a1405;--run:#34d399;--stop:#f87171;--mnt:#c4a3ff;--yarn:#ff9a4d;--ff:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;font-family:var(--ff)}
-html,body{width:100%;overflow-x:hidden;background:var(--bg);color:var(--tx);padding-bottom:40px;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+/* SAYFA ZEMİNİ (2026-12-24): grafit + ince dokuma (eşkenar dörtgen) deseni; Makineler sayfasındaki yeşilimsi zeminden ayırt edilsin diye. Sadece html'de; body şeffaf. */
+html{background:radial-gradient(1100px 560px at 88% -12%,rgba(148,163,184,.13),transparent 62%),repeating-linear-gradient(45deg,rgba(255,255,255,.044) 0 1px,transparent 1px 15px),repeating-linear-gradient(-45deg,rgba(255,255,255,.044) 0 1px,transparent 1px 15px),linear-gradient(180deg,#181b20 0%,#111317 58%,#0d0f12 100%),#111317;background-attachment:fixed}
+html,body{width:100%;overflow-x:hidden;color:var(--tx);padding-bottom:40px;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-header{background:rgba(13,16,20,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:12px 10px;position:sticky;top:0;z-index:50;display:flex;flex-direction:column;gap:10px}
+header{background:linear-gradient(180deg,rgba(26,29,35,.93),rgba(18,20,25,.9));backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:12px 10px;position:sticky;top:0;z-index:50;display:flex;flex-direction:column;gap:10px}
 .hb{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 h1{font-size:1.05rem;font-weight:800}
 .sync{font-size:.74rem;font-weight:600;color:var(--yarn);background:rgba(255,154,77,.12);border:1px solid rgba(255,154,77,.3);padding:4px 9px;border-radius:999px}
