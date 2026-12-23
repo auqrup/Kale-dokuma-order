@@ -111,6 +111,44 @@ svg.thr{position:absolute;z-index:5;pointer-events:none;overflow:visible}
 .lb button{font-family:inherit;font-size:.95rem;font-weight:800;color:#1a1405;background:linear-gradient(180deg,#f6d58d,#e5b45a);border:0;border-radius:10px;padding:11px;cursor:pointer}
 #loginErr{display:none;font-size:.8rem;color:var(--stop);font-weight:700}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:95;display:none;background:#111;border:1px solid var(--bd);color:var(--tx);font-size:.82rem;font-weight:700;padding:9px 14px;border-radius:10px}
+/* ===== 📋 TAKİP (2026-12-23) ===== */
+.tabs{display:flex;gap:6px;padding:8px 12px 0;flex-shrink:0}
+.tabs button{flex:1;font-family:inherit;font-size:.84rem;font-weight:800;color:var(--mu);background:rgba(255,255,255,.05);border:1px solid var(--bd);border-radius:12px;padding:9px;cursor:pointer}
+.tabs button.on{background:rgba(240,198,116,.16);border-color:var(--ac);color:var(--ac)}
+#takip{display:none;flex:1;overflow:auto;padding:10px 12px 28px;overscroll-behavior:contain}
+.vt #takip{display:block}
+.vt .tools,.vt .info,.vt .board,.vt .nop{display:none!important}
+.tk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.tk-top b{font-size:.95rem;font-weight:800}.tk-top small{display:block;color:var(--mu);font-size:.68rem;font-weight:700;margin-top:1px}
+.tk-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tk-t{font-family:inherit;color:var(--tx);background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--bd);border-radius:12px;padding:8px 2px 7px;text-align:center;cursor:pointer}
+.tk-t b{display:block;font-size:1.4rem;font-weight:800;line-height:1.1}
+.tk-t small{display:block;font-size:.58rem;font-weight:800;color:var(--mu);margin-top:2px}
+.tk-t.red b{color:var(--stop)}.tk-t.orange b{color:#fbbf24}.tk-t.green b{color:var(--run)}.tk-t.grey b{color:#94a3b8}
+.tk-t.on{outline:2px solid var(--ac);outline-offset:1px}
+.tk-box{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--bd);border-radius:14px;padding:9px 11px;margin-bottom:8px;font-size:.74rem;font-weight:700;color:var(--mu);line-height:1.5}
+.tk-box>b{color:var(--tx);font-weight:800}
+.tk-box.warn{border-color:rgba(251,191,36,.55)}
+details.tk-box summary{cursor:pointer;list-style:none;color:var(--mu)}details.tk-box summary::-webkit-details-marker{display:none}
+.chip{display:inline-block;margin:3px 4px 0 0;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid var(--bd);font-size:.68rem;font-weight:800;color:var(--tx)}
+.chip.c{cursor:pointer}
+.tk-c{--lc:#94a3b8;background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--bd);border-left:5px solid var(--lc);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.tk-c.red{--lc:#f87171}.tk-c.orange{--lc:#fbbf24}.tk-c.green{--lc:#34d399}
+.tk-c .t1{display:flex;align-items:center;gap:8px}
+.tk-c .t1 i{width:12px;height:12px;border-radius:4px;flex-shrink:0;border:1px solid rgba(255,255,255,.4)}
+.tk-c .t1 b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.98rem;font-weight:800}
+.tk-c .t1 em{font-style:normal;color:var(--mu);font-weight:700;font-size:.78rem}
+.tk-c .bdg{flex:none;font-size:.68rem;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--lc);border:1px solid var(--lc)}
+.tk-c .pb{height:8px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden;margin:9px 0 4px}
+.tk-c .pb i{display:block;height:100%;border-radius:5px;background:var(--lc)}
+.tk-c .pt{display:flex;justify-content:space-between;gap:8px;font-size:.7rem;color:var(--mu);font-weight:700}
+.tk-c .kv{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:6px;font-size:.74rem;color:var(--mu);font-weight:700}
+.tk-c .kv b{color:var(--tx)}
+.tk-c .why{margin-top:6px;font-size:.78rem;font-weight:800;color:var(--lc)}
+.tk-c .wr{margin-top:4px;font-size:.72rem;font-weight:700;color:var(--yarn)}
+.tk-c .go{float:right;color:var(--mu);font-size:.66rem;font-weight:800}
+.tk-leg{margin-top:12px;font-size:.68rem;font-weight:700;color:var(--mu);line-height:1.6}
+.tk-share{font-family:inherit;font-size:.74rem;font-weight:800;color:var(--tx);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:7px 11px;border-radius:10px;cursor:pointer;white-space:nowrap}
 </style>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -125,6 +163,7 @@ svg.thr{position:absolute;z-index:5;pointer-events:none;overflow:visible}
     <button type="button" class="btn ic" id="outBtn" title="Çıkış">🚪</button>
   </div>
 </header>
+<nav class="tabs" id="tabs"><button type="button" data-v="takip">📋 Takip</button><button type="button" data-v="hat">🗓 Hat (zaman çizelgesi)</button></nav>
 <div class="tools">
   <input class="srch" id="q" list="custList" placeholder="🔎 Müşteri ara / seç" autocomplete="off">
   <datalist id="custList"></datalist>
@@ -138,6 +177,7 @@ svg.thr{position:absolute;z-index:5;pointer-events:none;overflow:visible}
 <div class="info" id="info"></div>
 <div class="board" id="board"><div class="empty">Yükleniyor…</div></div>
 <details class="nop" id="nop"></details>
+<div id="takip"></div>
 
 <div id="login" class="hide">
   <form class="lb" id="loginForm" autocomplete="on">
@@ -157,7 +197,7 @@ if (typeof FIXED_COLORS === "undefined") {
   document.body.innerHTML = '<div style="padding:24px;font:600 16px sans-serif;color:#f87171;background:#0d1014;min-height:100vh">shared.js yüklenemedi.<br><br>GitHub\'a <b>shared.js</b> dosyasını diğer sayfalarla AYNI klasöre yükleyin, sonra sayfayı yenileyin.</div>';
 }
 /* =====================================================================
-   hat.html — MAKİNE HATTI (2026-12-06).  SADECE OKUR, HİÇBİR ŞEY YAZMAZ.
+   hat.html — MAKİNE HATTI (2026-12-06) + 📋 TAKİP sekmesi (2026-12-23).  SADECE OKUR, HİÇBİR ŞEY YAZMAZ.
    Okur: kale_siparis_v1/orders, kale_siparis_v1/off_days, kale_dokuma_live_v2, kale_colors_v2
    Her satır bir makine: solda ana renk (kalın blok) + iç renkler (küçük, 3 satır); sağda zaman ekseninde
    makinedeki 🔗 bağlı işler (bağlanma sırasıyla) müşteri renginde. Bir müşteriye dokununca bütün
@@ -217,9 +257,9 @@ const orderPlan = o => planOrder(plan(), o);
 
 /* ---------- görünüm ---------- */
 const PREF = "kale_hat_prefs";
-let S = { w: "all", dw: 16, sel: null, col: null, pick: null };
-try { const p = JSON.parse(localStorage.getItem(PREF) || "{}"); if (p.w) S.w = p.w; if (p.dw) S.dw = p.dw; } catch {}
-const savePref = () => { try { localStorage.setItem(PREF, JSON.stringify({ w: S.w, dw: S.dw })); } catch {} };
+let S = { w: "all", dw: 16, sel: null, col: null, pick: null, v: "takip", tf: null, fo: false };
+try { const p = JSON.parse(localStorage.getItem(PREF) || "{}"); if (p.w) S.w = p.w; if (p.dw) S.dw = p.dw; if (p.v === "hat" || p.v === "takip") S.v = p.v; } catch {}
+const savePref = () => { try { localStorage.setItem(PREF, JSON.stringify({ w: S.w, dw: S.dw, v: S.v })); } catch {} };
 const DAY = 864e5, HORIZON = 200;   /* gün: en fazla bu kadar ileri çizilir */
 const key = n => lc(String(n || "").trim());
 const day0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); };
@@ -424,8 +464,100 @@ const zoom = f => { const B = $("board"), lw = B.querySelector(".hrow .corner")?
 $("zIn").onclick = () => zoom(1.4); $("zOut").onclick = () => zoom(1 / 1.4);
 $("todayBtn").onclick = () => { $("board").scrollLeft = 0; };
 let rT = null; addEventListener("resize", () => { clearTimeout(rT); rT = setTimeout(() => drawThread(), 150); });
-let dirty = null; const refresh = () => { clearTimeout(dirty); dirty = setTimeout(() => { invalidatePlan(); build(); render(); }, 120); };
+let dirty = null; const refresh = () => { clearTimeout(dirty); dirty = setTimeout(() => { invalidatePlan(); build(); render(); renderTakip(); }, 120); };
 setInterval(refresh, 10 * 60000);
+
+/* =====================================================================
+   📋 TAKİP (2026-12-23, sahibin isteği) — SADECE OKUR. Her AÇIK siparişi tek kartta özetler ve "yolunda mı?" der.
+   Veri = hat ile AYNI plan (shared.js planCompute): tahmini bitiş = o siparişin makinelere 🔗 bağlı parçalarının en geç bitişi.
+   Renk kuralı (üstten aşağı ilk uyan):
+     🔴 teslim tarihi geçti · tahmini bitiş > teslim · teslime ≤ URGENT_DAYS gün var ve atanmamış adet var
+     🟠 atanmamış adet var · teslime pay < RISK_DAYS gün
+     🟢 pay yeterli   ⚪ teslim tarihi yok / sipariş beklemede
+   Ek uyarılar: "Bitti mi?" onayı bekleyen işler (makine sayfasındaki ✓ Bitti), adet=1 satırlar, boşalan makineler.
+   ===================================================================== */
+const RISK_DAYS = 3, URGENT_DAYS = 14;
+const nf = n => Math.round(n).toLocaleString("tr-TR");
+const remP = l => Math.max(0, (l.qty || 0) - planDone(l));
+const TKT = { red: "Acil / geç", orange: "Dikkat", green: "Yolunda", grey: "Diğer" }, TKR = { red: 0, orange: 1, green: 2, grey: 3 };
+function takipData() {
+  const P = plan(), now = Date.now(), rows = [], asks = {};
+  Object.keys(P.queue).forEach(m => P.queue[m].forEach(q => { if (q.ask) (asks[q.o.id] = asks[q.o.id] || []).push(m); }));
+  live().filter(o => ["active", "hold"].includes(stOf(o))).forEach(o => {
+    const L = o.lines.filter(l => !l.comp && remP(l) > 0); if (!L.length) return;
+    const op = planOrder(P, o), due = dueMs(o.due), end = op && op.partEnd ? op.partEnd.getTime() : null;
+    const openQty = op ? op.openQty : L.reduce((s, l) => s + remP(l), 0);
+    const real = o.lines.filter(l => !l.comp && (l.qty || 0) > 1), tot = real.reduce((s, l) => s + l.qty, 0), dn = real.reduce((s, l) => s + Math.min(l.qty, planDone(l)), 0);
+    const q1 = L.filter(l => (l.qty || 0) <= 1).length, ms = op ? [...new Set(op.xs.flatMap(x => (x.parts || []).map(p => p.m)))] : [];
+    const hold = stOf(o) === "hold", dTo = due ? (due - now) / DAY : null;
+    let lvl = "grey", label = "Teslim yok", why = "Teslim tarihi girilmemiş" + (end ? ` — tahmini bitiş ${dd(end)}.` : ".");
+    if (hold) { label = "⏸ Beklemede"; why = "Sipariş beklemede (plana dahil, bilgi içindir)."; }
+    else if (due && now > due) { lvl = "red"; const n = Math.ceil((now - due) / DAY); label = `${n} gün gecikti`; why = `Teslim tarihi (${fmtDue(o.due)}) geçti, iş bitmedi.`; }
+    else if (due && end && end > due) { lvl = "red"; const n = Math.ceil((end - due) / DAY); label = `${n} gün geç`; why = `Tahmini bitiş ${dd(end)}, teslim ${fmtDue(o.due)}.`; }
+    else if (due && openQty > 0 && dTo <= URGENT_DAYS) { lvl = "red"; label = "Acil: atanmamış"; why = `Teslime ${Math.max(0, Math.ceil(dTo))} gün var, ${nf(openQty)} adet makineye atanmamış.`; }
+    else if (openQty > 0) { lvl = "orange"; label = "Atanmamış"; why = `${nf(openQty)} adet henüz makineye 🔗 bağlanmadı${end ? " — bitiş sadece bağlı kısım içindir." : "."}`; }
+    else if (due && end && (due - end) / DAY < RISK_DAYS) { lvl = "orange"; label = "Riskli"; why = `Teslime sadece ${Math.max(0, Math.floor((due - end) / DAY))} gün pay var.`; }
+    else if (due && end) { lvl = "green"; label = "Zamanında"; why = `${Math.floor((due - end) / DAY)} gün pay var.`; }
+    const wr = [];
+    if (asks[o.id]) wr.push(`⏳ ${[...new Set(asks[o.id])].join(", ")}: "Bitti mi?" onayı bekliyor (makine sayfasında ✓ Bitti)`);
+    if (q1) wr.push(`⚠ ${q1} satırda adet 1 — gerçek miktar girilmemiş olabilir`);
+    rows.push({ o, lvl, label, why, wr, due, end, openQty, tot, dn, pct: tot ? Math.min(100, Math.round(dn / tot * 100)) : 0, ms, hold });
+  });
+  rows.sort((a, b) => TKR[a.lvl] - TKR[b.lvl] || (a.due || 9e15) - (b.due || 9e15) || a.o.cust.localeCompare(b.o.cust, "tr"));
+  return rows;
+}
+function applyView() {
+  document.body.classList.toggle("vt", S.v === "takip");
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === S.v));
+  savePref(); if (S.v === "takip") renderTakip(); else render();
+}
+function renderTakip() {
+  const el = $("takip"); if (!el || S.v !== "takip") return;
+  const all = takipData(), P = VIEW || plan(), now = Date.now(), cnt = k => all.filter(r => r.lvl === k).length;
+  const rows = S.tf ? all.filter(r => r.lvl === S.tf) : all;
+  const tile = k => `<button type="button" class="tk-t ${k}${S.tf === k ? " on" : ""}" data-tf="${k}"><b>${cnt(k)}</b><small>${TKT[k]}</small></button>`;
+  /* "Bitti mi?" bekleyen işler */
+  const ask = []; Object.keys(P.queue).forEach(m => P.queue[m].forEach(q => { if (q.ask) ask.push({ m, c: q.o.cust }); }));
+  /* boş / boşalan makineler (sadece "running" olanlar) */
+  const fr = ids.filter(id => looms[id].status === "running").map(id => ({ id, w: looms[id].width, t: Math.max(now, P.free[id] || 0) })).sort((a, b) => a.t - b.t || a.id.localeCompare(b.id, undefined, { numeric: true }));
+  const idle = fr.filter(f => f.t <= now + 6e4), soon = fr.filter(f => f.t > now + 6e4 && f.t <= now + 7 * DAY);
+  const chips = (a, f) => a.slice(0, 12).map(f).join("") + (a.length > 12 ? `<span class="chip">+${a.length - 12}</span>` : "");
+  let h = `<div class="tk-top"><div><b>Açık siparişler (${all.length})</b><small>Bugün ${new Date().toLocaleDateString("tr-TR")} · en acil üstte</small></div><button type="button" class="tk-share" data-act="share">📤 Paylaş</button></div>`;
+  h += `<div class="tk-tiles">${["red", "orange", "green", "grey"].map(tile).join("")}</div>`;
+  if (ask.length) h += `<div class="tk-box warn">⏳ <b>${ask.length} iş için "Bitti mi?" onayı bekliyor</b> — bitmişse makine sayfasında <b>✓ Bitti</b> deyin, makine boşalsın.<br>${chips(ask, a => `<span class="chip">${esc(a.m)} · ${esc(a.c)}</span>`)}</div>`;
+  h += `<details class="tk-box" id="tkFree"${S.fo ? " open" : ""}><summary>🟢 <b>Şu an boş: ${idle.length} makine</b> · 7 gün içinde boşalacak: <b>${soon.length}</b> ▾</summary>` +
+    `<div style="margin-top:6px"><b style="color:var(--tx)">Şu an boş</b>${idle.length ? "<br>" + chips(idle, f => `<span class="chip">${f.id} · ${f.w}</span>`) : " —"}</div>` +
+    `<div style="margin-top:6px"><b style="color:var(--tx)">7 gün içinde boşalacak</b>${soon.length ? "<br>" + chips(soon, f => `<span class="chip">${f.id} · ${f.w} · ${dd(f.t)}</span>`) : " —"}</div></details>`;
+  if (!rows.length) h += `<div class="empty">${all.length ? "Bu grupta sipariş yok." : "Açık sipariş yok."}</div>`;
+  h += rows.map(r => {
+    const o = r.o;
+    return `<div class="tk-c ${r.lvl}" data-c="${esc(o.cust)}"><div class="t1"><i style="background:${cc(o.cust)}"></i><b>${esc(o.cust)}</b>${o.no ? `<em>#${esc(o.no)}</em>` : ""}<span class="bdg">${esc(r.label)}</span></div>` +
+      (r.tot ? `<div class="pb"><i style="width:${r.pct}%"></i></div><div class="pt"><span>Yapılan <b>${nf(r.dn)}</b> / ${nf(r.tot)}</span><span>%${r.pct}</span></div>` : "") +
+      `<div class="kv"><span>Teslim <b>${o.due ? fmtDue(o.due) : "—"}</b></span><span>Tahmini bitiş <b>${r.end ? dd(r.end) : "—"}</b></span><span>Makine <b>${r.ms.length ? r.ms.join(", ") : "—"}</b></span></div>` +
+      `<div class="why">${esc(r.why)}</div>${r.wr.map(w => `<div class="wr">${esc(w)}</div>`).join("")}<span class="go">Hatta göster ›</span></div>`;
+  }).join("");
+  h += `<div class="tk-leg">🔴 teslimi kaçıracak / acil · 🟠 dikkat gerekiyor · 🟢 yolunda · ⚪ teslim tarihi yok veya beklemede.<br>Tahmini bitiş, makinelere 🔗 bağlanmış işlere göre hesaplanır. Bir karta dokununca o müşteri hat üzerinde gösterilir. Bu sayfa sadece okur, hiçbir şeyi değiştirmez.</div>`;
+  const sc = el.scrollTop; el.innerHTML = h; el.scrollTop = sc;
+}
+function takipText() {
+  const all = takipData(), rows = S.tf ? all.filter(r => r.lvl === S.tf) : all, out = [`📋 KALE DOKUMA — Takip özeti (${new Date().toLocaleDateString("tr-TR")})`];
+  ["red", "orange", "green", "grey"].forEach(k => {
+    const g = rows.filter(r => r.lvl === k); if (!g.length) return;
+    out.push("", { red: "🔴 Acil / geç", orange: "🟠 Dikkat", green: "🟢 Yolunda", grey: "⚪ Diğer" }[k] + ` (${g.length})`);
+    g.forEach(r => out.push(`• ${r.o.cust}${r.o.no ? " #" + r.o.no : ""} — ${r.label}${r.o.due ? " · teslim " + fmtDue(r.o.due) : ""}${r.end ? " · bitiş " + dd(r.end) : ""}${r.tot ? " · %" + r.pct : ""}`));
+  });
+  if (!rows.length) out.push("", "Açık sipariş yok.");
+  return out.join("\n");
+}
+function goHat(name) { S.sel = null; S.col = null; S.pick = null; S.v = "hat"; applyView(); select(name); }
+$("takip").addEventListener("toggle", e => { if (e.target.id === "tkFree") S.fo = e.target.open; }, true);
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S.v = b.dataset.v; applyView(); });
+$("takip").addEventListener("click", e => {
+  const t = e.target.closest(".tk-t"), sh = e.target.closest("[data-act=share]"), c = e.target.closest(".tk-c");
+  if (t) { S.tf = S.tf === t.dataset.tf ? null : t.dataset.tf; renderTakip(); return; }
+  if (sh) { const tx = takipText(); if (navigator.share) navigator.share({ text: tx }).catch(() => {}); else { try { navigator.clipboard.writeText(tx); toast("Özet panoya kopyalandı"); } catch { toast("Kopyalanamadı"); } } return; }
+  if (c) goHat(c.dataset.c);
+});
 
 /* ---------- Giriş / veri (SADECE OKUMA) ---------- */
 function toast(m) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 2600); }
@@ -453,7 +585,7 @@ function startData() {
 function init() {
   $("outBtn").onclick = signOut;
   const c0 = new URLSearchParams(location.search).get("c");
-  build(); render(); if (c0) select(c0);
+  build(); if (c0) S.v = "hat"; applyView(); render(); if (c0) select(c0);
   $("loginForm").addEventListener("submit", ev => {
     ev.preventDefault();
     if (typeof firebase === "undefined" || !firebase.apps.length) return showLogin("Bağlantı kurulamadı. İnterneti kontrol edip sayfayı yenileyin.");
