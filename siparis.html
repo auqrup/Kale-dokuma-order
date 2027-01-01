@@ -580,6 +580,7 @@ body *{visibility:hidden}
   <button type="button" class="mrow" data-act="report"><span class="mi">📊</span><span><b>Sipariş raporu</b><small>Rapor / PDF / yazdır</small></span></button>
   <button type="button" class="mrow" data-act="cplan-menu"><span class="mi">🚫</span><span><b>Çalışılmayan günler</b><small>Tatil, elektrik kesintisi… bitiş tarihleri kayar</small></span></button>
   <button type="button" class="mrow" data-act="archive"><span class="mi">🗄</span><span><b>Arşiv</b><small>Kapanan siparişler · ara</small></span></button>
+  <button type="button" class="mrow" data-act="gorunum"><span class="mi">🎨</span><span><b>Görünüm</b><small>Kartların ve zeminin şekli · bu cihaz için</small></span></button>
   <button type="button" class="mrow" data-act="backup"><span class="mi">💾</span><span><b>Yedek</b><small>Tüm veriyi indir / geri yükle</small></span></button>
   <a class="mrow" href="hat.html"><span class="mi">📈</span><span><b>Makine hattı</b><small>Her makinenin iş sırası · müşteri ipliği · bitiş tarihleri</small></span></a>
   <a class="mrow" href="https://auqrup.github.io/Kale-dokuma-order/"><span class="mi">🧵</span><span><b>Makineler</b><small>Makine takip sayfası</small></span></a>
@@ -1193,7 +1194,7 @@ function ocard(o, mini, idx) {
   const nx = f ? `<div class="nxb${I.stLate ? " late" : ""}">${I.stLate ? "⏰" : "➡"} ${esc(f.t)}${f.d ? ` · ${fmtDue(f.d)}` : ""}${I.pend.length > 1 ? ` <b>+${I.pend.length - 1}</b>` : ""}</div>` : (mini ? "" : '<div class="nxb add">+ Sonraki adım ekle</div>');
   const prog = I.nl ? "" : `<span class="pbar"><i style="width:${I.pct}%"></i></span><span class="pnum"><span>${I.done} / ${I.qty}</span>${mini ? `<span>%${I.pct}</span>` : ""}</span>`;
   const hot = !mini && !I.isDone && (I.late || I.stLate);   /* geciken ya da adımı bugün/geçmiş: kenar hafifçe nabız atar */
-  return `<button type="button" class="oc${mini ? " mini" : ""}${I.isDone ? " done" : ""}${hot ? " hot" : ""}" style="--uc:${I.uc};--i:${Math.min(idx || 0, 14)}" data-act="sheet" data-id="${esc(o.id)}"${mini ? ` draggable="true" data-drag="${esc(o.id)}"` : ""}>
+  return `<button type="button" class="oc${mini ? " mini" : ""}${I.isDone ? " done" : ""}${hot ? " hot" : ""}" style="--uc:${I.uc};--i:${Math.min(idx || 0, 14)};--p:${I.pct}" data-act="sheet" data-id="${esc(o.id)}"${mini ? ` draggable="true" data-drag="${esc(o.id)}"` : ""}>
     <span class="cn">${esc(o.cust)}${o.no ? ` <small class="no">#${esc(o.no)}</small>` : ""}</span><span class="bd">${esc(I.txt)}</span>${ICON_T(o)}${ps ? `<span class="ps">${ps}</span>` : ""}${prog}${nx}</button>`;
 }
 /* PANO (kanban): durum sütunları; masaüstünde kart sürüklenerek durum değiştirilir (telefonda kartın penceresinden) */
@@ -2232,6 +2233,7 @@ document.addEventListener("click", e => {
   else if (a === "sheet-open") { const x = orders.find(y => y.id === S.sheet); if (!closeSheet()) return; if (x) { S.retSheet = x.id; S.order = clone(orders.find(y => y.id === x.id) || x); S.dirty = false; go("order"); } }
   else if (a === "ord-save") saveOrder()
   else if (a === "ord-discard") { if (confirm("Değişiklikler silinsin mi?")) { const x = orders.find(y => y.id === (o && o.id)); S.dirty = false; if (x) { S.order = clone(x); render(true); } else goHome(); } }
+  else if (a === "gorunum") { if (!window.KaleGorunum) return toast("Görünüm dosyası yüklenemedi (gorunum.js)"); if (S.view !== "home") goHome(); if (S.view === "home") window.KaleGorunum.ac(); }
   else if (a === "menu") $("menuOv").classList.add("open")
   else if (a === "menu-close") $("menuOv").classList.remove("open")
   else if (a === "hcx") { S.hcx = !S.hcx; drawOrders(); }
@@ -2507,5 +2509,6 @@ function startData() {
 }
 render(); initFb();
 </script>
+<script src="gorunum.js?v=1"></script>
 </body>
 </html>

@@ -62,6 +62,16 @@ for f, h in pages.items():
     finally:
         os.unlink(name)
 
+# 1b) gorunum.js (card themes, siparis.html only): syntax, loaded by the page, never touches Firebase
+if os.path.exists("gorunum.js"):
+    g = read("gorunum.js")
+    r = subprocess.run(["node", "--check", "gorunum.js"], capture_output=True, text=True)
+    report(r.returncode == 0, "gorunum.js: JavaScript syntax" + ("" if r.returncode == 0 else "\n" + r.stderr[:600]))
+    report('<script src="gorunum.js?v=' in pages.get("siparis.html", ""), "siparis.html loads gorunum.js")
+    report(not re.search(r"firebase|\bdb\b|Ref\b", re.sub(r"/\*.*?\*/", "", g, flags=re.S)), "gorunum.js never touches Firebase")
+else:
+    report(False, "gorunum.js exists in this folder (upload it together with siparis.html!)")
+
 # 2) + 3) ids
 for f, h in pages.items():
     html_part = h.split("<script>")[0]
