@@ -31,6 +31,13 @@ State of the project: 2026-12-31 (newest work = sections 0l–0r). Files: `index
 - After every change tell the owner: which files to upload, what to test, what is still pending. Update this README (section 7 = open items).
 - Pitfalls already met: sticky bars inside padded sheets must use `top/bottom:0` + negative margins (not negative offsets); `normalize()` turns unknown color names into "0" – extra colors must be loaded BEFORE looms; Firebase drops empty arrays, so store lists as `{v:2,list:[...]}`; use transactions when several users write the same list.
 
+## 0t. Desktop order window + new edit screen (2027-01-01, `siparis.html`)
+- Home grid: 7 cards per row from 1340 px.
+- Order window (`#shBox.pc`, from 1000 px, `pcMq`): wide two-column layout; products, order no and customer note start OPEN there. Below 1000 px the old phone layout and its closed sections are unchanged.
+- "Siparişi düzenle" (`orderHtml`, `lineHtml`): lines grouped by product, side panel with order info + totals, "✓ Hepsi bitti". Typing never redraws the screen (`ordLive`, `shLive`); a remote update during typing waits (`S.ordLate`).
+- Save = 3-way merge (`mergeOrder(base, mine, cur)`, base in `S.ordBase`, set ONLY through `setOrd`): only fields changed on the screen are written, so workshop counts entered meanwhile are kept. `saveSheet` uses the same `mergeLine`.
+- Test: `testler/pw51.py`.
+
 **Latest changes (read these sections first):** 0b plan v2 · 0c card window + tracking marks · 0d siparis effects · 0e index effects · 0f per-machine counts / confirm / queue · 0g paper-note photos · 0h dead-code cleanup + clickable customer name · 0i customer profile · 0j siparis home header (KALE, countries) · 0k index visual overhaul + clear-filter (2026-12-15) · 0l 📋 Yapılacaklar + 📄 PDF raporu · 0m order no next to customer in the machine bind list · 0n EXW/FOB/CNF/CIF on price rows · 0o hat.html 📋 Takip tab · 0p hat.html desktop bar + ⛶ Tam ekran · 0q hat.html main-colour-only labels · 0s 🎨 Görünüm themes (gorunum.js) · 0r orders page graphite background (2026-12-21 … 2026-12-24).
 
 **Quick start for a new chat** (attach everything in the hand-over package: 4 pages + shared.js + README.md + check.py + the `testler` folder; paste `00-ILK-MESAJ.md` as the first message): read README section 0 first and follow it strictly, tell the owner briefly where the project stands, change nothing, and wait for his request.
