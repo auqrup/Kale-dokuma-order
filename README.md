@@ -31,6 +31,12 @@ State of the project: 2026-12-31 (newest work = sections 0l–0r). Files: `index
 - After every change tell the owner: which files to upload, what to test, what is still pending. Update this README (section 7 = open items).
 - Pitfalls already met: sticky bars inside padded sheets must use `top/bottom:0` + negative margins (not negative offsets); `normalize()` turns unknown color names into "0" – extra colors must be loaded BEFORE looms; Firebase drops empty arrays, so store lists as `{v:2,list:[...]}`; use transactions when several users write the same list.
 
+## 0u. Home top section on desktop + clean-up (2027-01-01, `siparis.html`)
+- Wide screens: side margins halved (`max(1560px, 50% + 780px)`, used by BOTH `body.hm main` and the header padding: change them together). From 1280 px the header is one tool row, then tiles, then countries.
+- Logistics box uses filter `lg` (`lojWk`). "0 renk" is not shown. Windows has no flag emoji, so `NOFLAG` leaves flags out there.
+- Removed dead code: 116 unused CSS rules, the old "res" view, colour-picker leftovers, `STATUS`, the "back" action.
+- Test: `testler/pw52.py`.
+
 ## 0t. Desktop order window + new edit screen (2027-01-01, `siparis.html`)
 - Home grid: 7 cards per row from 1340 px.
 - Order window (`#shBox.pc`, from 1000 px, `pcMq`): wide two-column layout; products, order no and customer note start OPEN there. Below 1000 px the old phone layout and its closed sections are unchanged.
