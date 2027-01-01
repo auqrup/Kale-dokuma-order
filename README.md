@@ -197,7 +197,7 @@ The owner found colour matching + proposals + automatic "running" detection too 
 - **To change the look later:** the page background is the single `html{background:…}` rule near the top of the CSS; pattern strength = the `.044` values, spacing = the two `15px`; set both `.044` to `0` to remove the pattern and keep the gradient only. Card colours = the three tokens above.
 - **Tests:** new `testler/pw49.py` (10 checks: pattern present and fixed, body transparent, graphite, tokens, dark wells kept, text contrast, header, print white, no errors); all earlier tests still pass. Compared before / after in phone and desktop screenshots; the owner has not looked at it on his own screen yet.
 
-## 0s. siparis.html: 🎨 Görünüm – 33 card / background themes (2027-01-01, owner chose them from a 65-theme preview; new file `gorunum.js`)
+## 0s. siparis.html: 🎨 Görünüm – 20 card / background themes (2027-01-01, owner chose 33 from a 65-theme preview, then removed 13 after trying them live: Dijital jakar, Dönen neon, Kontrol odası, Sıvı deposu, Mikroskop, Güneş sistemi, Zellij, Kaset, Origami, Sonbahar, Araç göstergesi, Geleceğin şehri, Kahve yağmuru; file `gorunum.js`)
 - **Use:** ☰ Menü → 🎨 Görünüm opens a bar at the bottom (‹ › arrows, names, ✓ Tamam); the theme changes live behind it. "Standart" = the original look of section 0r (default). The bar closes by itself when a card or button is opened.
 - **Storage:** per device, localStorage `kale_gorunum_v1`. `gorunum.js` never reads or writes Firebase (checked by `check.py`).
 - **Scope:** home screen only (`body.hm`); every other screen and printing keep the standard look. Without `gorunum.js` the page works normally and the menu item shows a toast.
